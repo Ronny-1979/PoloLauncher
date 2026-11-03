@@ -35,7 +35,7 @@ final class GermanyTrafficReader implements AutoCloseable {
 
     private GermanyTrafficReader(Context context) {
         this.context = context.getApplicationContext();
-        for (String region : GermanyOfflineStore.REGION_KEYS) {
+        for (String region : RegionCatalog.keys()) {
             if (TrafficDataManager.status(context, region).ready) slots.add(new Slot(region));
         }
     }

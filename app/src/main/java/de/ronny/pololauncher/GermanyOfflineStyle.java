@@ -54,10 +54,11 @@ final class GermanyOfflineStyle {
      */
     static Built build(Context context, boolean hasPosition, double lat, double lon, int buildingHeightM, boolean night, int level,
                        String serverBase) throws IOException {
+        GermanyOfflineStore.refreshAvailable(context);
         List<String> keys = new ArrayList<>();
         boolean lite = !hasPosition || !GermanyRegionIndex.insideGermanyPackages(lat, lon);
         if (lite) {
-            for (String key : GermanyOfflineStore.REGION_KEYS) keys.add(key);
+            for (String key : RegionCatalog.keys()) keys.add(key);
         } else {
             keys.addAll(GermanyRegionIndex.select(lat, lon, LOAD_MARGIN_DEG, MAX_REGIONS));
         }

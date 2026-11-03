@@ -472,6 +472,7 @@ final class GermanyOfflinePanel {
         }
         if (map == null || !styleApplied || styleReloading || failed || destroyed) return;
         if (now - lastStyleLoadMs < 15_000L) return;
+        GermanyOfflineStore.refreshAvailable(context);
         boolean needed = styleLite
                 ? GermanyRegionIndex.insideGermanyPackages(location.getLatitude(), location.getLongitude())
                 : !GermanyRegionIndex.covered(styleRegions, location.getLatitude(), location.getLongitude(),

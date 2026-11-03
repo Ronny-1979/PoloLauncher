@@ -134,18 +134,80 @@ final class GermanyOfflineStore {
     static int[] glyphStarts() { return GLYPH_STARTS.clone(); }
 
     static String mapUrl(String region) {
-        return GEOFABRIK + region + "-shortbread-1.0.mbtiles";
+        RegionCatalog.Entry e = RegionCatalog.find(region);
+        return e != null ? e.mapUrl() : GEOFABRIK + region + "-shortbread-1.0.mbtiles";
     }
 
     static String regionName(String region) {
-        for (int i = 0; i < REGION_KEYS.length; i++) {
-            if (REGION_KEYS[i].equals(region)) return REGION_NAMES[i];
-        }
+        RegionCatalog.Entry e = RegionCatalog.find(region);
+        if (e != null) return e.name;
         return region == null ? "" : region;
     }
 
+    private static final String SELECTED = "selected_regions";
+
+    /**
+     * Die vom Nutzer gewählten Regionen (Katalog-Reihenfolge). Ohne gespeicherte Auswahl: ein vor der
+     * Auswahl-Funktion installiertes Paket gilt als alle 14 deutschen Regionen gewählt, sonst nichts.
+     */
+    static java.util.List<String> selectedKeys(Context c) {
+        java.util.Set<String> stored = prefs(c).getStringSet(SELECTED, null);
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (stored == null) {
+            boolean legacy = markedReady(c) || prefs(c).getInt(STEPS, 0) > 0;
+            if (!legacy) for (String key : REGION_KEYS) {
+                File f = mapFile(c, key);
+                if (f != null && (f.isFile() || new File(f.getAbsolutePath() + ".part").isFile())) { legacy = true; break; }
+            }
+            if (legacy) for (String key : REGION_KEYS) out.add(key);
+            return out;
+        }
+        for (int i = 0; i < RegionCatalog.size(); i++) {
+            String key = RegionCatalog.at(i).key;
+            if (stored.contains(key)) out.add(key);
+        }
+        return out;
+    }
+
+    /** At least one chosen map is installed and the fonts are complete: the offline map can be shown. */
+    static boolean usableNow(Context c) {
+        if (!fontsReady(c)) return false;
+        for (String region : selectedKeys(c)) {
+            File f = mapFile(c, region);
+            if (f != null && f.isFile() && f.length() >= 1_000_000L) return true;
+        }
+        return false;
+    }
+
+    static boolean isSelected(Context c, String key) { return selectedKeys(c).contains(key); }
+
+    /** Saves the selection. Does not download or delete anything itself. */
+    static void setSelected(Context c, java.util.Collection<String> keys) {
+        java.util.Set<String> set = new java.util.HashSet<>();
+        for (String key : keys) if (RegionCatalog.known(key)) set.add(key);
+        prefs(c).edit().putStringSet(SELECTED, set).commit();
+        invalidateCaches();
+    }
+
+    /** Throttled refresh of the "installed regions" filter used to pick tile sources at the position. */
+    private static volatile long availableAt;
+    static void refreshAvailable(Context c) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - availableAt < 2_000L) return;
+        availableAt = now;
+        java.util.Set<String> set = new java.util.HashSet<>();
+        for (int i = 0; i < RegionCatalog.size(); i++) {
+            String key = RegionCatalog.at(i).key;
+            File f = mapFile(c, key);
+            if (f != null && f.isFile() && f.length() >= 1024L) set.add(key);
+        }
+        GermanyRegionIndex.setAvailable(set);
+    }
+
     static boolean mapsReady(Context c) {
-        for (String region : REGION_KEYS) {
+        java.util.List<String> selected = selectedKeys(c);
+        if (selected.isEmpty()) return false;
+        for (String region : selected) {
             File f = mapFile(c, region);
             if (f == null || !f.isFile() || f.length() < 1_000_000L) return false;
         }
@@ -160,7 +222,9 @@ final class GermanyOfflineStore {
     }
 
     static boolean trafficReady(Context c) {
-        for (String region : REGION_KEYS) {
+        java.util.List<String> selected = selectedKeys(c);
+        if (selected.isEmpty()) return false;
+        for (String region : selected) {
             if (!TrafficDataManager.status(c, region).ready) return false;
             try (TrafficDataStore.Reader reader = TrafficDataStore.open(c, region)) {
                 if (reader == null || !"speed-camera".equals(reader.meta("road_profile"))) return false;
@@ -204,7 +268,7 @@ final class GermanyOfflineStore {
         Thread t = new Thread(() -> {
             try {
                 // The UI starts from the cheap READY flag; the real validation runs here.
-                if (markedReady(app) && !ready(app)) {
+                if (markedReady(app) && !ready(app) && !usableNow(app)) {
                     prefs(app).edit().putBoolean(READY, false).apply();
                     invalidateCaches();
                     DiagLog.add("Offline Deutschland: Paket unvollständig – READY zurückgesetzt");
@@ -241,7 +305,7 @@ final class GermanyOfflineStore {
         if (maps != null) total += directoryBytes(maps);
         File glyphs = glyphRoot(c);
         if (glyphs != null) total += directoryBytes(glyphs);
-        for (String region : REGION_KEYS) {
+        for (String region : RegionCatalog.keys()) {
             File db = TrafficDataStore.dbFile(c, region);
             if (db != null && db.isFile()) total += Math.max(0L, db.length());
         }
@@ -269,8 +333,55 @@ final class GermanyOfflineStore {
         // First install/resume is strictly local-first: valid existing artifacts are authoritative.
         // A ready package is never updated through this path; updates require the explicit
         // user-triggered HEAD check and confirmation in OfflineMapsActivity.
-        if (ready(c)) return;
+        if (ready(c) || selectedKeys(c).isEmpty()) return;
         startService(c, false);
+    }
+
+    /**
+     * Applies a changed selection: removes the files of deselected regions and builds the new ones.
+     * Returns a short message for the user, or null when a run is active (nothing is changed then).
+     */
+    static String applySelection(Context c, java.util.Collection<String> wanted) {
+        if (active(c) || runPending(c)) return "Bitte zuerst den laufenden Aufbau abwarten oder abbrechen";
+        java.util.List<String> before = selectedKeys(c);
+        java.util.Set<String> now = new java.util.HashSet<>(wanted);
+        int removed = 0;
+        for (String key : RegionCatalog.keys()) {
+            if (now.contains(key)) continue;
+            File map = mapFile(c, key);
+            boolean had = (map != null && map.exists()) || before.contains(key);
+            if (map != null) {
+                if (map.exists()) map.delete();
+                File part = mapPartFile(c, key);
+                if (part != null && part.exists()) part.delete();
+                new File(map.getAbsolutePath() + ".part.pos").delete();
+            }
+            File pbf = TrafficDataStore.pbfFile(c, key);
+            if (pbf != null) {
+                pbf.delete();
+                new File(pbf.getAbsolutePath() + ".pos").delete();
+                new File(pbf.getAbsolutePath() + ".ok").delete();
+            }
+            if (TrafficDataStore.dbFile(c, key) != null && TrafficDataStore.dbFile(c, key).exists()) {
+                TrafficDataManager.delete(c, key);
+            }
+            if (had && before.contains(key)) removed++;
+        }
+        setSelected(c, now);
+        // Already installed regions stay usable while new ones download (READY stays true then).
+        if (!usableNow(c)) prefs(c).edit().putBoolean(READY, false).commit();
+        invalidateCaches();
+        clearUpdateStatus(c);
+        if (now.isEmpty()) {
+            return removed > 0 ? "Alle Regionen gelöscht" : "Keine Region gewählt";
+        }
+        // READY is recomputed: everything chosen already present -> ready again, otherwise build the rest.
+        if (mapsReady(c) && fontsReady(c) && trafficReady(c)) {
+            markReady(c);
+            return removed > 0 ? removed + " Region(en) gelöscht" : "Auswahl gespeichert";
+        }
+        startService(c, false);
+        return "Auswahl gespeichert – fehlende Regionen werden geladen";
     }
 
     static void startUpdate(Context c) {
@@ -302,6 +413,8 @@ final class GermanyOfflineStore {
     /** Import maps from a USB stick/folder (see {@link UsbImportSource}); builds everything locally. */
     static void startImport(Context c, String sourceSpec) {
         if (sourceSpec == null || active(c)) return;
+        // The stick holds the German package: without a chosen region, choose all of Germany.
+        if (selectedKeys(c).isEmpty()) setSelected(c, java.util.Arrays.asList(REGION_KEYS));
         prefs(c).edit().putString(IMPORT_SOURCE, sourceSpec).commit();
         startService(c, false);
     }
@@ -520,7 +633,7 @@ final class GermanyOfflineStore {
         Status s = status(c);
         if (s.ready) {
             long roads = 0L, cameras = 0L;
-            for (String region : REGION_KEYS) {
+            for (String region : selectedKeys(c)) {
                 TrafficDataManager.Status t = TrafficDataManager.status(c, region);
                 roads += t.roads;
                 cameras += t.cameras;
@@ -568,8 +681,13 @@ final class GermanyOfflineStore {
         if (active(c)) return "Deutschland-Paket wird gerade verarbeitet";
         File root = root(c);
         deleteTree(root);
-        for (String region : REGION_KEYS) TrafficDataManager.delete(c, region);
-        prefs(c).edit().clear().apply();
+        // Everything of the build: maps, half-finished downloads, raw OSM data, analysis databases and
+        // their bookkeeping, so that a fresh start really starts from nothing.
+        for (String region : RegionCatalog.keys()) TrafficDataManager.delete(c, region);
+        deleteTree(TrafficDataStore.folder(c));
+        TrafficDataManager.resetAll(c);
+        cancelResumeTick(c);
+        prefs(c).edit().clear().commit();
         invalidateCaches();
         return "Offline-Karte Deutschland gelöscht";
     }

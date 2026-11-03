@@ -510,6 +510,16 @@ public final class SourceAuditTest {
                 "A fully downloaded PBF is reused after restart without asking the server");
         requires(source("GermanyOfflineService"), "GermanyOfflineStore.updateDone(this, doneKey)",
                 "A resumed update skips regions it already finished instead of asking the server again");
+        requires(source("GermanyOfflineService"), "GermanyOfflineStore.selectedKeys(this)",
+                "Build and update only handle the regions the user chose");
+        requires(source("GermanyOfflineUpdateChecker"), "GermanyOfflineStore.selectedKeys(context)",
+                "The weekly update check covers only chosen, installed regions");
+        requires(source("RegionPickerActivity"), "GermanyOfflineStore.applySelection(",
+                "The region picker applies the selection through the store");
+        requires(source("OfflineMapsActivity"), "Alles löschen und neu anfangen",
+                "A button removes everything including build data");
+        requires(source("GermanyOfflineStore"), "TrafficDataManager.resetAll(c)",
+                "Delete-all also resets the analysis bookkeeping");
         requires(source("LocationAccess"), "ACCESS_FINE_LOCATION", "GPS provider requires the precise permission");
         requires(source("LocationAccess"), "lastKnownNetwork",
                 "Approximate location retains a network-provider fallback");

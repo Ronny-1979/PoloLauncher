@@ -144,3 +144,6 @@ Basis v0.31.95 (versionCode 177). Lokaler Kachelserver + Versuchsleiter. run-tes
 
 ## Nachtrag v0.31.148
 - Update-Fortschrittsliste (update_done) pro Karte/Verkehr; Update setzt nach Neustart genau fort. Kompiliert, Quelltest-Suite; nicht auf dem Radio getestet.
+
+## Nachtrag v0.31.149
+- RegionCatalog + RegionPickerActivity; Auswahl wirkt auf Aufbau/Update/Bereit-Prüfung. Kompiliert, Quelltest-Suite (inkl. Katalog- und Teil-Installations-Tests); nicht auf dem Radio getestet, Ausland-Regionen nicht mit echten Downloads geprüft.

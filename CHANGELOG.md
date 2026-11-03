@@ -1,6 +1,13 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.149 / versionCode 230**. Basis v0.31.148.
+- Neu: Karten-Auswahl. Unter Offline-Karte → „Regionen auswählen“: Länderliste (Deutschland, Tschechien, Österreich, Schweiz, Luxemburg, Belgien, Niederlande, Dänemark, Polen), ein Land antippen zeigt seine Regionen (Bundesländer, Woiwodschaften). Nichts ist vorausgewählt; ein bereits installiertes Deutschland-Paket gilt als „alle 14 Bundesländer gewählt“. Größe der Karte wird je Region angezeigt, Regionen ohne Karten-Datei bei Geofabrik sind als nicht verfügbar markiert.
+- Aufbau, Update-Prüfung (wöchentlich + Popup), Speicher- und Bereit-Prüfung arbeiten nur noch mit den gewählten bzw. installierten Regionen. Abgewählte Regionen werden samt Straßendaten gelöscht, neu gewählte im Hintergrund geladen; die schon vorhandene Karte bleibt dabei nutzbar.
+- Neu: „Alles löschen und neu anfangen“ entfernt Karten, angefangene Downloads, OSM-Rohdaten, Analyse-Datenbanken, Aufbau-Merker und die Auswahl.
+- Kartenquellen an der Position berücksichtigen nur installierte Regionen (kein dauerndes Neuladen, wenn ein Nachbarland nicht geladen ist).
+- Hinweis: Frankreich fehlt (bei Geofabrik nur in vielen kleinen Regionen). Begrenzungsrahmen der ausländischen Regionen sind grob geschätzt; Tempolimit-Verhalten im Ausland ist nicht getestet.
+
 - Version: **0.31.148 / versionCode 229**. Basis v0.31.147.
 - Fix Karten-Update: Ein laufendes Update merkt sich jetzt dauerhaft, welche Karten und Verkehrsdaten es schon erledigt hat. Nach Radio-aus/Neustart werden diese nicht mehr beim Server abgefragt und nicht erneut geladen (vorher: der Server-Zeitstempel ist täglich neuer, dadurch wurde eine gerade geladene Karte wieder als „neu“ erkannt und von vorn geladen).
 - Ein vollständig geladener Karten-Teil-Download (.part) wird beim Fortsetzen auch im Update-Modus übernommen statt neu geladen. Vollständige OSM-Rohdaten (.ok-Markierung) werden auch im Update-Modus ohne Server-Abfrage weiterverwendet.

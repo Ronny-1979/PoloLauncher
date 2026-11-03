@@ -35,6 +35,8 @@ public class Context {
             public Editor putInt(String k,int v){values.put(k,v);return this;}
             public Editor putBoolean(String k,boolean v){values.put(k,v);return this;}
             public Editor remove(String k){values.remove(k);return this;}
+            public Editor clear(){values.clear();return this;}
+            public boolean commit(){return true;}
             public void apply(){}
         };}
     }

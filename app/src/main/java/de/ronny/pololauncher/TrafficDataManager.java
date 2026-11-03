@@ -24,8 +24,15 @@ final class TrafficDataManager {
         return context.getSharedPreferences(PREF, Context.MODE_PRIVATE);
     }
 
+    /** Forget all per-region bookkeeping (used by "delete everything and start over"). */
+    static void resetAll(Context context) {
+        prefs(context).edit().clear().commit();
+    }
+
     static String url(String region) {
-        return "https://download.geofabrik.de/europe/germany/" + region + "-latest.osm.pbf";
+        RegionCatalog.Entry e = RegionCatalog.find(region);
+        return e != null ? e.trafficUrl()
+                : "https://download.geofabrik.de/europe/germany/" + region + "-latest.osm.pbf";
     }
 
     static boolean active(Context context) {

@@ -29,6 +29,7 @@ public final class OfflineMapsActivity extends Activity {
     private TextView updateInfo;
     private TextView details;
     private TextView install;
+    private TextView pick;
     private TextView importButton;
     private static final int REQUEST_PICK_USB_FOLDER = 4711;
     private TextView cancel;
@@ -84,6 +85,8 @@ public final class OfflineMapsActivity extends Activity {
         card.addView(check("Feste Blitzer · mit Diagnose-Logging"));
         root.addView(card, new LinearLayout.LayoutParams(-1, -2));
 
+        pick = addButton(root, "Regionen auswählen", () ->
+                startActivity(new Intent(this, RegionPickerActivity.class)));
         install = addButton(root, "Deutschland installieren", this::primaryAction);
         importButton = addButton(root, "Von USB-Stick importieren", this::importFromUsb);
         cancel = addButton(root, "Aufbau abbrechen", () -> {
@@ -92,7 +95,7 @@ public final class OfflineMapsActivity extends Activity {
             render();
         });
         cancel.setTextColor(0xffffa06b);
-        delete = addButton(root, "Offline-Karte Deutschland löschen", this::confirmDelete);
+        delete = addButton(root, "Alles löschen und neu anfangen", this::confirmDelete);
         delete.setTextColor(0xffff8c8c);
 
         addButton(root, "Zurück", this::finish);
@@ -120,6 +123,11 @@ public final class OfflineMapsActivity extends Activity {
     }
 
     private void startInstall() {
+        if (GermanyOfflineStore.selectedKeys(this).isEmpty()) {
+            Toast.makeText(this, "Bitte zuerst Regionen auswählen", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(this, RegionPickerActivity.class));
+            return;
+        }
         GermanyOfflineStore.start(this);
         Toast.makeText(this, "Deutschland-Aufbau gestartet", Toast.LENGTH_SHORT).show();
         handler.removeCallbacks(refresh);
@@ -131,7 +139,7 @@ public final class OfflineMapsActivity extends Activity {
             Toast.makeText(this, "Updateprüfung läuft bereits", Toast.LENGTH_SHORT).show();
             return;
         }
-        updateInfo.setText("Prüfe 14 Regionen für Karte und Verkehr …");
+        updateInfo.setText("Prüfe " + GermanyOfflineStore.selectedKeys(this).size() + " installierte Regionen für Karte und Verkehr …");
         GermanyOfflineUpdateChecker.checkAsync(this, (owner, result) -> {
             render();
             if (result.busy) {
@@ -254,8 +262,10 @@ public final class OfflineMapsActivity extends Activity {
             return;
         }
         GlassSkin.dialog(this)
-                .setTitle("Offline-Karte Deutschland löschen?")
-                .setMessage("Karte, Tempolimits und Blitzer-Daten werden gelöscht. Die Online-Karte bleibt erhalten.")
+                .setTitle("Alles löschen und neu anfangen?")
+                .setMessage("Alle Karten, Tempolimits, Blitzer-Daten, angefangene Downloads und Aufbau-Daten werden gelöscht, "
+                        + "auch die Auswahl. Danach kannst du neu auswählen und von vorn aufbauen. "
+                        + "Die Online-Karte bleibt erhalten.")
                 .setNegativeButton("Abbrechen", null)
                 .setPositiveButton("Löschen", (dialog, which) -> {
                     String message = GermanyOfflineStore.deleteAll(this);
@@ -284,17 +294,24 @@ public final class OfflineMapsActivity extends Activity {
             status.setText("Aufbau abgebrochen – fertige Teildaten bleiben erhalten");
             status.setTextColor(0xffffa06b);
             install.setText("Aufbau fortsetzen");
-        } else {
-            status.setText("Noch nicht installiert");
+        } else if (GermanyOfflineStore.selectedKeys(this).isEmpty()) {
+            status.setText("Keine Region gewählt");
             status.setTextColor(GlassSkin.MUTED);
-            install.setText("Deutschland installieren");
+            install.setText("Regionen auswählen");
+        } else {
+            status.setText("Noch nicht fertig installiert");
+            status.setTextColor(GlassSkin.MUTED);
+            install.setText("Aufbau starten");
         }
+        pick.setText("Regionen auswählen  (" + GermanyOfflineStore.selectedKeys(this).size() + " gewählt)");
+        pick.setEnabled(!s.active);
+        pick.setAlpha(s.active ? 0.45f : 1f);
         importButton.setEnabled(!s.active && !checkingUpdates);
         importButton.setAlpha((s.active || checkingUpdates) ? 0.45f : 1f);
         install.setEnabled(!s.active && !checkingUpdates);
         install.setAlpha((s.active || checkingUpdates) ? 0.45f : 1f);
         cancel.setVisibility(s.active ? View.VISIBLE : View.GONE);
-        delete.setVisibility(s.bytes > 0L || s.ready ? View.VISIBLE : View.GONE);
+        delete.setVisibility(s.active ? View.GONE : View.VISIBLE);
 
         String phase = s.phase == null ? "" : s.phase;
         String step = s.steps > 0 ? "Schritt " + Math.max(0, s.step) + "/" + s.steps : "";
@@ -311,7 +328,7 @@ public final class OfflineMapsActivity extends Activity {
         if (!s.ready) {
             updateInfo.setText("");
         } else if (checkingUpdates) {
-            updateInfo.setText("Updateprüfung: Karte + Verkehr für 14 Regionen …");
+            updateInfo.setText("Updateprüfung: Karte + Verkehr für " + GermanyOfflineStore.selectedKeys(this).size() + " Regionen …");
         } else if (updates.checked()) {
             String checked = "Letzte Prüfung " + date(updates.checkedAt) + " · ";
             String summary = updates.detail.isEmpty()

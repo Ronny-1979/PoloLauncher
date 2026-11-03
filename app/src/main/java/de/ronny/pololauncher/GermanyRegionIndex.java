@@ -6,36 +6,31 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Grobe Umrisse (Bounding Boxes) der 14 Geofabrik-Bundeslandpakete.
+ * Grobe Umrisse (Bounding Boxes) aller Karten-Regionen aus {@link RegionCatalog}.
  *
  * Der Offline-Stil bekommt pro Paket eine eigene MapLibre-Quelle samt rund 200 Ebenen. Alle 14
  * gleichzeitig zu laden wuerde die Karte unnoetig ausbremsen; es werden nur die Pakete eingebunden,
  * die an der aktuellen Position (plus Puffer) liegen. Reine Java-Klasse, ohne Android-Abhaengigkeit.
  */
 final class GermanyRegionIndex {
-    /** Reihenfolge und Schluessel identisch zu GermanyOfflineStore.REGION_KEYS (durch Test geprueft). */
-    static final String[] KEYS = {
-            "baden-wuerttemberg", "bayern", "brandenburg", "hamburg",
-            "hessen", "mecklenburg-vorpommern", "niedersachsen", "nordrhein-westfalen",
-            "rheinland-pfalz", "saarland", "sachsen-anhalt", "sachsen",
-            "schleswig-holstein", "thueringen"
-    };
-    // minLon, minLat, maxLon, maxLat
-    private static final double[][] BOX = {
-            {7.51, 47.53, 10.50, 49.79}, {8.97, 47.27, 13.84, 50.57},
-            {11.27, 51.36, 14.77, 53.56}, {8.42, 53.39, 10.33, 53.96},
-            {7.77, 49.39, 10.24, 51.66}, {10.59, 53.11, 14.42, 54.70},
-            {6.65, 51.30, 11.60, 53.90}, {5.86, 50.32, 9.46, 52.53},
-            {6.11, 48.97, 8.51, 50.94}, {6.36, 49.11, 7.41, 49.64},
-            {10.56, 50.94, 13.19, 53.04}, {11.87, 50.17, 15.04, 51.69},
-            {7.87, 53.36, 11.31, 55.06}, {9.88, 50.20, 12.65, 51.65}
-    };
+    /** Alle Katalog-Regionen (Deutschland zuerst, Reihenfolge wie GermanyOfflineStore.REGION_KEYS). */
+    static final String[] KEYS = RegionCatalog.keys();
+
+    /** Installierte Regionen; null = alle (Tests). Nur diese werden an der Position ausgewaehlt. */
+    private static volatile java.util.Set<String> available;
+
+    static void setAvailable(java.util.Set<String> keys) { available = keys; }
+
+    private static boolean usable(int index) {
+        java.util.Set<String> a = available;
+        return a == null || a.contains(KEYS[index]);
+    }
 
     private GermanyRegionIndex() {}
 
     /** Abstand zur Box in Grad (Laengengrad mit cos(lat) gewichtet); 0 = innerhalb. */
     static double distanceDegrees(int index, double lat, double lon) {
-        double[] b = BOX[index];
+        double[] b = RegionCatalog.at(index).box;
         double dLat = lat < b[1] ? b[1] - lat : lat > b[3] ? lat - b[3] : 0d;
         double dLon = lon < b[0] ? b[0] - lon : lon > b[2] ? lon - b[2] : 0d;
         dLon *= Math.cos(Math.toRadians(lat));
@@ -43,7 +38,7 @@ final class GermanyRegionIndex {
     }
 
     private static double area(int index) {
-        double[] b = BOX[index];
+        double[] b = RegionCatalog.at(index).box;
         return (b[2] - b[0]) * (b[3] - b[1]);
     }
 
@@ -66,7 +61,7 @@ final class GermanyRegionIndex {
         List<String> out = new ArrayList<>();
         for (int idx : order) {
             if (out.size() >= max) break;
-            if (dist[idx] <= marginDegrees) out.add(KEYS[idx]);
+            if (dist[idx] <= marginDegrees && usable(idx)) out.add(KEYS[idx]);
         }
         return out;
     }

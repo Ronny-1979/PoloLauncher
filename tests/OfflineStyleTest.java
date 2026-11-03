@@ -63,12 +63,33 @@ public final class OfflineStyleTest {
         List<String> storeKeys = new ArrayList<>();
         java.util.regex.Matcher km = java.util.regex.Pattern.compile("\"([a-z-]+)\"").matcher(storeSrc.substring(from, to));
         while (km.find()) storeKeys.add(km.group(1));
-        check(storeKeys.equals(Arrays.asList(GermanyRegionIndex.KEYS)), "Region keys match the real store: " + storeKeys);
+        check(storeKeys.equals(Arrays.asList(GermanyRegionIndex.KEYS).subList(0, storeKeys.size())),
+                "German region keys are the start of the catalog: " + storeKeys);
+        // Catalog sanity: unique keys, urls on Geofabrik, every box plausible, Poland per voivodeship.
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int i = 0; i < RegionCatalog.size(); i++) {
+            RegionCatalog.Entry e = RegionCatalog.at(i);
+            check(seen.add(e.key), "unique region key " + e.key);
+            check(e.key.matches("[a-z-]+"), "key chars " + e.key);
+            check(e.mapUrl().startsWith("https://download.geofabrik.de/europe/") && e.mapUrl().endsWith("-shortbread-1.0.mbtiles"), "map url " + e.mapUrl());
+            check(e.trafficUrl().endsWith("-latest.osm.pbf"), "traffic url " + e.trafficUrl());
+            check(e.box[0] < e.box[2] && e.box[1] < e.box[3], "box order " + e.key);
+        }
+        check(RegionCatalog.ofCountry("Polen").size() == 16, "16 voivodeships");
+        check(RegionCatalog.singleRegion("Tschechien") && !RegionCatalog.singleRegion("Deutschland"), "single-region countries");
+        check(RegionCatalog.find("sachsen").mapUrl().equals("https://download.geofabrik.de/europe/germany/sachsen-shortbread-1.0.mbtiles"), "German map url unchanged");
+        // Only installed regions are chosen at a position (no reload loop for a missing neighbour).
+        GermanyRegionIndex.setAvailable(new java.util.HashSet<>(Arrays.asList("sachsen")));
+        List<String> nearBorder = GermanyRegionIndex.select(50.9, 14.8, 0.12, 3);
+        check(nearBorder.equals(Arrays.asList("sachsen")), "only installed regions near the Czech border: " + nearBorder);
+        check(GermanyRegionIndex.covered(nearBorder, 50.9, 14.8, 0.04, 3), "covered with partial installation");
+        GermanyRegionIndex.setAvailable(null);
         check(GermanyRegionIndex.select(48.14, 11.58, 0.12, 3).get(0).equals("bayern"), "Muenchen -> Bayern");
         check(GermanyRegionIndex.select(52.52, 13.40, 0.12, 3).get(0).equals("brandenburg"), "Berlin -> Brandenburg");
         List<String> hh = GermanyRegionIndex.select(53.55, 10.00, 0.12, 3);
         check(hh.get(0).equals("hamburg") && hh.contains("niedersachsen") && hh.size() <= 3, "Hamburg first, max 3: " + hh);
         check(GermanyRegionIndex.select(48.85, 2.35, 0.12, 3).isEmpty(), "Paris: no package");
+        check(GermanyRegionIndex.select(50.08, 14.43, 0.12, 3).contains("cz"), "Prag -> Tschechien");
         check(!GermanyRegionIndex.insideGermanyPackages(48.85, 2.35), "Paris outside");
         check(GermanyRegionIndex.insideGermanyPackages(50.0, 8.0), "Rhein-Main inside");
         // Prefix property: need-set (small margin) is always a subset of the load-set (big margin) -> no reload loops.

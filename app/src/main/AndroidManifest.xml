@@ -88,6 +88,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".RegionPickerActivity"
+            android:screenOrientation="landscape"
+            android:exported="false" />
+
+        <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
             android:screenOrientation="landscape"

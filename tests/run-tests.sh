@@ -292,7 +292,7 @@ java -m jdk.compiler/com.sun.tools.javac.Main ${JAVAC_RELEASE:---release 17} -d 
   "$source_dir/VehicleRepository.java" "$source_dir/GpsFollowFilter.java" \
   "$source_dir/TravelBearingTracker.java" \
   "$source_dir/PositionResultGate.java" "$source_dir/CameraMotion.java" "$source_dir/CameraAim.java" "$source_dir/BearingSmoother.java" \
-  "$source_dir/OfflineGlyphValidator.java" "$source_dir/GermanyOfflineUpdatePolicy.java" "$source_dir/TrafficPbfScanner.java" "$source_dir/TrafficDataStore.java" "$source_dir/TrafficDataManager.java" "$source_dir/GermanyRegions.java" "$source_dir/MapArea.java" "$source_dir/GermanyTrafficReader.java" "$source_dir/GermanyRoadPositionMatcher.java" "$source_dir/MapFollowDiagnostics.java" \
+  "$source_dir/OfflineGlyphValidator.java" "$source_dir/GermanyOfflineUpdatePolicy.java" "$source_dir/RegionCatalog.java" "$source_dir/TrafficPbfScanner.java" "$source_dir/TrafficDataStore.java" "$source_dir/TrafficDataManager.java" "$source_dir/GermanyRegions.java" "$source_dir/MapArea.java" "$source_dir/GermanyTrafficReader.java" "$source_dir/GermanyRoadPositionMatcher.java" "$source_dir/MapFollowDiagnostics.java" \
   "$source_dir/RoadGeometry.java" "$source_dir/RoadSnapSelector.java" "$source_dir/RoadSnapCandidates.java" "$source_dir/RoadKinds.java" "$source_dir/MvtRoadDecoder.java" "$source_dir/GermanyRoadTiles.java" "$source_dir/GermanyRegionIndex.java" "$source_dir/LocalTileServer.java" "$source_dir/OfflineStyleComposer.java" \
   "$source_dir/SettlementZoomGate.java" \
   "$source_dir/SpeedLimitValue.java" "$source_dir/SpeedLimitGate.java" "$source_dir/SpeedLimitDiagnostics.java" \

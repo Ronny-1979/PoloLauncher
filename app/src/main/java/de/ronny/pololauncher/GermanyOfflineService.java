@@ -151,15 +151,16 @@ public final class GermanyOfflineService extends Service {
                         + GermanyOfflineStore.humanBytes(importSource.totalBytes()) + ") gefunden");
             }
 
-            final int totalSteps = GermanyOfflineStore.REGION_KEYS.length * 2
+            final java.util.List<String> selected = GermanyOfflineStore.selectedKeys(this);
+            if (selected.isEmpty()) throw new IllegalStateException("Keine Region gewählt");
+            final int totalSteps = selected.size() * 2
                     + GermanyOfflineStore.glyphStarts().length + 1;
             int step = 0;
 
             // 1) Vector base-map archives (Shortbread incl. POI layer; the style shows POI symbols from zoom 14).
-            for (int i = 0; i < GermanyOfflineStore.REGION_KEYS.length; i++) {
+            for (String region : selected) {
                 checkCancelled();
-                String region = GermanyOfflineStore.REGION_KEYS[i];
-                String name = GermanyOfflineStore.REGION_NAMES[i];
+                String name = GermanyOfflineStore.regionName(region);
                 step++;
                 installMap(region, name, step, totalSteps);
             }
@@ -172,10 +173,9 @@ public final class GermanyOfflineService extends Service {
             }
 
             // 3) Compact speed-limit/camera databases from the same OSM source family.
-            for (int i = 0; i < GermanyOfflineStore.REGION_KEYS.length; i++) {
+            for (String region : selected) {
                 checkCancelled();
-                String region = GermanyOfflineStore.REGION_KEYS[i];
-                String name = GermanyOfflineStore.REGION_NAMES[i];
+                String name = GermanyOfflineStore.regionName(region);
                 step++;
                 installTraffic(region, name, step, totalSteps);
             }

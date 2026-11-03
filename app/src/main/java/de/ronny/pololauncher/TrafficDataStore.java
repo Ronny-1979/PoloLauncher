@@ -23,19 +23,19 @@ final class TrafficDataStore {
 
     static File dbFile(Context context, String region) {
         File dir = folder(context);
-        return dir == null || GermanyRegions.indexOf(region) < 0
+        return dir == null || !RegionCatalog.known(region) && GermanyRegions.indexOf(region) < 0
                 ? null : new File(dir, region + ".traffic.sqlite");
     }
 
     static File tempDbFile(Context context, String region) {
         File dir = folder(context);
-        return dir == null || GermanyRegions.indexOf(region) < 0
+        return dir == null || !RegionCatalog.known(region) && GermanyRegions.indexOf(region) < 0
                 ? null : new File(dir, region + ".traffic.sqlite.build");
     }
 
     static File pbfFile(Context context, String region) {
         File dir = folder(context);
-        return dir == null || GermanyRegions.indexOf(region) < 0
+        return dir == null || !RegionCatalog.known(region) && GermanyRegions.indexOf(region) < 0
                 ? null : new File(dir, region + ".osm.pbf.download");
     }
 

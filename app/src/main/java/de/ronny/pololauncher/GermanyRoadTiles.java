@@ -46,7 +46,7 @@ final class GermanyRoadTiles implements AutoCloseable {
     private volatile String lastRegion = "";
 
     private GermanyRoadTiles(Context context) {
-        for (String key : GermanyOfflineStore.REGION_KEYS) {
+        for (String key : RegionCatalog.keys()) {
             File file = GermanyOfflineStore.mapFile(context, key);
             if (file != null && file.isFile() && file.length() > 0L) regions.add(new Region(key, file));
         }

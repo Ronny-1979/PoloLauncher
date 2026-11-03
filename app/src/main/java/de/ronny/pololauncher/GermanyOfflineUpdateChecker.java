@@ -68,9 +68,11 @@ final class GermanyOfflineUpdateChecker {
         int trafficChecks = 0;
         int failed = 0;
 
-        for (int i = 0; i < GermanyOfflineStore.REGION_KEYS.length; i++) {
-            String region = GermanyOfflineStore.REGION_KEYS[i];
-            String name = GermanyOfflineStore.REGION_NAMES[i];
+        for (String region : GermanyOfflineStore.selectedKeys(context)) {
+            // Only maps that are really installed are checked, nothing else.
+            File installed = GermanyOfflineStore.mapFile(context, region);
+            if (installed == null || !installed.isFile()) continue;
+            String name = GermanyOfflineStore.regionName(region);
 
             File map = GermanyOfflineStore.mapFile(context, region);
             Remote mapRemote = probe(GermanyOfflineStore.mapUrl(region));
@@ -146,8 +148,7 @@ final class GermanyOfflineUpdateChecker {
 
         boolean complete() {
             return error == null && failedChecks == 0
-                    && mapChecks == GermanyOfflineStore.REGION_KEYS.length
-                    && trafficChecks == GermanyOfflineStore.REGION_KEYS.length;
+                    && mapChecks > 0 && mapChecks == trafficChecks;
         }
 
         boolean hasUpdates() { return !mapUpdates.isEmpty() || !trafficUpdates.isEmpty(); }
