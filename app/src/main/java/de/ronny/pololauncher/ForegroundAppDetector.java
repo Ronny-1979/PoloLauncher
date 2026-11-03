@@ -6,6 +6,12 @@ import android.content.Context;
 
 /** Reads the most recently foregrounded package when Usage Access is granted. */
 final class ForegroundAppDetector {
+    /**
+     * The newest foreground event wins, so a long window is safe. After standby an app that was
+     * already in front has no fresh event for a while; 30 s then reported "nothing in front".
+     */
+    private static final long LOOKBACK_MS = 3 * 60_000L;
+
     private ForegroundAppDetector() {}
 
     static String currentPackage(Context context) {
@@ -16,7 +22,7 @@ final class ForegroundAppDetector {
             if (manager == null) return null;
 
             long now = System.currentTimeMillis();
-            UsageEvents events = manager.queryEvents(now - 30_000L, now);
+            UsageEvents events = manager.queryEvents(now - LOOKBACK_MS, now);
             UsageEvents.Event event = new UsageEvents.Event();
             String latestPackage = null;
             long latestTime = Long.MIN_VALUE;

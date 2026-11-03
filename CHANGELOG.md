@@ -1,6 +1,11 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.151 / versionCode 232**. Basis v0.31.150.
+- Fix (DABdream+): Nach dem Aufwachen aus dem Standby baut der Launcher die Karte neu auf. Passierte das, während DABdream+ gerade startete, ging die Rückkehr-Überwachung verloren und DABdream+ blieb vorn. Der Neuaufbau wartet jetzt, bis die Rückkehr erledigt ist; die Überwachung gehört nicht mehr zur einzelnen Activity und läuft nach einem Neuaufbau weiter.
+- Fix (CarPlay): Der Rückkehr-Mechanismus war nach einer Rückkehr 60 s gesperrt und wurde im Standby nie freigegeben. Beim Aufwachen (Bildschirm an oder Schnellstart) wird er jetzt neu scharf geschaltet.
+- Vordergrund-App wird mit 3 Minuten Rückblick gelesen (vorher 30 s); nach dem Standby lieferte das „keine App vorn“, wenn die App schon vor dem Standby vorn war.
+
 - Version: **0.31.150 / versionCode 231**. Basis v0.31.149.
 - Alle Texte der Offline-Karten sind nicht mehr auf Deutschland bezogen (Menü, Hinweise, Benachrichtigung, Dialoge, Statuszeilen, Einstellungen, Diagnose, Hinweis auf der Hauptseite ohne Karte). Statt „IDLE · Schritt 25/37“ zeigt eine fertige Installation nur noch „✓ Offline-Karten bereit · N Regionen“. Der Hinweis zu Updates nennt jetzt die wöchentliche automatische Prüfung der installierten Regionen.
 - Auswahlmenü zeigt nur Regionen, für die es bei Geofabrik wirklich eine Karte gibt (alle werden beim Öffnen geprüft; ohne Internet bleibt die Liste vollständig sichtbar mit Hinweis). Länder ohne verfügbare Karte erscheinen gar nicht.

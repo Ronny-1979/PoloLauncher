@@ -50,6 +50,7 @@ public final class RangeTrackingService extends Service {
             } else if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
                 standbyWakeDetector.screenOn(SystemClock.elapsedRealtime());
                 Obd2Runtime.requestReconnect();
+                rearmCarPlayAfterWake();
                 MainActivity.dabScreenChanged(false);
             }
         }
@@ -149,6 +150,7 @@ public final class RangeTrackingService extends Service {
         // the reliable signal that Android was frozen and has just resumed.
         MainActivity.dabQuickStartWakeDetected();
         Obd2Runtime.requestReconnect();
+        rearmCarPlayAfterWake();
         DiagLog.add("DAB-Schnellstart: Standby-Aufwachen ohne SCREEN_ON erkannt; Autostart neu scharf");
         try {
             sendBroadcast(new Intent(MainActivity.ACTION_DAB_QUICKSTART_WAKE)
@@ -221,6 +223,17 @@ public final class RangeTrackingService extends Service {
             lastCarPlayConnectionLog = null;
             DiagLog.add("CarPlay-Automatik: CarPlay im Vordergrund, warte auf bestätigte Verbindung");
         }
+    }
+
+    /**
+     * After standby the gate may still be "handled" from before (it rearms only after CarPlay was
+     * absent for a minute, which never happens while Android is frozen). A wake starts fresh.
+     */
+    private void rearmCarPlayAfterWake() {
+        if (serviceDestroyed || !CarPlayAutoReturn.enabled(this)) return;
+        cancelCarPlayChecks();
+        lastCarPlayForegroundCheckElapsed = 0L;
+        DiagLog.add("CarPlay-Automatik: nach Standby neu scharf");
     }
 
     private void cancelCarPlayChecks() {

@@ -76,6 +76,7 @@ public final class MainActivity extends Activity {
                 dabScreenChanged(true);
                 if (germanyMap != null) germanyMap.saveState();
                 dabWaitingLogged = false;
+                dabReturnPending = false;
                 handler.removeCallbacks(startDabAutomatically);
                 dabReturnGeneration++;
                 handler.removeCallbacks(dabReturnCheck);
@@ -102,6 +103,9 @@ public final class MainActivity extends Activity {
     private boolean wakeMapRebuildPending;
     private final Runnable rebuildMapAfterWake = () -> {
         if (!this.wakeMapRebuildPending || isFinishing() || isDestroyed() || !this.activityVisible) return;
+        // Never rebuild while DABdream+ is starting: the return watch would be lost and
+        // DABdream+ would stay in front. onResume re-arms the rebuild after the return.
+        if (dabReturnPending) return;
         long now = android.os.SystemClock.elapsedRealtime();
         // Static cooldown: SCREEN_ON and the Quick-Start broadcast belong to the same wake.
         if (lastWakeMapRebuildMs != 0L && now - lastWakeMapRebuildMs < 15_000L) {
@@ -138,7 +142,8 @@ public final class MainActivity extends Activity {
         DiagLog.add("DAB-Autostart: Internet bestätigt");
         if (AppLauncher.launchFirst(this, "DABdream+", DabNotificationListener.DAB_PACKAGE)) {
             DiagLog.add("DAB-Autostart: geöffnet, warte auf Vordergrund und laufenden Sender");
-            this.dabReturnGate.start(android.os.SystemClock.elapsedRealtime());
+            dabReturnGate.start(android.os.SystemClock.elapsedRealtime());
+            dabReturnPending = true;
             this.dabReturnGeneration++;
             handler.removeCallbacks(this.dabReturnCheck);
             handler.postDelayed(this.dabReturnCheck, 1000L);
@@ -240,7 +245,9 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private final DabReturnGate dabReturnGate = new DabReturnGate();
+    // Static: the return watch must survive recreate() (map rebuild after standby wake).
+    private static final DabReturnGate dabReturnGate = new DabReturnGate();
+    private static volatile boolean dabReturnPending;
     private int dabReturnGeneration;
     private final java.util.concurrent.ExecutorService dabReturnExecutor =
             java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
@@ -281,8 +288,10 @@ public final class MainActivity extends Activity {
                     } else if (result == DabReturnGate.Result.RETURN) {
                         if (dabReturnGate.timedOut())
                             DiagLog.add("DAB-Autostart: Sender nicht erkannt, Rückkehr nach Zeitlimit");
+                        dabReturnPending = false;
                         returnAfterDabStartup();
                     } else {
+                        dabReturnPending = false;
                         DiagLog.add("DAB-Autostart: DABdream+ wurde verlassen, keine automatische Rückkehr");
                     }
                 });
@@ -2289,6 +2298,12 @@ public final class MainActivity extends Activity {
         if (germanyMap != null) germanyMap.applyViewSettings();
         handler.removeCallbacks(startDabAutomatically);
         handler.postDelayed(startDabAutomatically, 800L);
+        if (dabReturnPending && !dabScreenOff) {
+            // A recreated Activity continues the DAB return watch of its predecessor.
+            dabReturnGeneration++;
+            handler.removeCallbacks(dabReturnCheck);
+            handler.postDelayed(dabReturnCheck, 1000L);
+        }
         mapUpdateResumedAt = android.os.SystemClock.elapsedRealtime();
         handler.removeCallbacks(mapUpdateWatch);
         handler.postDelayed(mapUpdateWatch, MapUpdateSchedule.SETTLE_MS);

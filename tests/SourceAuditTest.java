@@ -141,6 +141,11 @@ public final class SourceAuditTest {
         // DAB autostart
         requires(main, "dabStartupGate.claim(enabled, internetReady)", "DAB launch gate");
         requires(main, "dabReturnGate.update(", "DAB return waits for foreground and playing station");
+        requires(main, "private static final DabReturnGate dabReturnGate", "DAB return state survives recreate()");
+        requires(main, "if (dabReturnPending) return;", "No map rebuild while DABdream+ is starting");
+        requires(main, "if (dabReturnPending && !dabScreenOff)", "Recreated Activity continues the DAB return watch");
+        requires(source("RangeTrackingService"), "rearmCarPlayAfterWake();", "CarPlay return rearms after standby wake");
+        requires(source("ForegroundAppDetector"), "LOOKBACK_MS", "Foreground lookback covers a quiet app after standby");
         requires(main, "handler.removeCallbacks(startDabAutomatically)", "Pending DAB start is cancelled with the lifecycle");
         String internetCheck = main.substring(main.indexOf("private boolean dabInternetAvailable()"), main.indexOf("private void returnAfterDabStartup()"));
         requires(internetCheck, "NET_CAPABILITY_VALIDATED", "DAB waits for validated Internet");
