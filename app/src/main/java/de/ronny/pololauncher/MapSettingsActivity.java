@@ -179,8 +179,8 @@ public final class MapSettingsActivity extends Activity {
         offlineStatus = text(offlineStatusText(), 16,
                 GermanyOfflineStore.ready(this) ? GlassSkin.GREEN : 0xffffa06b, true);
         root.addView(offlineStatus, new LinearLayout.LayoutParams(-1, dp(38)));
-        addButton(root, "Offline-Karte Deutschland verwalten", () -> startActivity(new Intent(this, OfflineMapsActivity.class)));
-        root.addView(hint("Die Offline-Karte Deutschland enthält die Basiskarte, alle Straßen zum Einrasten des Standortpunkts sowie Tempolimits und feste Blitzer. Symbole für Orte (Gaststätten, Tankstellen …) erscheinen ab Zoom 14."));
+        addButton(root, "Offline-Karten verwalten", () -> startActivity(new Intent(this, OfflineMapsActivity.class)));
+        root.addView(hint("Die Offline-Karten enthalten für jede gewählte Region die Basiskarte, die Straßen zum Einrasten des Standortpunkts sowie Tempolimits und feste Blitzer. Symbole für Orte (Gaststätten, Tankstellen …) erscheinen ab Zoom 14."));
 
         addButton(root, "Zurück", this::finish);
         setContentView(scroll);
@@ -211,15 +211,16 @@ public final class MapSettingsActivity extends Activity {
 
     private String speedCameraHintText() {
         if (!GermanyOfflineStore.ready(this))
-            return "Standardmäßig aus. Benötigt die Offline-Karte Deutschland; ohne Offline-Daten werden keine Blitzer angezeigt.";
-        return "Nutzt feste OSM-Blitzer aus dem Deutschland-Paket. Ein bestätigter Treffer erscheint oben links mit Entfernung und wird im Diagnose-Log protokolliert. Daten können fehlen oder veraltet sein; Rechtslage beachten.";
+            return "Standardmäßig aus. Benötigt installierte Offline-Karten; ohne Offline-Daten werden keine Blitzer angezeigt.";
+        return "Nutzt feste OSM-Blitzer aus den installierten Offline-Karten. Ein bestätigter Treffer erscheint oben links mit Entfernung und wird im Diagnose-Log protokolliert. Daten können fehlen oder veraltet sein; Rechtslage beachten.";
     }
 
     private String offlineStatusText() {
-        if (GermanyOfflineStore.ready(this)) return "✓ Offline-Karte Deutschland bereit";
+        if (GermanyOfflineStore.ready(this)) return "✓ Offline-Karten bereit · " + GermanyOfflineStore.selectedKeys(this).size() + " Regionen";
         GermanyOfflineStore.Status s = GermanyOfflineStore.status(this);
-        if (s.active) return "Deutschland wird aufgebaut: " + s.detail;
-        return "Offline-Karte Deutschland noch nicht installiert";
+        if (s.active) return "Offline-Karten werden aufgebaut: " + s.detail;
+        return GermanyOfflineStore.selectedKeys(this).isEmpty()
+                ? "Keine Region gewählt" : "Offline-Karten noch nicht fertig installiert";
     }
 
     private void addColorMode(RadioGroup group, String title, String key) {

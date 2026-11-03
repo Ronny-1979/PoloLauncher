@@ -42,6 +42,11 @@ final class TrafficDataManager {
 
     static String delete(Context context, String region) {
         if (active(context)) return "Verkehrsdaten werden gerade verarbeitet";
+        return deleteNow(context, region);
+    }
+
+    /** Deletes without the "currently processing" guard; the caller has made sure no build is running. */
+    static String deleteNow(Context context, String region) {
         File db = TrafficDataStore.dbFile(context, region);
         if (db == null || !db.exists()) return "Keine Verkehrsdaten für diese Region installiert";
         long size = db.length();

@@ -20,7 +20,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** One user-facing offline map: Germany base map plus speed limits and fixed cameras. */
+/** User-facing offline maps: the chosen regions plus speed limits and fixed cameras. */
 public final class OfflineMapsActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private TextView status;
@@ -54,11 +54,12 @@ public final class OfflineMapsActivity extends Activity {
         root.setPadding(dp(25), dp(18), dp(25), dp(24));
         scroll.addView(root);
 
-        root.addView(text("OFFLINE-KARTE DEUTSCHLAND", 25, GlassSkin.TEXT, Typeface.BOLD));
-        root.addView(hint("Eine einzige Offline-Karte im Launcher. Ortssymbole (POIs) erscheinen ab Zoom 14, ausgewertet werden sie nicht; "
-                + "Tempolimits und feste Blitzer werden beim Aufbau aus den passenden OSM-Daten erzeugt. "
-                + "Der erste Aufbau ist groß und kann auf dem Autoradio mehrere Stunden dauern. "
-                + "Er läuft als Hintergrunddienst weiter und wird nach Zündungs-/Prozessunterbrechungen automatisch fortgesetzt."));
+        root.addView(text("OFFLINE-KARTEN", 25, GlassSkin.TEXT, Typeface.BOLD));
+        root.addView(hint("Wähle die Regionen, die du offline brauchst (Bundesländer, Nachbarländer). "
+                + "Zu jeder Region gehören die Karte, die Tempolimits und die festen Blitzer. "
+                + "Ortssymbole erscheinen ab Zoom 14. "
+                + "Der Aufbau ist je nach Auswahl groß und kann auf dem Autoradio mehrere Stunden dauern. "
+                + "Er läuft im Hintergrund und wird nach Zündungs- oder Prozessunterbrechungen automatisch fortgesetzt."));
 
         status = text("", 19, GlassSkin.ACCENT, Typeface.BOLD);
         status.setPadding(0, dp(12), 0, dp(4));
@@ -80,14 +81,14 @@ public final class OfflineMapsActivity extends Activity {
         card.setPadding(dp(15), dp(13), dp(15), dp(13));
         card.setBackground(GlassSkin.panel(this, true));
         card.addView(text("Enthalten", 17, GlassSkin.TEXT, Typeface.BOLD));
-        card.addView(check("Deutschlandkarte · offline"));
+        card.addView(check("Karten der gewählten Regionen · offline"));
         card.addView(check("Tempolimits · auch im Stand erkennbar"));
         card.addView(check("Feste Blitzer · mit Diagnose-Logging"));
         root.addView(card, new LinearLayout.LayoutParams(-1, -2));
 
         pick = addButton(root, "Regionen auswählen", () ->
                 startActivity(new Intent(this, RegionPickerActivity.class)));
-        install = addButton(root, "Deutschland installieren", this::primaryAction);
+        install = addButton(root, "Regionen auswählen", this::primaryAction);
         importButton = addButton(root, "Von USB-Stick importieren", this::importFromUsb);
         cancel = addButton(root, "Aufbau abbrechen", () -> {
             GermanyOfflineStore.cancel(this);
@@ -129,7 +130,7 @@ public final class OfflineMapsActivity extends Activity {
             return;
         }
         GermanyOfflineStore.start(this);
-        Toast.makeText(this, "Deutschland-Aufbau gestartet", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Aufbau gestartet", Toast.LENGTH_SHORT).show();
         handler.removeCallbacks(refresh);
         handler.postDelayed(refresh, 350L);
     }
@@ -153,16 +154,16 @@ public final class OfflineMapsActivity extends Activity {
                 return;
             }
             if (!result.hasUpdates()) {
-                Toast.makeText(owner, "Deutschland-Karte und Verkehrsdaten sind aktuell", Toast.LENGTH_LONG).show();
+                Toast.makeText(owner, "Karten und Verkehrsdaten sind aktuell", Toast.LENGTH_LONG).show();
                 return;
             }
             GlassSkin.dialog(owner)
-                    .setTitle("Deutschland-Updates gefunden")
+                    .setTitle("Updates für installierte Regionen")
                     .setMessage(result.detail() + "\n\nNur geänderte Regionen werden geladen und neu aufgebaut. Jetzt aktualisieren?")
                     .setNegativeButton("Später", null)
                     .setPositiveButton("Aktualisieren", (dialog, which) -> {
                         GermanyOfflineStore.startUpdate(owner);
-                        Toast.makeText(owner, "Deutschland-Aktualisierung gestartet", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(owner, "Aktualisierung gestartet", Toast.LENGTH_SHORT).show();
                         handler.removeCallbacks(refresh);
                         handler.postDelayed(refresh, 350L);
                     }).show();
@@ -279,11 +280,11 @@ public final class OfflineMapsActivity extends Activity {
         GermanyOfflineStore.Status s = GermanyOfflineStore.status(this);
         boolean checkingUpdates = GermanyOfflineUpdateChecker.running();
         if (s.ready) {
-            status.setText("✓ Offline-Karte Deutschland bereit");
+            status.setText("✓ Offline-Karten bereit · " + GermanyOfflineStore.selectedKeys(this).size() + " Regionen");
             status.setTextColor(GlassSkin.GREEN);
             install.setText(checkingUpdates ? "Prüfe Updates …" : "Auf Updates prüfen");
         } else if (s.active) {
-            status.setText("Deutschland wird aufgebaut …");
+            status.setText("Offline-Karten werden aufgebaut …");
             status.setTextColor(GlassSkin.ACCENT);
             install.setText("Aufbau läuft");
         } else if (GermanyOfflineStore.PHASE_ERROR.equals(s.phase)) {
@@ -318,11 +319,12 @@ public final class OfflineMapsActivity extends Activity {
         String amount = s.total > 0L
                 ? GermanyOfflineStore.humanBytes(s.done) + " / " + GermanyOfflineStore.humanBytes(s.total)
                 : s.done > 0L ? GermanyOfflineStore.humanBytes(s.done) : "";
-        progress.setText(join(" · ", phase, step, amount));
+        // A finished package needs no "IDLE · Schritt 25/37".
+        progress.setText(s.ready && !s.active ? "" : join(" · ", phase, step, amount));
         details.setText(s.detail == null || s.detail.isEmpty()
                 ? (s.ready && s.builtAt > 0L ? "Fertiggestellt: " + date(s.builtAt) : "")
                 : s.detail);
-        storage.setText("Offline-Paket: " + GermanyOfflineStore.humanBytes(s.bytes)
+        storage.setText("Offline-Karten: " + GermanyOfflineStore.humanBytes(s.bytes)
                 + (s.free >= 0L ? "   •   frei: " + GermanyOfflineStore.humanBytes(s.free) : ""));
         GermanyOfflineStore.UpdateStatus updates = GermanyOfflineStore.updateStatus(this);
         if (!s.ready) {
@@ -337,7 +339,7 @@ public final class OfflineMapsActivity extends Activity {
             if (updates.failed > 0) summary += " · " + updates.failed + " nicht erreichbar";
             updateInfo.setText(checked + summary);
         } else {
-            updateInfo.setText("Updates werden nur auf Knopfdruck geprüft.");
+            updateInfo.setText("Die installierten Regionen werden einmal pro Woche automatisch auf Updates geprüft. Du kannst auch jederzeit selbst prüfen.");
         }
     }
 

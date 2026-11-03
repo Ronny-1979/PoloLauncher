@@ -60,7 +60,7 @@ final class GermanyOfflineUpdateChecker {
 
     private static Result check(Context context) {
         if (!GermanyOfflineStore.ready(context))
-            return Result.failure("Deutschland-Paket ist noch nicht vollständig aufgebaut");
+            return Result.failure("Die Karten sind noch nicht vollständig aufgebaut");
 
         List<String> mapUpdates = new ArrayList<>();
         List<String> trafficUpdates = new ArrayList<>();

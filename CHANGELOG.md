@@ -1,6 +1,11 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.150 / versionCode 231**. Basis v0.31.149.
+- Alle Texte der Offline-Karten sind nicht mehr auf Deutschland bezogen (Menü, Hinweise, Benachrichtigung, Dialoge, Statuszeilen, Einstellungen, Diagnose, Hinweis auf der Hauptseite ohne Karte). Statt „IDLE · Schritt 25/37“ zeigt eine fertige Installation nur noch „✓ Offline-Karten bereit · N Regionen“. Der Hinweis zu Updates nennt jetzt die wöchentliche automatische Prüfung der installierten Regionen.
+- Auswahlmenü zeigt nur Regionen, für die es bei Geofabrik wirklich eine Karte gibt (alle werden beim Öffnen geprüft; ohne Internet bleibt die Liste vollständig sichtbar mit Hinweis). Länder ohne verfügbare Karte erscheinen gar nicht.
+- Fix: Beim Abwählen von Regionen und bei „Alles löschen“ konnten Verkehrsdaten-Dateien stehen bleiben, wenn ein veralteter „wird gerade verarbeitet“-Merker gesetzt war; sie werden jetzt immer gelöscht.
+
 - Version: **0.31.149 / versionCode 230**. Basis v0.31.148.
 - Neu: Karten-Auswahl. Unter Offline-Karte → „Regionen auswählen“: Länderliste (Deutschland, Tschechien, Österreich, Schweiz, Luxemburg, Belgien, Niederlande, Dänemark, Polen), ein Land antippen zeigt seine Regionen (Bundesländer, Woiwodschaften). Nichts ist vorausgewählt; ein bereits installiertes Deutschland-Paket gilt als „alle 14 Bundesländer gewählt“. Größe der Karte wird je Region angezeigt, Regionen ohne Karten-Datei bei Geofabrik sind als nicht verfügbar markiert.
 - Aufbau, Update-Prüfung (wöchentlich + Popup), Speicher- und Bereit-Prüfung arbeiten nur noch mit den gewählten bzw. installierten Regionen. Abgewählte Regionen werden samt Straßendaten gelöscht, neu gewählte im Hintergrund geladen; die schon vorhandene Karte bleibt dabei nutzbar.

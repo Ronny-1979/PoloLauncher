@@ -362,9 +362,10 @@ final class GermanyOfflineStore {
                 new File(pbf.getAbsolutePath() + ".pos").delete();
                 new File(pbf.getAbsolutePath() + ".ok").delete();
             }
-            if (TrafficDataStore.dbFile(c, key) != null && TrafficDataStore.dbFile(c, key).exists()) {
-                TrafficDataManager.delete(c, key);
-            }
+            File trafficDb = TrafficDataStore.dbFile(c, key);
+            if (trafficDb != null && trafficDb.exists()) TrafficDataManager.deleteNow(c, key);
+            File trafficBuild = TrafficDataStore.tempDbFile(c, key);
+            if (trafficBuild != null && trafficBuild.exists()) trafficBuild.delete();
             if (had && before.contains(key)) removed++;
         }
         setSelected(c, now);
@@ -600,7 +601,7 @@ final class GermanyOfflineStore {
                 .remove(RUN_PENDING).remove(RUN_UPDATE).remove(IMPORT_SOURCE)
                 .putLong(BUILT_AT, System.currentTimeMillis())
                 .putString(PHASE, PHASE_IDLE)
-                .putString(DETAIL, "Offline-Karte Deutschland bereit")
+                .putString(DETAIL, "Offline-Karten bereit")
                 .putLong(UPDATED, System.currentTimeMillis())
                 .apply();
     }
@@ -638,13 +639,13 @@ final class GermanyOfflineStore {
                 roads += t.roads;
                 cameras += t.cameras;
             }
-            return "Offline Deutschland: bereit | " + humanBytes(s.bytes)
+            return "Offline-Karten: bereit | " + humanBytes(s.bytes)
                     + " | " + roads + " Straßensegmente | " + cameras + " feste Blitzer";
         }
-        if (s.active) return "Offline Deutschland: " + s.detail;
+        if (s.active) return "Offline-Karten: " + s.detail;
         if (PHASE_ERROR.equals(s.phase) || PHASE_CANCELLED.equals(s.phase))
-            return "Offline Deutschland: " + s.detail;
-        return "Offline Deutschland: nicht installiert";
+            return "Offline-Karten: " + s.detail;
+        return "Offline-Karten: nicht installiert";
     }
 
     static String humanBytes(long bytes) {
@@ -678,18 +679,18 @@ final class GermanyOfflineStore {
     }
 
     static String deleteAll(Context c) {
-        if (active(c)) return "Deutschland-Paket wird gerade verarbeitet";
+        if (active(c)) return "Die Karten werden gerade verarbeitet";
         File root = root(c);
         deleteTree(root);
         // Everything of the build: maps, half-finished downloads, raw OSM data, analysis databases and
         // their bookkeeping, so that a fresh start really starts from nothing.
-        for (String region : RegionCatalog.keys()) TrafficDataManager.delete(c, region);
+        for (String region : RegionCatalog.keys()) TrafficDataManager.deleteNow(c, region);
         deleteTree(TrafficDataStore.folder(c));
         TrafficDataManager.resetAll(c);
         cancelResumeTick(c);
         prefs(c).edit().clear().commit();
         invalidateCaches();
-        return "Offline-Karte Deutschland gelöscht";
+        return "Alle Offline-Karten gelöscht";
     }
 
     private static void deleteTree(File f) {

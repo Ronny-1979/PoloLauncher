@@ -61,8 +61,8 @@ public final class GermanyOfflineService extends Service {
         NotificationManager manager = getSystemService(NotificationManager.class);
         if (manager != null) {
             NotificationChannel channel = new NotificationChannel(CHANNEL,
-                    "Offline-Karte Deutschland", NotificationManager.IMPORTANCE_LOW);
-            channel.setDescription("Download von Deutschlandkarte, Tempolimits und Blitzern");
+                    "Offline-Karten", NotificationManager.IMPORTANCE_LOW);
+            channel.setDescription("Download der gewählten Karten, Tempolimits und Blitzer");
             manager.createNotificationChannel(channel);
         }
     }
@@ -108,7 +108,7 @@ public final class GermanyOfflineService extends Service {
                 ? "Aktualisierung gestartet"
                 : "Aufbau fortsetzen – gültige Teildaten werden beibehalten"));
         startForeground(NOTIFICATION_ID,
-                notification("Offline Deutschland", "Hintergrundaufbau wird vorbereitet …", 0, 0, true));
+                notification("Offline-Karten", "Hintergrundaufbau wird vorbereitet …", 0, 0, true));
         acquireWakeLock();
         startHeartbeat();
         worker.execute(this::runInstall);
@@ -182,8 +182,8 @@ public final class GermanyOfflineService extends Service {
 
             checkCancelled();
             GermanyOfflineStore.setProgress(this, GermanyOfflineStore.PHASE_FINAL,
-                    totalSteps, totalSteps, 0L, 0L, "Prüfe Deutschland-Paket …");
-            updateNotification("Offline Deutschland", "Prüfe Deutschland-Paket …", 0, 0, true);
+                    totalSteps, totalSteps, 0L, 0L, "Prüfe die Karten …");
+            updateNotification("Offline-Karten", "Prüfe die Karten …", 0, 0, true);
             if (!GermanyOfflineStore.mapsReady(this))
                 throw new IllegalStateException("Nicht alle Kartenarchive sind gültig");
             if (!GermanyOfflineStore.fontsReady(this))
@@ -195,13 +195,13 @@ public final class GermanyOfflineService extends Service {
             if (updateExisting || importSource != null) GermanyOfflineStore.clearUpdateStatus(this);
             GermanyOfflineStore.clearUpdateDone(this);
             // Legacy Mapsforge is kept until MapLibre has really rendered the new offline map once.
-            String message = "Offline-Karte Deutschland bereit (Karte + Tempolimits + Blitzer)";
+            String message = "Offline-Karten bereit (Karte + Tempolimits + Blitzer)";
             DiagLog.add(message);
-            updateNotification("Offline Deutschland", message, 0, 0, false);
+            updateNotification("Offline-Karten", message, 0, 0, false);
         } catch (TrafficPbfScanner.Cancelled cancelledError) {
             if (userCancelled) {
                 GermanyOfflineStore.markStopped(this, GermanyOfflineStore.PHASE_CANCELLED,
-                        "Deutschland-Aufbau abgebrochen – vorhandene fertige Daten bleiben erhalten");
+                        "Aufbau abgebrochen – vorhandene fertige Daten bleiben erhalten");
             } else {
                 // Service/process teardown (for example ACC) must not turn into an explicit cancel.
                 // RUN_PENDING stays set so Android or the next launcher process can resume automatically.
@@ -212,16 +212,16 @@ public final class GermanyOfflineService extends Service {
                 DiagLog.add("Deutschland Offline: Dienst beendet während Verarbeitung – automatische Wiederaufnahme vorgemerkt");
             } else if (userCancelled) {
                 GermanyOfflineStore.markStopped(this, GermanyOfflineStore.PHASE_CANCELLED,
-                        "Deutschland-Aufbau abgebrochen – vorhandene fertige Daten bleiben erhalten");
+                        "Aufbau abgebrochen – vorhandene fertige Daten bleiben erhalten");
             } else if (MapResumePolicy.isTransient(error)) {
                 // Connection lost / server hiccup: NOT an error for the user. RUN_PENDING stays set, the
                 // part files stay on disk, and we continue automatically (also after a process restart).
                 consecutiveFailures++;
                 if (++totalRetries > 100) {
-                    String message = "Offline Deutschland: zu viele Verbindungsfehler – " + error.getClass().getSimpleName();
+                    String message = "Offline-Karten: zu viele Verbindungsfehler – " + error.getClass().getSimpleName();
                     DiagLog.add(message);
                     GermanyOfflineStore.markStopped(this, GermanyOfflineStore.PHASE_ERROR, message);
-                    updateNotification("Offline Deutschland", message, 0, 0, false);
+                    updateNotification("Offline-Karten", message, 0, 0, false);
                     return false;
                 }
                 long wait = MapResumePolicy.backoffMs(consecutiveFailures);
@@ -230,12 +230,12 @@ public final class GermanyOfflineService extends Service {
                         + ") – automatischer neuer Versuch in " + (wait / 1000L) + " s, Fortsetzung an gleicher Stelle");
                 return waitBeforeRetry(wait);
             } else {
-                String message = "Offline Deutschland fehlgeschlagen: "
+                String message = "Offline-Karten: Aufbau fehlgeschlagen: "
                         + error.getClass().getSimpleName()
                         + (error.getMessage() == null ? "" : " – " + error.getMessage());
                 DiagLog.add(message);
                 GermanyOfflineStore.markStopped(this, GermanyOfflineStore.PHASE_ERROR, message);
-                updateNotification("Offline Deutschland", message, 0, 0, false);
+                updateNotification("Offline-Karten", message, 0, 0, false);
             }
         }
         return false;
@@ -246,7 +246,7 @@ public final class GermanyOfflineService extends Service {
         long end = System.currentTimeMillis() + waitMs;
         String text = "Verbindung unterbrochen – es geht automatisch weiter (Versuch " + (consecutiveFailures + 1) + ")";
         GermanyOfflineStore.setProgress(this, lastPhase, lastStep, lastSteps, 0L, 0L, text);
-        updateNotification("Offline Deutschland", text, 0, 0, true);
+        updateNotification("Offline-Karten", text, 0, 0, true);
         while (System.currentTimeMillis() < end) {
             if (cancelled || Thread.currentThread().isInterrupted()) return false;
             try { Thread.sleep(1000L); } catch (InterruptedException e) { return false; }
@@ -640,7 +640,7 @@ public final class GermanyOfflineService extends Service {
         lastPhase = phase; lastStep = step; lastSteps = steps;
         if (done > 0L) consecutiveFailures = 0;
         int percent = total > 0L ? (int) Math.min(100L, done * 100L / total) : 0;
-        updateNotification("Offline Deutschland " + step + "/" + steps,
+        updateNotification("Offline-Karten " + step + "/" + steps,
                 detail, 100, percent, total <= 0L);
     }
 

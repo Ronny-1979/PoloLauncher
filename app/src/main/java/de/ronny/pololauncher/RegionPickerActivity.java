@@ -41,6 +41,7 @@ public final class RegionPickerActivity extends Activity {
     private final Set<String> probing = new HashSet<>();
     private LinearLayout list;
     private TextView summary;
+    private TextView probeInfo;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -61,6 +62,9 @@ public final class RegionPickerActivity extends Activity {
         hint.setPadding(0, dp(4), 0, dp(8));
         root.addView(hint);
 
+        probeInfo = text("", 14, GlassSkin.ACCENT, Typeface.NORMAL);
+        probeInfo.setPadding(0, 0, 0, dp(4));
+        root.addView(probeInfo);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         root.addView(list, new LinearLayout.LayoutParams(-1, -2));
@@ -72,6 +76,7 @@ public final class RegionPickerActivity extends Activity {
         addButton(root, "Zurück", this::finish);
         setContentView(scroll);
         render();
+        for (int i = 0; i < RegionCatalog.size(); i++) probe(RegionCatalog.at(i));
     }
 
     @Override protected void onDestroy() {
@@ -81,12 +86,18 @@ public final class RegionPickerActivity extends Activity {
 
     private void render() {
         list.removeAllViews();
+        int pending = RegionCatalog.size() - sizes.size();
+        boolean anyUnknown = false;
+        for (Long v : sizes.values()) if (v != null && v == UNKNOWN) anyUnknown = true;
+        boolean anyVisible = false;
         for (String country : RegionCatalog.COUNTRIES) {
-            List<RegionCatalog.Entry> entries = RegionCatalog.ofCountry(country);
+            List<RegionCatalog.Entry> entries = new ArrayList<>();
+            // Regions without a map file on the server (and not yet checked ones) are not shown at all.
+            for (RegionCatalog.Entry e : RegionCatalog.ofCountry(country)) if (visible(e)) entries.add(e);
             if (entries.isEmpty()) continue;
-            if (entries.size() == 1) {
-                addRegionRow(entries.get(0), country, 0);
-                probe(entries.get(0));
+            anyVisible = true;
+            if (entries.size() == 1 && RegionCatalog.singleRegion(country)) {
+                addRegionRow(entries.get(0), 0);
                 continue;
             }
             int picked = 0;
@@ -107,7 +118,7 @@ public final class RegionPickerActivity extends Activity {
             LinearLayout bar = new LinearLayout(this);
             bar.setOrientation(LinearLayout.HORIZONTAL);
             TextView all = smallButton("Alle wählen", () -> {
-                for (RegionCatalog.Entry e : entries) if (!isUnavailable(e)) chosen.add(e.key);
+                for (RegionCatalog.Entry e : entries) chosen.add(e.key);
                 render();
             });
             TextView none = smallButton("Keine", () -> {
@@ -119,32 +130,24 @@ public final class RegionPickerActivity extends Activity {
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2);
             blp.topMargin = dp(4);
             list.addView(bar, blp);
-            for (RegionCatalog.Entry e : entries) {
-                addRegionRow(e, country, 20);
-                probe(e);
-            }
+            for (RegionCatalog.Entry e : entries) addRegionRow(e, 20);
         }
+        if (pending > 0) probeInfo.setText("Prüfe, welche Karten verfügbar sind …");
+        else if (!anyVisible) probeInfo.setText("Keine Karten gefunden – bitte die Internetverbindung prüfen und die Seite neu öffnen.");
+        else if (anyUnknown) probeInfo.setText("Ohne Internet: Größe und Verfügbarkeit konnten nicht geprüft werden.");
+        else probeInfo.setText("");
         updateSummary();
     }
 
-    private void addRegionRow(RegionCatalog.Entry e, String country, int indentDp) {
+    private void addRegionRow(RegionCatalog.Entry e, int indentDp) {
         boolean on = chosen.contains(e.key);
-        boolean unavailable = isUnavailable(e);
         Long size = sizes.get(e.key);
-        String sizeText = size == null ? "…" : size == UNAVAILABLE ? "keine Karte verfügbar"
-                : size == UNKNOWN ? "" : "Karte " + GermanyOfflineStore.humanBytes(size);
-        String name = RegionCatalog.singleRegion(country) ? e.name : e.name;
-        TextView row = text((on ? "✓  " : "○  ") + name + (sizeText.isEmpty() ? "" : "   ·   " + sizeText),
-                16, unavailable ? GlassSkin.MUTED : on ? GlassSkin.GREEN : GlassSkin.TEXT,
-                on ? Typeface.BOLD : Typeface.NORMAL);
+        String sizeText = size == null || size <= 0L ? "" : "Karte " + GermanyOfflineStore.humanBytes(size);
+        TextView row = text((on ? "✓  " : "○  ") + e.name + (sizeText.isEmpty() ? "" : "   ·   " + sizeText),
+                16, on ? GlassSkin.GREEN : GlassSkin.TEXT, on ? Typeface.BOLD : Typeface.NORMAL);
         row.setPadding(dp(14 + indentDp), 0, dp(14), 0);
         row.setBackground(GlassSkin.touch(this, on));
-        row.setAlpha(unavailable ? 0.5f : 1f);
         row.setOnClickListener(v -> {
-            if (unavailable) {
-                Toast.makeText(this, "Für diese Region gibt es keine Karten-Datei", Toast.LENGTH_SHORT).show();
-                return;
-            }
             if (!chosen.remove(e.key)) chosen.add(e.key);
             render();
         });
@@ -153,9 +156,11 @@ public final class RegionPickerActivity extends Activity {
         list.addView(row, lp);
     }
 
-    private boolean isUnavailable(RegionCatalog.Entry e) {
+    /** Shown once the server confirmed a map file (or the check was impossible); installed regions always. */
+    private boolean visible(RegionCatalog.Entry e) {
+        if (initial.contains(e.key)) return true;
         Long size = sizes.get(e.key);
-        return size != null && size == UNAVAILABLE && !initial.contains(e.key);
+        return size != null && size != UNAVAILABLE;
     }
 
     /** Size and existence of the map file on the server, asked once per region in the background. */
@@ -202,7 +207,7 @@ public final class RegionPickerActivity extends Activity {
         summary.setText("Gewählt: " + chosen.size() + " Regionen"
                 + (bytes > 0L ? " · Karten ca. " + GermanyOfflineStore.humanBytes(bytes) + (partial ? "+" : "") : "")
                 + (free >= 0L ? " · frei: " + GermanyOfflineStore.humanBytes(free) : "")
-                + "\nDazu kommen Tempolimit- und Blitzer-Daten (zusätzlich etwa gleich viel Platz).");
+                + "\nDazu kommen die Tempolimit- und Blitzer-Daten, die zusätzlich Platz brauchen.");
     }
 
     private void apply() {

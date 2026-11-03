@@ -215,7 +215,7 @@ public final class MainActivity extends Activity {
         String regions = detail == null ? "" : detail;
         mapUpdateDialog = GlassSkin.dialog(this)
                 .setTitle("Neue Karten verfügbar")
-                .setMessage(regions + "\n\nNur geänderte Regionen werden geladen (auch über das Handynetz). "
+                .setMessage(regions + "\n\nGeladen werden nur geänderte Regionen, die du installiert hast (auch über das Handynetz). "
                         + "Bis alles fertig ist, bleibt die alte Karte aktiv. Jetzt aktualisieren?")
                 .setNegativeButton("Später", (dialog, which) -> {
                     GermanyOfflineStore.postponeUpdatePrompt(this);
@@ -594,7 +594,10 @@ public final class MainActivity extends Activity {
             pin.setGravity(Gravity.CENTER);
             TextView title = label("KARTE", 22, GlassSkin.TEXT, Typeface.BOLD);
             title.setGravity(Gravity.CENTER);
-            TextView hint = label("Karte konnte nicht geöffnet werden\nBitte Diagnose prüfen", 14, GlassSkin.MUTED, Typeface.NORMAL);
+            TextView hint = label(GermanyOfflineStore.selectedKeys(this).isEmpty()
+                    ? "Noch keine Offline-Karte gewählt\nTippen, um Regionen auszuwählen"
+                    : "Offline-Karte noch nicht bereit oder nicht geöffnet\nTippen für die Offline-Karten, sonst Diagnose prüfen",
+                    14, GlassSkin.MUTED, Typeface.NORMAL);
             hint.setGravity(Gravity.CENTER);
             noMap.addView(pin);
             noMap.addView(title);

@@ -90,7 +90,7 @@ final class GermanyOfflinePanel {
 
     GermanyOfflinePanel(Context context, FrameLayout surface, Runnable stateChanged, boolean nightMode) {
         if (!GermanyOfflineStore.markedReady(context))
-            throw new IllegalStateException("Deutschland-Paket nicht vollständig");
+            throw new IllegalStateException("Offline-Karten nicht vollständig");
         this.context = context;
         this.surface = surface;
         this.stateChanged = stateChanged;
@@ -188,7 +188,7 @@ final class GermanyOfflinePanel {
             // A hidden/stopped MapView never applies its style (online map is shown). That is not
             // a failure; failing here used to tear down Germany and hand GPS to the old map.
             if (!visible) { rearmLoadTimeout(); return; }
-            fail("Zeitüberschreitung beim Laden der Deutschlandkarte");
+            fail("Zeitüberschreitung beim Laden der Offline-Karte");
         };
         view.addOnDidFailLoadingMapListener(message -> {
             if (destroyed || failed) return;

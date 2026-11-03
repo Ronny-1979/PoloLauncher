@@ -136,7 +136,7 @@ public final class DiagnosticsActivity extends Activity {
                 .append("  Grundzoom: ").append(MapPreferences.zoom(this))
                 .append("  Innerorts: ").append(MapPreferences.settlementZoom(this))
                 .append("  Außerorts: ").append(MapPreferences.outsideZoom(this)).append("\n");
-        b.append("Karte: MapLibre Deutschland offline")
+        b.append("Karte: MapLibre offline (" + GermanyOfflineStore.selectedKeys(this).size() + " Regionen gewählt)")
                 .append("  Neigung: ").append(MapPreferences.tilt(this)).append("°")
                 .append("  Gebäudehöhe: ").append(MapPreferences.buildingHeight(this) == 0 ? "flach" : MapPreferences.buildingHeight(this) + " m").append("\n");
         String colorMode = MapPreferences.colorMode(this);
@@ -150,7 +150,7 @@ public final class DiagnosticsActivity extends Activity {
         b.append(MapFollowDiagnostics.summary());
         b.append("Verbrauchs-Hintergrunddienst: ").append(RangeTrackingService.isRunning() ? "LÄUFT" : "NICHT AKTIV").append("\n");
         GermanyOfflineStore.Status germanyStatus = GermanyOfflineStore.status(this);
-        b.append("Deutschland-Aufbau: ").append(germanyStatus.phase)
+        b.append("Offline-Karten-Aufbau: ").append(germanyStatus.phase)
                 .append(germanyStatus.steps > 0 ? " " + germanyStatus.step + "/" + germanyStatus.steps : "")
                 .append(germanyStatus.detail == null || germanyStatus.detail.isEmpty() ? "" : " · " + germanyStatus.detail)
                 .append("\n");

@@ -368,8 +368,12 @@ public final class SourceAuditTest {
                 "Germany update check reports map-region update count");
         requires(source("GermanyOfflineUpdateChecker"), "Verkehr: ",
                 "Germany update check reports traffic-region update count");
-        requires(source("OfflineMapsActivity"), "OFFLINE-KARTE DEUTSCHLAND",
-                "Offline map screen exposes one Germany map instead of a region list");
+        requires(source("OfflineMapsActivity"), "OFFLINE-KARTEN",
+                "Offline map screen is not tied to Germany any more");
+        forbids(source("OfflineMapsActivity"), "Deutschland installieren",
+                "Offline map screen has no Germany-only install button");
+        requires(source("RegionPickerActivity"), "private boolean visible(",
+                "Regions without a map file are not listed");
         requires(source("OfflineMapsActivity"), "Tempolimits · auch im Stand erkennbar",
                 "Germany offline screen describes the integrated speed-limit data");
         requires(source("OfflineMapsActivity"), "GermanyOfflineStore.start(this)",
