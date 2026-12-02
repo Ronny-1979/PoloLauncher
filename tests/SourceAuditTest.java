@@ -150,6 +150,9 @@ public final class SourceAuditTest {
         forbids(closureStore, "\"http://", "Closure download must not use cleartext HTTP (blocked by the network security config)");
         requires(closureStore, "new Thread(", "Closure network work runs on its own thread");
         requires(closureStore, "(alte Daten bleiben)", "Failed closure download keeps and reports old data");
+        requires(closureStore, "AiaTrust.socketFactory()", "Closure download completes incomplete TLS chains");
+        forbids(source("AiaTrust"), "ALLOW_ALL", "No host-name check is disabled");
+        forbids(source("AiaTrust"), "return new X509Certificate[0]", "No trust-all manager");
         requires(source("MainActivity"), "RoadClosureStore.tick(", "Main page drives the closure refresh");
         requires(source("GermanyOfflineStyle"), "RoadClosureStyle.source(closureData)", "Style carries the closure overlay");
         requires(source("GermanyOfflinePanel"), "applyClosureData", "Running map receives new closure data");

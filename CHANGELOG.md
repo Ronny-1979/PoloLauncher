@@ -1,6 +1,11 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.153 / versionCode 234**. Basis v0.31.152.
+- Fix (Sperrungen): Auf dem Radio schlug der Abruf mit „Trust anchor for certification path not found“ fehl (iPhone ging). Wahrscheinlich liefert der Server sein Zwischenzertifikat nicht mit. Neu: Fehlt es, lädt die App es über den Ausstellerlink des Zertifikats nach und prüft die vollständige Kette weiterhin gegen den System-Zertifikatsspeicher. Es wird nichts abgeschaltet oder blind vertraut.
+- Diagnose-Log: Zeile „TLS: Zertifikatskette des Servers: …“ zeigt Kette und Ergebnis. Hilft das nicht (z. B. Wurzelzertifikat fehlt im Radio), steht dort, was fehlt.
+- Test: lokale Kette Wurzel → Zwischen → Server (nur Server gesendet): ohne Korrektur Fehler, mit Korrektur Verbindung OK; `tests/AiaTrustTest.java`.
+
 - Version: **0.31.152 / versionCode 233**. Basis v0.31.151.
 - Neu: Straßensperrungen auf der Karte (Sachsen). Quelle: Baustelleninformationssystem Sachsen des Landesamts für Straßenbau und Verkehr (CC BY 4.0), Download `Baustelleninfo_Sachsen_geojson.zip` über HTTPS. Vollsperrungen rot, Einschränkungen (halbseitig, LKW, einzelne Richtung) orange gestrichelt; Parkverbote werden nicht gezeigt. Antippen einer Linie zeigt Straße, Ort, Grund, Ende und Umleitung. Menü KARTE → SPERRUNGEN (SACHSEN): zwei Schalter, Datenstand und Quellenangabe.
 - Abruf im Hintergrund alle 3 Stunden (bei Fehler nach 20 Minuten), mit If-Modified-Since; bei Fehlern bleiben die letzten Daten, der Grund steht im Diagnose-Log (Zeilen „Sperrungen: …“). Die Ebene wird stündlich neu berechnet (Sperrungen beginnen und enden) und ohne Neuladen der Karte aktualisiert.
