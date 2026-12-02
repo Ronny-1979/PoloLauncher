@@ -90,21 +90,36 @@ public final class RoadClosuresTest {
         String fc = RoadClosures.featureCollection(p.items, now, true);
         Map<?, ?> root = (Map<?, ?>) MiniJson.parse(fc);
         List<?> features = (List<?>) root.get("features");
-        check(features.size() == RoadClosures.countActive(p.items, now, true), "feature count = active count");
-        check(features.size() >= 8, "enough active closures near Oschatz: " + features.size());
+        check(features.size() == 2 * RoadClosures.countActive(p.items, now, true), "one line and one sign point per closure");
+        check(features.size() >= 16, "enough active closures near Oschatz: " + features.size());
         int full = 0;
         for (Object o : features) {
             Map<?, ?> props = (Map<?, ?>) ((Map<?, ?>) o).get("properties");
             if ("f".equals(props.get("k"))) full++;
-            List<?> coords = (List<?>) ((Map<?, ?>) ((Map<?, ?>) o).get("geometry")).get("coordinates");
+            Map<?, ?> geometry = (Map<?, ?>) ((Map<?, ?>) o).get("geometry");
+            List<?> coords = (List<?>) geometry.get("coordinates");
+            if ("Point".equals(geometry.get("type"))) {
+                check(coords.size() == 2 && String.valueOf(props.get("k")).startsWith("s"), "sign point");
+                continue;
+            }
             check(coords.size() >= 2, "line has points");
         }
         check(full == RoadClosures.countActive(p.items, now, false), "full closures counted");
         String onlyFull = RoadClosures.featureCollection(p.items, now, false);
-        check(((List<?>) ((Map<?, ?>) MiniJson.parse(onlyFull)).get("features")).size() == full, "restrictions switched off");
+        check(((List<?>) ((Map<?, ?>) MiniJson.parse(onlyFull)).get("features")).size() == 2 * full, "restrictions switched off");
         check(((List<?>) ((Map<?, ?>) MiniJson.parse(RoadClosures.featureCollection(p.items, berlin(2030, 1, 1, 0, 0, 0), true))).get("features")).isEmpty(),
                 "nothing active in 2030");
 
+        double[] mid = RoadClosures.midpoint(bahnhof);
+        double minLon = 1e9, maxLon = -1e9, minLat = 1e9, maxLat = -1e9;
+        for (int i = 0; i < bahnhof.lon.length; i++) {
+            minLon = Math.min(minLon, bahnhof.lon[i]); maxLon = Math.max(maxLon, bahnhof.lon[i]);
+            minLat = Math.min(minLat, bahnhof.lat[i]); maxLat = Math.max(maxLat, bahnhof.lat[i]);
+        }
+        check(mid[0] >= minLon && mid[0] <= maxLon && mid[1] >= minLat && mid[1] <= maxLat, "sign midpoint lies on the line's extent");
+        double[] m2 = RoadClosures.midpoint(new RoadClosures.Item("t", "S", "", "", "", "", "Vollsperrung", "", "", "",
+                0L, Long.MAX_VALUE, 1, new double[] {13.0, 13.0, 13.0}, new double[] {51.0, 51.001, 51.004}));
+        check(Math.abs(m2[1] - 51.002) < 1e-9 && Math.abs(m2[0] - 13.0) < 1e-9, "midpoint by length: " + m2[1]);
         RoadClosures.Item hit = RoadClosures.nearest(p.items, now, true, bahnhof.lat[0], bahnhof.lon[0], 20);
         check(hit != null && hit.street.startsWith("Bahnhofstraße"), "tap on the line finds it");
         check(RoadClosures.nearest(p.items, now, true, 51.0, 12.0, 50) == null, "tap far away finds nothing");
@@ -135,7 +150,10 @@ public final class RoadClosuresTest {
             check(((Map<?, ?>) style.get("sources")).containsKey("closures"), "closure source present");
             List<?> layers = (List<?>) style.get("layers");
             Object last = ((Map<?, ?>) layers.get(layers.size() - 1)).get("id");
-            check("closure-full".equals(last), "closure layers on top");
+            check("closure-sign-full".equals(last), "closure layers on top (signs last)");
+            boolean hasSignPart = false;
+            for (Object l : layers) if ("closure-sign-part".equals(((Map<?, ?>) l).get("id"))) hasSignPart = true;
+            check(hasSignPart == restrictions, "restriction sign follows the setting");
             boolean hasPart = false;
             for (Object l : layers) if ("closure-part".equals(((Map<?, ?>) l).get("id"))) hasPart = true;
             check(hasPart == restrictions, "restriction layer follows the setting");

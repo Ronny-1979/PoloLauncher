@@ -230,8 +230,32 @@ final class RoadClosures {
                 out.append('[').append(coord(item.lon[i])).append(',').append(coord(item.lat[i])).append(']');
             }
             out.append("]}}");
+            double[] mid = midpoint(item);
+            out.append(",{\"type\":\"Feature\",\"properties\":{\"k\":\"").append(item.kind == FULL ? "sf" : "sp")
+                    .append("\"},\"geometry\":{\"type\":\"Point\",\"coordinates\":[")
+                    .append(coord(mid[0])).append(',').append(coord(mid[1])).append("]}}");
         }
         return out.append("]}").toString();
+    }
+
+    /** Point halfway along the line (by length): {lon, lat}. Where the sign is drawn. */
+    static double[] midpoint(Item item) {
+        int n = item.lon.length;
+        if (n == 1) return new double[] {item.lon[0], item.lat[0]};
+        double cos = Math.cos(Math.toRadians(item.lat[0]));
+        double total = 0d;
+        for (int i = 1; i < n; i++) total += Math.hypot((item.lon[i] - item.lon[i - 1]) * cos, item.lat[i] - item.lat[i - 1]);
+        double half = total / 2d, run = 0d;
+        for (int i = 1; i < n; i++) {
+            double seg = Math.hypot((item.lon[i] - item.lon[i - 1]) * cos, item.lat[i] - item.lat[i - 1]);
+            if (seg > 0d && run + seg >= half) {
+                double t = (half - run) / seg;
+                return new double[] {item.lon[i - 1] + (item.lon[i] - item.lon[i - 1]) * t,
+                        item.lat[i - 1] + (item.lat[i] - item.lat[i - 1]) * t};
+            }
+            run += seg;
+        }
+        return new double[] {item.lon[n - 1], item.lat[n - 1]};
     }
 
     private static String coord(double v) {

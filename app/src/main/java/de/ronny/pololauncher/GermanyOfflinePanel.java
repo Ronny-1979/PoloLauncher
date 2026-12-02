@@ -370,7 +370,16 @@ final class GermanyOfflinePanel {
             }
         };
         surface.postDelayed(attemptTick, 2_000L);
-        map.setStyle(new Style.Builder().fromJson(json), style -> {
+        Style.Builder styleBuilder = new Style.Builder().fromJson(json);
+        if (built != null && built.closures) {
+            try {
+                styleBuilder.withImage(RoadClosureStyle.SIGN_FULL, ClosureSigns.full())
+                        .withImage(RoadClosureStyle.SIGN_PART, ClosureSigns.part());
+            } catch (Throwable t) {
+                DiagLog.add("Sperrungen: Schilder nicht erzeugt – " + t.getClass().getSimpleName());
+            }
+        }
+        map.setStyle(styleBuilder, style -> {
             if (gen != generation || destroyed || failed || map == null) return;
             if (attemptTick != null) surface.removeCallbacks(attemptTick);
             styleReloading = false;

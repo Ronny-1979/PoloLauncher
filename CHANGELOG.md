@@ -1,6 +1,11 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.155 / versionCode 236**. Basis v0.31.154.
+- Neu (Sperrungen): Die Linien sind jetzt so breit wie die Fahrbahn (bei starkem Zoom deckt die Farbe die Straße am gesperrten Abschnitt ab, bei kleinem Zoom bleibt sie dünn). Mitten auf jedem Abschnitt sitzt ein Schild: rotes Einfahrt-verboten-Schild bei Vollsperrungen (ab Zoom 10), orangenes Warndreieck bei Einschränkungen (ab Zoom 12, nur wenn Einschränkungen eingeschaltet sind). Die Schilder werden im Code gezeichnet (`ClosureSigns`), keine Bilddateien.
+- Gefärbt wird weiter nur der Abschnitt, den das Land als gesperrt einträgt, nicht die ganze Straße.
+- Test: Mittelpunkt-Berechnung, Linien-plus-Schild-Zählung, Stil gegen den MapLibre-Style-Validator (0 Fehler), Browser-Rendering mit nachgebauten Schildern. Das Aussehen der Schilder auf dem Radio ist nicht geprüft.
+
 - Version: **0.31.154 / versionCode 235**. Basis v0.31.153.
 - Fix (Sperrungen): Das Diagnose-Log zeigte die Ursache: Der Server sendet die Kette vollständig (Server → SwissSign RSA TLS OV ICA 2026-1 → SwissSign RSA TLS Root CA 2022-1), aber das Wurzelzertifikat fehlt im Zertifikatsspeicher des Radios. Das Wurzelzertifikat (öffentlich, bei Mozilla enthalten) liegt jetzt in der App und wird in `network_security_config.xml` nur für `www.list.smwa.sachsen.de` zusätzlich zum System vertraut. Alles andere bleibt unverändert, keine Prüfung abgeschaltet.
 - Zurückgenommen: Die Nachlade-Lösung aus 0.31.153 (`AiaTrust`) entfällt; sie war nicht kompatibel mit der Domain-Konfiguration der App (Meldung „hostname aware checkServerTrusted“) und für diesen Fall unnötig.
