@@ -378,6 +378,11 @@ public final class MainActivity extends Activity {
     private String appCatalogSignature = "";
     private boolean runtimeActive;
     private GermanyOfflinePanel germanyMap;
+    /** New road-closure data (worker thread): hand them to the running map. */
+    private final RoadClosureStore.Listener closuresChanged = () -> {
+        GermanyOfflinePanel panel = germanyMap;
+        if (panel != null) panel.updateClosures();
+    };
     private GermanyRoadPositionMatcher germanyRoadMatcher;
     private FallbackLocationFeed fallbackGps;
     private TextView mapMode;
@@ -449,6 +454,7 @@ public final class MainActivity extends Activity {
             maybeRefreshLocality();
             maybeRefreshWeather();
             maybeRefreshFuel();
+            RoadClosureStore.tick(MainActivity.this, closuresChanged);
             String germanySignature = GermanyOfflineStore.signature(MainActivity.this);
             if (!loadedGermanySignature.equals(germanySignature) && !isFinishing()) {
                 DiagLog.add("Hauptseite neu: Deutschland-Offlinepaket geändert");

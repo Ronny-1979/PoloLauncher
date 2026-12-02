@@ -11,6 +11,15 @@ final class OfflineStyleComposer {
     /** Reiner Zusammenbau ohne Android: Quellen je Paket, Ebenen je Paket aus der Vorlage. */
     static String compose(String glyphUrl, String spriteUrlOrNull, String[] keys, String[] mbtilesUrls,
                           String layersJsonl, String background) {
+        return compose(glyphUrl, spriteUrlOrNull, keys, mbtilesUrls, layersJsonl, background, null, null);
+    }
+
+    /**
+     * Wie oben, plus optionale Zusatzebene obenauf (Sperrungen): overlaySource ist ein fertiges Quellen-Mitglied
+     * ("id":{...}) und overlayLayers eine kommagetrennte Liste fertiger Ebenen; beide ohne fuehrendes Komma.
+     */
+    static String compose(String glyphUrl, String spriteUrlOrNull, String[] keys, String[] mbtilesUrls,
+                          String layersJsonl, String background, String overlaySource, String overlayLayers) {
         StringBuilder out = new StringBuilder(layersJsonl.length() * Math.max(1, keys.length) + 2048);
         out.append("{\"version\":8,\"name\":\"Polo Deutschland Offline\"");
         if (glyphUrl != null) out.append(",\"glyphs\":").append(q(glyphUrl));
@@ -24,6 +33,10 @@ final class OfflineStyleComposer {
                     .append(template ? "\"tiles\":[" : "\"url\":").append(q(mbtilesUrls[i]))
                     .append(template ? "]" : "").append(",\"minzoom\":0,\"maxzoom\":14}");
         }
+        if (overlaySource != null && !overlaySource.isEmpty()) {
+            if (keys.length > 0) out.append(',');
+            out.append(overlaySource);
+        }
         out.append("},\"layers\":[{\"id\":\"background\",\"type\":\"background\",\"paint\":{\"background-color\":")
                 .append(q(background)).append("}}");
         // Flaechen aller Pakete zuerst waere schoener bei Ueberlappung, ist aber bei sauber getrennten
@@ -35,6 +48,7 @@ final class OfflineStyleComposer {
                 out.append(',').append(line.replace("@SRC@", src));
             }
         }
+        if (overlayLayers != null && !overlayLayers.isEmpty()) out.append(',').append(overlayLayers);
         return out.append("]}").toString();
     }
 

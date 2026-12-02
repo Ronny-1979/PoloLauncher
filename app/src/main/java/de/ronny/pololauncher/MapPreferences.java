@@ -30,6 +30,8 @@ final class MapPreferences {
     private static final String HEADING_UP = "heading_up";
     private static final String MARKER_STYLE = "position_marker_style";
     private static final String COLOR_MODE = "color_mode";
+    private static final String CLOSURES = "road_closures";
+    private static final String CLOSURE_RESTRICTIONS = "road_closure_restrictions";
 
     private MapPreferences() {}
 
@@ -84,6 +86,24 @@ final class MapPreferences {
     static void setSpeedCameraAlerts(Context context, boolean enabled) {
         context.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit()
                 .putBoolean(SPEED_CAMERA_ALERTS, enabled).apply();
+    }
+
+    /** Road closures (Saxony) drawn on the map. On by default; no effect outside Saxony. */
+    static boolean closuresEnabled(Context context) {
+        return context.getSharedPreferences(NAME, Context.MODE_PRIVATE).getBoolean(CLOSURES, true);
+    }
+
+    static void setClosuresEnabled(Context context, boolean enabled) {
+        context.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit().putBoolean(CLOSURES, enabled).apply();
+    }
+
+    /** Also draw restrictions (half-side closures, truck bans, one direction) as thin orange lines. */
+    static boolean closureRestrictions(Context context) {
+        return context.getSharedPreferences(NAME, Context.MODE_PRIVATE).getBoolean(CLOSURE_RESTRICTIONS, true);
+    }
+
+    static void setClosureRestrictions(Context context, boolean enabled) {
+        context.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit().putBoolean(CLOSURE_RESTRICTIONS, enabled).apply();
     }
 
     /** "direct" (mbtiles://) or "http" (local tile server): the way that last worked on this radio. */

@@ -38,8 +38,14 @@ final class GermanyOfflineStyle {
         final List<String> regions;
         final boolean lite;
         final int layerCount;
-        Built(String json, List<String> regions, boolean lite, int layerCount) {
+        /** Whether the closure overlay is part of this style, and whether it includes the restriction layer. */
+        final boolean closures, restrictions;
+        /** The closure GeoJSON embedded in this style ("" without overlay). */
+        final String closureJson;
+        Built(String json, List<String> regions, boolean lite, int layerCount, boolean closures, boolean restrictions,
+              String closureJson) {
             this.json = json; this.regions = regions; this.lite = lite; this.layerCount = layerCount;
+            this.closures = closures; this.restrictions = restrictions; this.closureJson = closureJson;
         }
     }
 
@@ -87,9 +93,14 @@ final class GermanyOfflineStyle {
             keep = keep.subList(0, 1);
             urls = urls.subList(0, 1);
         }
+        boolean closures = MapPreferences.closuresEnabled(context);
+        boolean restrictions = MapPreferences.closureRestrictions(context);
+        String closureData = closures ? RoadClosureStore.featureCollection() : "";
         String json = OfflineStyleComposer.compose(glyphs, sprite, keep.toArray(new String[0]), urls.toArray(new String[0]), template,
-                night ? OfflineStyleComposer.BACKGROUND_DARK : OfflineStyleComposer.BACKGROUND);
-        return new Built(json, keep, lite, countLines(template) * keep.size() + 1);
+                night ? OfflineStyleComposer.BACKGROUND_DARK : OfflineStyleComposer.BACKGROUND,
+                closures ? RoadClosureStyle.source(closureData) : null,
+                closures ? RoadClosureStyle.layers(night, restrictions) : null);
+        return new Built(json, keep, lite, countLines(template) * keep.size() + 1, closures, restrictions, closureData);
     }
 
     private static int countLines(String text) {

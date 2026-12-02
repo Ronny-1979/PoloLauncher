@@ -19,6 +19,7 @@ import org.maplibre.android.maps.MapLibreMap;
 import org.maplibre.android.maps.MapLibreMapOptions;
 import org.maplibre.android.maps.MapView;
 import org.maplibre.android.maps.Style;
+import org.maplibre.android.style.sources.GeoJsonSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +44,7 @@ final class GermanyOfflinePanel {
     private final MarkerArtView marker;
     private final TextView gps;
     private final TextView notice;
+    private TextView closureInfo;
     private final GermanyOfflineAnalyzer analyzer;
     private final Runnable timeout;
     private final Runnable stateChanged;
@@ -66,6 +68,11 @@ final class GermanyOfflinePanel {
     private double smoothIntervalMs;
     private List<String> styleRegions = new ArrayList<>();
     private boolean styleLite;
+    /** Closure overlay of the loaded style: present at all, with the restriction layer, and the GeoJSON it was built with. */
+    private boolean styleClosures;
+    private boolean styleClosureRestrictions;
+    private String styleClosureJson = "";
+    private final Runnable hideClosureInfo = () -> { if (this.closureInfo != null) this.closureInfo.setVisibility(View.GONE); };
     private boolean styleReloading;
     private int level;                 // index into the attempt ladder
     private int workingLevel;
@@ -174,6 +181,22 @@ final class GermanyOfflinePanel {
         noticeLp.topMargin = dp(18);
         surface.addView(notice, noticeLp);
 
+        closureInfo = new TextView(context);
+        closureInfo.setTextSize(16);
+        closureInfo.setTextColor(Color.rgb(40, 36, 32));
+        closureInfo.setMaxWidth(dp(560));
+        closureInfo.setPadding(dp(16), dp(10), dp(16), dp(10));
+        GradientDrawable infoPill = new GradientDrawable();
+        infoPill.setCornerRadius(dp(12));
+        infoPill.setColor(Color.argb(235, 255, 255, 255));
+        infoPill.setStroke(dp(3), Color.rgb(211, 47, 47));
+        closureInfo.setBackground(infoPill);
+        closureInfo.setVisibility(View.GONE);
+        closureInfo.setOnClickListener(v -> v.setVisibility(View.GONE));
+        FrameLayout.LayoutParams infoLp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        infoLp.topMargin = dp(60);
+        surface.addView(closureInfo, infoLp);
+
         analyzer = new GermanyOfflineAnalyzer(context, surface);
         // Navigation must never wait for the comparatively expensive traffic lookup.
         // Raw/filtered GPS is delivered to the visible map immediately in acceptLocation();
@@ -242,6 +265,10 @@ final class GermanyOfflinePanel {
                     if (destroyed || map == null || following) return;
                     if (area == null)
                         MapPreferences.setZoom(context, (int) Math.round(map.getCameraPosition().zoom));
+                });
+                map.addOnMapClickListener(point -> {
+                    showClosureAt(point.getLatitude(), point.getLongitude());
+                    return false;
                 });
                 loadStyle();
             } catch (Throwable t) {
@@ -359,6 +386,9 @@ final class GermanyOfflinePanel {
             MapPreferences.setOfflineTransport(context, ATT_HTTP[lvl] ? "http" : "direct");
             styleRegions = built.regions;
             styleLite = built.lite;
+            styleClosures = built.closures;
+            styleClosureRestrictions = built.restrictions;
+            styleClosureJson = built.closureJson;
             styleApplied = true;
             styleAppliedAtMs = SystemClock.elapsedRealtime();
             surface.removeCallbacks(timeout);
@@ -372,6 +402,7 @@ final class GermanyOfflinePanel {
             applyTilt();
             if (lastLocation != null) center(lastLocation, false);
             if (visible) requestRenderFrame();
+            if (!RoadClosureStore.featureCollection().equals(styleClosureJson)) applyClosureData();
             if (!loaded) surface.postDelayed(slowLoadNotice, 20_000L);
             if (ATT_LEVEL[lvl] > 0) {
                 notice.setText("Offline-Karte eingeschränkt: " + ATT_NAMES[lvl]);
@@ -435,6 +466,12 @@ final class GermanyOfflinePanel {
     void applyViewSettings() {
         if (map == null || destroyed || failed) return;
         applyMarkerStyle();
+        if (styleApplied && !styleReloading && (styleClosures != MapPreferences.closuresEnabled(context)
+                || (styleClosures && styleClosureRestrictions != MapPreferences.closureRestrictions(context)))) {
+            DiagLog.add("Offline-Stil: Sperrungen-Einstellung geändert – Stil wird neu geladen");
+            loadStyle();
+            return;
+        }
         if (styleApplied && !styleReloading && styleBuildingHeight >= 0
                 && styleBuildingHeight != MapPreferences.buildingHeight(context)) {
             DiagLog.add("Offline-Stil: Gebäudehöhe geändert (" + styleBuildingHeight + " → "
@@ -751,8 +788,48 @@ final class GermanyOfflinePanel {
         surface.post(stateChanged);
     }
 
+    /** New closure data arrived (any thread): push them into the running map without reloading the style. */
+    void updateClosures() {
+        surface.post(this::applyClosureData);
+    }
+
+    private void applyClosureData() {
+        if (destroyed || failed || map == null || !styleApplied || styleReloading || !styleClosures) return;
+        try {
+            Style style = map.getStyle();
+            GeoJsonSource source = style == null ? null : style.getSourceAs(RoadClosureStyle.SOURCE_ID);
+            if (source == null) return;
+            String json = RoadClosureStore.featureCollection();
+            source.setGeoJson(json);
+            styleClosureJson = json;
+            if (visible) requestRenderFrame();
+        } catch (Throwable t) {
+            DiagLog.add("Sperrungen: Karte nicht aktualisiert – " + t.getClass().getSimpleName()
+                    + (t.getMessage() == null ? "" : " " + t.getMessage()));
+        }
+    }
+
+    /** Tap on the map: show the closure that passes closest to the tapped point, if any. */
+    private void showClosureAt(double lat, double lon) {
+        if (destroyed || map == null || !styleClosures || !RoadClosureStore.hasData()) return;
+        try {
+            double zoom = map.getCameraPosition().zoom;
+            double metersPerPixel = 78271.5d * Math.cos(Math.toRadians(lat)) / Math.pow(2d, zoom);
+            double radius = Math.max(15d, 30d * metersPerPixel);
+            RoadClosures.Item item = RoadClosureStore.nearest(context, lat, lon, radius);
+            surface.removeCallbacks(hideClosureInfo);
+            if (item == null) { closureInfo.setVisibility(View.GONE); return; }
+            closureInfo.setText(RoadClosures.describe(item));
+            closureInfo.setVisibility(View.VISIBLE);
+            surface.postDelayed(hideClosureInfo, 12_000L);
+        } catch (Throwable t) {
+            DiagLog.add("Sperrungen: Antippen fehlgeschlagen – " + t.getClass().getSimpleName());
+        }
+    }
+
     void destroy() {
         destroyed = true;
+        surface.removeCallbacks(hideClosureInfo);
         surface.removeCallbacks(timeout);
         surface.removeCallbacks(slowLoadNotice);
         if (attemptTick != null) surface.removeCallbacks(attemptTick);
@@ -775,6 +852,7 @@ final class GermanyOfflinePanel {
         surface.removeView(marker);
         surface.removeView(gps);
         surface.removeView(notice);
+        surface.removeView(closureInfo);
     }
 
     private int dp(int n) {

@@ -28,6 +28,7 @@ public final class MapSettingsActivity extends Activity {
     private SeekBar settlementZoomBar;
     private SeekBar outsideZoomBar;
     private Switch speedCameraAlerts;
+    private TextView closureHint;
     private TextView speedCameraHint;
     private RadioGroup colorModes;
 
@@ -130,6 +131,20 @@ public final class MapSettingsActivity extends Activity {
         speedCameraHint = hint(speedCameraHintText());
         root.addView(speedCameraHint);
 
+        section(root, "SPERRUNGEN (SACHSEN)");
+        Switch closures = toggle("Straßensperrungen auf der Karte zeigen", MapPreferences.closuresEnabled(this));
+        closures.setOnCheckedChangeListener((button, enabled) -> {
+            MapPreferences.setClosuresEnabled(this, enabled);
+            if (closureHint != null) closureHint.setText(closureHintText());
+        });
+        root.addView(closures, new LinearLayout.LayoutParams(-1, dp(56)));
+        Switch closureRestrictions = toggle("Auch Einschränkungen zeigen (orange, gestrichelt)", MapPreferences.closureRestrictions(this));
+        closureRestrictions.setOnCheckedChangeListener((button, enabled) -> MapPreferences.setClosureRestrictions(this, enabled));
+        root.addView(closureRestrictions, new LinearLayout.LayoutParams(-1, dp(56)));
+        closureHint = hint(closureHintText());
+        root.addView(closureHint);
+        root.addView(hint("Vollsperrungen erscheinen rot, halbseitige Sperrungen, Sperrungen für LKW und einzelne Richtungen orange. Antippen einer Linie auf der Karte zeigt Grund, Zeitraum und Umleitung. Die Daten gelten nur für Sachsen (Bundes-, Staats-, Kreis- und teils Gemeindestraßen, ohne Tagesbaustellen) und werden bei Internet alle paar Stunden aktualisiert. Ohne Internet bleiben die zuletzt geladenen Daten. Gemeldet wird, was die Behörden eintragen; es kann verspätet oder unvollständig sein. Quelle: " + RoadClosures.SOURCE_NAME + " (CC BY 4.0)."));
+
         section(root, "ZOOM");
         root.addView(hint("Der Zoom richtet sich automatisch nach dem Ort: Innerorts und Außerorts werden an der GPS-Position erkannt (mit Vorausschau, schnellem Ortseingang und geglättetem Herauszoomen). Bis das Gebiet erkannt ist, gilt Zoom 16."));
 
@@ -193,6 +208,7 @@ public final class MapSettingsActivity extends Activity {
             speedCameraAlerts.setChecked(MapPreferences.speedCameraAlerts(this));
             if (speedCameraHint != null) speedCameraHint.setText(speedCameraHintText());
         }
+        if (closureHint != null) closureHint.setText(closureHintText());
         if (offlineStatus != null) {
             offlineStatus.setText(offlineStatusText());
             offlineStatus.setTextColor(GermanyOfflineStore.ready(this) ? GlassSkin.GREEN : 0xffffa06b);
@@ -207,6 +223,11 @@ public final class MapSettingsActivity extends Activity {
                 : "Automatisch nach Sonnenstand";
         activeColorMode.setText("Aktiver Modus: " + name);
         syncRadioSelection(colorModes, mode);
+    }
+
+    private String closureHintText() {
+        if (!MapPreferences.closuresEnabled(this)) return "Ausgeschaltet.";
+        return RoadClosureStore.statusText(this);
     }
 
     private String speedCameraHintText() {

@@ -1,6 +1,12 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.152 / versionCode 233**. Basis v0.31.151.
+- Neu: Straßensperrungen auf der Karte (Sachsen). Quelle: Baustelleninformationssystem Sachsen des Landesamts für Straßenbau und Verkehr (CC BY 4.0), Download `Baustelleninfo_Sachsen_geojson.zip` über HTTPS. Vollsperrungen rot, Einschränkungen (halbseitig, LKW, einzelne Richtung) orange gestrichelt; Parkverbote werden nicht gezeigt. Antippen einer Linie zeigt Straße, Ort, Grund, Ende und Umleitung. Menü KARTE → SPERRUNGEN (SACHSEN): zwei Schalter, Datenstand und Quellenangabe.
+- Abruf im Hintergrund alle 3 Stunden (bei Fehler nach 20 Minuten), mit If-Modified-Since; bei Fehlern bleiben die letzten Daten, der Grund steht im Diagnose-Log (Zeilen „Sperrungen: …“). Die Ebene wird stündlich neu berechnet (Sperrungen beginnen und enden) und ohne Neuladen der Karte aktualisiert.
+- Koordinaten kommen in UTM 33 (EPSG:25833) und werden auf WGS84 umgerechnet (gegen PROJ geprüft, Abweichung unter 0,2 m). Test mit einem Auszug der echten Datei: `tests/RoadClosuresTest.java`, `tests/fixtures/closures_sample.geojson`.
+- Nicht in dieser Version: Umleitungslinien, andere Bundesländer.
+
 - Version: **0.31.151 / versionCode 232**. Basis v0.31.150.
 - Fix (DABdream+): Nach dem Aufwachen aus dem Standby baut der Launcher die Karte neu auf. Passierte das, während DABdream+ gerade startete, ging die Rückkehr-Überwachung verloren und DABdream+ blieb vorn. Der Neuaufbau wartet jetzt, bis die Rückkehr erledigt ist; die Überwachung gehört nicht mehr zur einzelnen Activity und läuft nach einem Neuaufbau weiter.
 - Fix (CarPlay): Der Rückkehr-Mechanismus war nach einer Rückkehr 60 s gesperrt und wurde im Standby nie freigegeben. Beim Aufwachen (Bildschirm an oder Schnellstart) wird er jetzt neu scharf geschaltet.

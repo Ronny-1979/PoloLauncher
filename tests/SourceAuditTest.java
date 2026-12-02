@@ -145,6 +145,16 @@ public final class SourceAuditTest {
         requires(main, "if (dabReturnPending) return;", "No map rebuild while DABdream+ is starting");
         requires(main, "if (dabReturnPending && !dabScreenOff)", "Recreated Activity continues the DAB return watch");
         requires(source("RangeTrackingService"), "rearmCarPlayAfterWake();", "CarPlay return rearms after standby wake");
+        String closureStore = source("RoadClosureStore");
+        requires(closureStore, "https://www.list.smwa.sachsen.de/gdi/download/baustelleninfo/Baustelleninfo_Sachsen_geojson.zip", "Closure download uses the verified HTTPS address");
+        forbids(closureStore, "\"http://", "Closure download must not use cleartext HTTP (blocked by the network security config)");
+        requires(closureStore, "new Thread(", "Closure network work runs on its own thread");
+        requires(closureStore, "(alte Daten bleiben)", "Failed closure download keeps and reports old data");
+        requires(source("MainActivity"), "RoadClosureStore.tick(", "Main page drives the closure refresh");
+        requires(source("GermanyOfflineStyle"), "RoadClosureStyle.source(closureData)", "Style carries the closure overlay");
+        requires(source("GermanyOfflinePanel"), "applyClosureData", "Running map receives new closure data");
+        requires(source("GermanyOfflinePanel"), "addOnMapClickListener", "Tap shows closure details");
+        requires(source("MapSettingsActivity"), "RoadClosures.SOURCE_NAME", "Closure source attribution (CC BY 4.0) in the map menu");
         requires(source("ForegroundAppDetector"), "LOOKBACK_MS", "Foreground lookback covers a quiet app after standby");
         requires(main, "handler.removeCallbacks(startDabAutomatically)", "Pending DAB start is cancelled with the lifecycle");
         String internetCheck = main.substring(main.indexOf("private boolean dabInternetAvailable()"), main.indexOf("private void returnAfterDabStartup()"));
