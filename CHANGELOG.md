@@ -1,6 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.154 / versionCode 235**. Basis v0.31.153.
+- Fix (Sperrungen): Das Diagnose-Log zeigte die Ursache: Der Server sendet die Kette vollständig (Server → SwissSign RSA TLS OV ICA 2026-1 → SwissSign RSA TLS Root CA 2022-1), aber das Wurzelzertifikat fehlt im Zertifikatsspeicher des Radios. Das Wurzelzertifikat (öffentlich, bei Mozilla enthalten) liegt jetzt in der App und wird in `network_security_config.xml` nur für `www.list.smwa.sachsen.de` zusätzlich zum System vertraut. Alles andere bleibt unverändert, keine Prüfung abgeschaltet.
+- Zurückgenommen: Die Nachlade-Lösung aus 0.31.153 (`AiaTrust`) entfällt; sie war nicht kompatibel mit der Domain-Konfiguration der App (Meldung „hostname aware checkServerTrusted“) und für diesen Fall unnötig.
+
 - Version: **0.31.153 / versionCode 234**. Basis v0.31.152.
 - Fix (Sperrungen): Auf dem Radio schlug der Abruf mit „Trust anchor for certification path not found“ fehl (iPhone ging). Wahrscheinlich liefert der Server sein Zwischenzertifikat nicht mit. Neu: Fehlt es, lädt die App es über den Ausstellerlink des Zertifikats nach und prüft die vollständige Kette weiterhin gegen den System-Zertifikatsspeicher. Es wird nichts abgeschaltet oder blind vertraut.
 - Diagnose-Log: Zeile „TLS: Zertifikatskette des Servers: …“ zeigt Kette und Ergebnis. Hilft das nicht (z. B. Wurzelzertifikat fehlt im Radio), steht dort, was fehlt.

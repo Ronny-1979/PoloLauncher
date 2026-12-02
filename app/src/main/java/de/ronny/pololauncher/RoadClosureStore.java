@@ -173,14 +173,6 @@ final class RoadClosureStore {
         connection.setReadTimeout(30_000);
         connection.setUseCaches(false);
         connection.setRequestProperty("User-Agent", "PoloLauncher/" + BuildConfig.VERSION_NAME);
-        // Completes a server chain that lacks its intermediate certificate (Android would reject it, browsers do not).
-        if (connection instanceof javax.net.ssl.HttpsURLConnection) {
-            try {
-                ((javax.net.ssl.HttpsURLConnection) connection).setSSLSocketFactory(AiaTrust.socketFactory());
-            } catch (Exception e) {
-                throw new IOException("TLS-Vertrauen nicht einrichtbar: " + e.getMessage());
-            }
-        }
         String lastModified = hasData() ? p.getString("last_modified", "") : "";
         if (!lastModified.isEmpty()) connection.setRequestProperty("If-Modified-Since", lastModified);
         try {
