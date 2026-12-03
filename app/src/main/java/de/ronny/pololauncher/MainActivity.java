@@ -821,14 +821,15 @@ public final class MainActivity extends Activity {
 
         View spacer = new View(this);
         bar.addView(spacer, lp(-1, 0, 1f));
-        addSidebarButton(bar, DockIconView.MAPS, "Google Maps", "com.google.android.apps.maps",
+        addDockSlot(bar, 0, DockIconView.MAPS, "Google Maps", "com.google.android.apps.maps",
                 () -> AppLauncher.launchMaps(this));
-        addSidebarButton(bar, DockIconView.DAB, "DABdream+", AppLauncher.findDabPackage(this),
+        addDockSlot(bar, 1, DockIconView.DAB, "DABdream+", AppLauncher.findDabPackage(this),
                 () -> AppLauncher.launchDab(this));
-        addSidebarButton(bar, DockIconView.CARPLAY, "CarPlay", AppLauncher.findCarPlayPackage(this),
+        addDockSlot(bar, 2, DockIconView.CARPLAY, "CarPlay", AppLauncher.findCarPlayPackage(this),
                 () -> AppLauncher.launchCarPlay(this));
-        addSidebarButton(bar, DockIconView.YOUTUBE, "YouTube", "com.google.android.youtube",
+        addDockSlot(bar, 3, DockIconView.YOUTUBE, "YouTube", "com.google.android.youtube",
                 () -> AppLauncher.launchFirst(this, "YouTube", "com.google.android.youtube"));
+        addDockSlot(bar, 4, DockIconView.PLUS, "Freier App-Platz", null, null);
 
         // Launcher-Einstellungen bleiben dauerhaft unten in der linken Leiste sichtbar.
         // Absichtlich ohne Paket-Icon: So wird immer unser eigenes Zahnrad angezeigt
@@ -854,6 +855,156 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams p = lp(dp(45), dp(45), 0);
         p.topMargin = dp(5);
         bar.addView(button, p);
+    }
+
+    /**
+     * One of five dock slots. Without a choice it behaves as before (slots 1-4: Maps, DAB, CarPlay, YouTube; slot 5:
+     * "+"). A long press lets the user pick any app for the slot; a tap then starts that app.
+     */
+    private void addDockSlot(LinearLayout bar, int index, int fallbackIcon, String description, String defaultPackage,
+                             Runnable defaultAction) {
+        FrameLayout button = new FrameLayout(this);
+        button.setBackgroundColor(Color.TRANSPARENT);
+        button.setElevation(0f);
+        renderDockSlot(button, index, fallbackIcon, description, defaultPackage);
+        button.setOnClickListener(v -> {
+            ComponentName saved = DockSlot.get(this, index);
+            if (saved != null) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(saved)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+                } catch (Throwable error) {
+                    android.widget.Toast.makeText(this, "App nicht gefunden – lange drücken zum Ändern",
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }
+            } else if (defaultAction != null) defaultAction.run();
+            else showDockPicker(button, index, fallbackIcon, description, defaultPackage);
+        });
+        button.setOnLongClickListener(v -> {
+            showDockPicker(button, index, fallbackIcon, description, defaultPackage);
+            return true;
+        });
+        LinearLayout.LayoutParams p = lp(dp(45), dp(45), 0);
+        p.topMargin = dp(5);
+        bar.addView(button, p);
+    }
+
+    private void renderDockSlot(FrameLayout holder, int index, int fallbackIcon, String description, String defaultPackage) {
+        holder.removeAllViews();
+        ComponentName saved = DockSlot.get(this, index);
+        int size = dp(31);
+        if (saved == null) {
+            holder.setContentDescription(description);
+            if (defaultPackage == null) holder.addView(new DockIconView(this, fallbackIcon), new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+            else addOriginalAppIcon(holder, fallbackIcon, defaultPackage, size);
+            return;
+        }
+        holder.setContentDescription("Eigene App");
+        ImageView image = new ImageView(this);
+        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        image.setPadding(dp(1), dp(1), dp(1), dp(1));
+        holder.addView(image, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+        try {
+            iconLoader.execute(() -> {
+                Drawable drawable;
+                try { drawable = getPackageManager().getActivityIcon(saved); }
+                catch (Throwable missing) { drawable = null; }
+                final Drawable result = drawable;
+                handler.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (result != null) image.setImageDrawable(result);
+                    else {
+                        holder.removeAllViews();
+                        holder.addView(new DockIconView(this, DockIconView.PLUS), new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+                    }
+                });
+            });
+        } catch (RejectedExecutionException stopped) {
+            holder.removeAllViews();
+            holder.addView(new DockIconView(this, DockIconView.PLUS), new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+        }
+    }
+
+    /** List of all startable apps; the choice is stored and shown in the dock slot. */
+    private void showDockPicker(FrameLayout slot, int index, int fallbackIcon, String description, String defaultPackage) {
+        final List<AppEntry> apps = loadLaunchableApps();
+        final android.app.AlertDialog dialog = GlassSkin.dialog(this).create();
+        LinearLayout shell = new LinearLayout(this);
+        shell.setOrientation(LinearLayout.VERTICAL);
+        shell.setPadding(dp(18), dp(16), dp(18), dp(16));
+        shell.setBackground(GlassSkin.panel(this, false));
+        TextView title = label(index < 4 ? "App für diesen Platz wählen (" + description + ")" : "App für diesen Platz wählen", 19, GlassSkin.TEXT, Typeface.BOLD);
+        title.setPadding(dp(4), dp(2), dp(4), dp(10));
+        shell.addView(title, lp(-1, -2, 0));
+
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(list, new FrameLayout.LayoutParams(-1, -2));
+        ComponentName current = DockSlot.get(this, index);
+        for (AppEntry app : apps) {
+            LinearLayout rowView = row();
+            rowView.setGravity(Gravity.CENTER_VERTICAL);
+            rowView.setPadding(dp(8), dp(6), dp(8), dp(6));
+            ComponentName component = new ComponentName(app.info.activityInfo.packageName, app.info.activityInfo.name);
+            boolean selected = component.equals(current);
+            if (selected) rowView.setBackground(GlassSkin.chip(this));
+            ImageView icon = new ImageView(this);
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            rowView.addView(icon, lp(dp(36), dp(36), 0));
+            TextView name = label(selected ? app.label + "  ✓" : app.label, 16, GlassSkin.TEXT, Typeface.NORMAL);
+            name.setPadding(dp(14), 0, 0, 0);
+            rowView.addView(name, lp(0, -2, 1f));
+            rowView.setOnClickListener(v -> {
+                DockSlot.set(this, index, component);
+                renderDockSlot(slot, index, fallbackIcon, description, defaultPackage);
+                dialog.dismiss();
+            });
+            list.addView(rowView, lp(-1, dp(48), 0));
+            try {
+                iconLoader.execute(() -> {
+                    Drawable drawable;
+                    try { drawable = app.info.loadIcon(getPackageManager()); } catch (Throwable ignored) { drawable = null; }
+                    final Drawable result = drawable;
+                    handler.post(() -> { if (!isFinishing() && !isDestroyed() && result != null) icon.setImageDrawable(result); });
+                });
+            } catch (RejectedExecutionException stopped) { /* icons stay empty */ }
+        }
+        LinearLayout.LayoutParams scrollLp = lp(-1, 0, 1f);
+        scrollLp.bottomMargin = dp(12);
+        shell.addView(scroll, scrollLp);
+
+        LinearLayout actions = row();
+        actions.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        if (current != null) {
+            TextView remove = label(index < 4 ? "STANDARD" : "ENTFERNEN", 13, GlassSkin.TEXT, Typeface.BOLD);
+            remove.setGravity(Gravity.CENTER);
+            remove.setPadding(dp(18), dp(9), dp(18), dp(9));
+            remove.setBackground(GlassSkin.chip(this));
+            remove.setOnClickListener(v -> {
+                DockSlot.set(this, index, null);
+                renderDockSlot(slot, index, fallbackIcon, description, defaultPackage);
+                dialog.dismiss();
+            });
+            LinearLayout.LayoutParams removeLp = lp(-2, dp(40), 0);
+            removeLp.rightMargin = dp(10);
+            actions.addView(remove, removeLp);
+        }
+        TextView cancel = label("ABBRECHEN", 13, GlassSkin.TEXT, Typeface.BOLD);
+        cancel.setGravity(Gravity.CENTER);
+        cancel.setPadding(dp(18), dp(9), dp(18), dp(9));
+        cancel.setBackground(GlassSkin.chip(this));
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        actions.addView(cancel, lp(-2, dp(40), 0));
+        shell.addView(actions, lp(-1, -2, 0));
+
+        dialog.setView(shell);
+        dialog.show();
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            window.setLayout(dp(520), Math.min(dp(520), getResources().getDisplayMetrics().heightPixels - dp(40)));
+        }
     }
 
     private void addOriginalAppIcon(FrameLayout holder, int fallbackIcon, String packageName, int size) {

@@ -15,6 +15,7 @@ final class DockIconView extends View {
     static final int YOUTUBE = 4;
     static final int SETTINGS = 5;
     static final int APPS = 6;
+    static final int PLUS = 7;
 
     private final int kind;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -43,9 +44,24 @@ final class DockIconView extends View {
             case CARPLAY: phone(canvas); break;
             case YOUTUBE: youtube(canvas); break;
             case SETTINGS: settings(canvas); break;
+            case PLUS: plus(canvas); break;
             default: apps(canvas);
         }
         canvas.restore();
+    }
+
+    /** Empty slot: dashed rounded square with a plus. */
+    private void plus(Canvas c) {
+        paint.setStrokeWidth(2.6f);
+        paint.setColor(GlassSkin.MUTED);
+        android.graphics.DashPathEffect dash = new android.graphics.DashPathEffect(new float[] {5f, 4f}, 0f);
+        paint.setPathEffect(dash);
+        c.drawRoundRect(5f, 5f, 43f, 43f, 9f, 9f, paint);
+        paint.setPathEffect(null);
+        paint.setStrokeWidth(3.4f);
+        paint.setColor(GlassSkin.TEXT);
+        c.drawLine(24f, 15f, 24f, 33f, paint);
+        c.drawLine(15f, 24f, 33f, 24f, paint);
     }
 
     private void car(Canvas c) {

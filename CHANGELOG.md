@@ -1,6 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.159 / versionCode 240**. Basis v0.31.158.
+- Neu: Fünf App-Plätze in der linken Leiste statt vier. Der fünfte zeigt ein „+“, solange nichts gewählt ist. Langes Drücken auf JEDEN der fünf Plätze öffnet eine Liste aller startbaren Apps (mit Symbol), die gewählte App steht danach im Platz und startet per Tipp. „STANDARD“ stellt bei Platz 1–4 die bisherige App wieder her (Maps, DABdream+, CarPlay, YouTube), „ENTFERNEN“ leert Platz 5. Ohne Auswahl verhalten sich Platz 1–4 wie bisher. Die Auswahl wird gespeichert (`DockSlot`).
+- Ungeprüft auf dem Radio: Lange-Drücken-Geste, Liste und Symbolanzeige; nur kompiliert und per Quelltext-Prüfung abgesichert.
+
 - Version: **0.31.158 / versionCode 239**. Basis v0.31.157.
 - Änderung (POIs): Symbole und Marken-Schilder bei starkem Zoom deutlich kleiner (bei Zoom 18 etwa 55 % der vorherigen Größe), Namen rücken näher heran. Bei Marken-Schildern entfällt der doppelte Name darunter (stand auf dem Foto z. B. „DEICHMANN“ und „Deichmann“).
 - Weiter ungeprüft auf dem Radio; Größen kommen aus dem Foto von v0.31.157.

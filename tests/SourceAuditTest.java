@@ -153,6 +153,9 @@ public final class SourceAuditTest {
         requires(source("MainActivity"), "germanyMap.syncClosures()", "Map re-syncs closure data after page rebuilds");
         requires(closureStore, "currentListener", "Closure result reaches the newest page, not a destroyed one");
         requires(source("DiagnosticsActivity"), "RoadClosureStore.diagnosticLine", "Diagnosis shows closure state");
+        requires(source("MainActivity"), "addDockSlot(bar, 4, DockIconView.PLUS", "Fifth dock slot with plus placeholder");
+        requires(source("MainActivity"), "button.setOnLongClickListener(v -> {\n            showDockPicker(", "Every dock slot can be changed by long press");
+        requires(source("MainActivity"), "addDockSlot(bar, 0, DockIconView.MAPS", "Dock slots keep their defaults");
         requires(source("MainActivity"), "RoadClosureStore.tick(", "Main page drives the closure refresh");
         requires(source("GermanyOfflineStyle"), "RoadClosureStyle.source(closureData)", "Style carries the closure overlay");
         requires(source("GermanyOfflinePanel"), "applyClosureData", "Running map receives new closure data");
