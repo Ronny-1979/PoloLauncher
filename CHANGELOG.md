@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.166 / versionCode 247**. Basis v0.31.165.
+- Diagnose: „Kamera stand … still“ und „GPS-Abstand größter“ zählen die Zeit im Hintergrund (onStop bis onStart) nicht mehr mit; die frühere 16–19-s-„Kamerablockade“ war ein Messfehler. Fahrverhalten unverändert.
+
 - Version: **0.31.165 / versionCode 246**. Basis v0.31.164.
 - Behoben: Das Sperrungs-Banner verschwindet nach 6 s ohne neues GPS (vorher blieb es bei GPS-Ausfall stehen).
 - Verbessert: Sperrungs-Prüfung überspringt weit entfernte Sperrungen sofort (Umkreis-Vorfilter), weniger Last im Hauptthread.

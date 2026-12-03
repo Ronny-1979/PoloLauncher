@@ -84,7 +84,12 @@ final class MapFollowDiagnostics {
     }
     static synchronized void cameraFix() { cameraFixes++; lastCameraFixMs = SystemClock.elapsedRealtime(); }
     static synchronized void noConsumer() { noConsumer++; }
-    static synchronized void feedRestart() { restarts++; }
+    static synchronized void feedRestart() {
+        restarts++;
+        // the page was in the background: time without camera frames and the GPS gap do not count as a freeze
+        prevFrameMs = 0L;
+        prevRawMs = 0L;
+    }
     static synchronized void matcherQueued() { viaMatcher++; }
     static synchronized void offlineCreated() { offlineCreatedMs = SystemClock.elapsedRealtime(); offlineStyleMs = 0L; offlineRenderedMs = 0L; }
     static synchronized void offlineStyle() { offlineStyleMs = SystemClock.elapsedRealtime(); }
