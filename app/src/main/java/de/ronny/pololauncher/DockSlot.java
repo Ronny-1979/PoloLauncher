@@ -24,10 +24,17 @@ final class DockSlot {
         prefs(c).edit().putString(key(slot), component == null ? "" : component.flattenToString()).apply();
     }
 
+    /** Marker: the user removed the slot's default app; the slot shows the "+" placeholder. */
+    private static final String REMOVED = "-";
+
+    static boolean isRemoved(Context c, int slot) { return REMOVED.equals(prefs(c).getString(key(slot), "")); }
+
+    static void remove(Context c, int slot) { prefs(c).edit().putString(key(slot), REMOVED).apply(); }
+
     static String key(int slot) { return "slot_" + slot; }
 
     static ComponentName parse(String text) {
-        if (text == null || text.isEmpty()) return null;
+        if (text == null || text.isEmpty() || REMOVED.equals(text)) return null;
         return ComponentName.unflattenFromString(text);
     }
 }

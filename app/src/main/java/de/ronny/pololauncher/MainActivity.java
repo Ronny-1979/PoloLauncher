@@ -891,7 +891,8 @@ public final class MainActivity extends Activity {
                     android.widget.Toast.makeText(this, "App nicht gefunden – lange drücken zum Ändern",
                             android.widget.Toast.LENGTH_SHORT).show();
                 }
-            } else if (defaultAction != null) defaultAction.run();
+            } else if (DockSlot.isRemoved(this, index)) showDockPicker(button, index, fallbackIcon, description, defaultPackage);
+            else if (defaultAction != null) defaultAction.run();
             else showDockPicker(button, index, fallbackIcon, description, defaultPackage);
         });
         button.setOnLongClickListener(v -> {
@@ -908,8 +909,9 @@ public final class MainActivity extends Activity {
         ComponentName saved = DockSlot.get(this, index);
         int size = dp(31);
         if (saved == null) {
-            holder.setContentDescription(description);
-            if (defaultPackage == null) holder.addView(new DockIconView(this, fallbackIcon), new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+            boolean removed = DockSlot.isRemoved(this, index);
+            holder.setContentDescription(removed ? "Freier App-Platz" : description);
+            if (removed || defaultPackage == null) holder.addView(new DockIconView(this, fallbackIcon), new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
             else addOriginalAppIcon(holder, fallbackIcon, defaultPackage, size);
             return;
         }
@@ -937,6 +939,17 @@ public final class MainActivity extends Activity {
             holder.removeAllViews();
             holder.addView(new DockIconView(this, DockIconView.PLUS), new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
         }
+    }
+
+    private void addDockAction(LinearLayout actions, String text, android.app.AlertDialog dialog, Runnable action) {
+        TextView button = label(text, 13, GlassSkin.TEXT, Typeface.BOLD);
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(dp(18), dp(9), dp(18), dp(9));
+        button.setBackground(GlassSkin.chip(this));
+        button.setOnClickListener(v -> { action.run(); dialog.dismiss(); });
+        LinearLayout.LayoutParams p = lp(-2, dp(40), 0);
+        p.rightMargin = dp(10);
+        actions.addView(button, p);
     }
 
     /** List of all startable apps; the choice is stored and shown in the dock slot. */
@@ -990,20 +1003,16 @@ public final class MainActivity extends Activity {
 
         LinearLayout actions = row();
         actions.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-        if (current != null) {
-            TextView remove = label(index < 4 ? "STANDARD" : "ENTFERNEN", 13, GlassSkin.TEXT, Typeface.BOLD);
-            remove.setGravity(Gravity.CENTER);
-            remove.setPadding(dp(18), dp(9), dp(18), dp(9));
-            remove.setBackground(GlassSkin.chip(this));
-            remove.setOnClickListener(v -> {
-                DockSlot.set(this, index, null);
-                renderDockSlot(slot, index, fallbackIcon, description, defaultPackage);
-                dialog.dismiss();
-            });
-            LinearLayout.LayoutParams removeLp = lp(-2, dp(40), 0);
-            removeLp.rightMargin = dp(10);
-            actions.addView(remove, removeLp);
-        }
+        boolean removedNow = DockSlot.isRemoved(this, index);
+        boolean hasDefault = index < 4;
+        if (hasDefault && (current != null || removedNow)) addDockAction(actions, "STANDARD", dialog, () -> {
+            DockSlot.set(this, index, null);
+            renderDockSlot(slot, index, fallbackIcon, description, defaultPackage);
+        });
+        if (current != null || (hasDefault && !removedNow)) addDockAction(actions, "ENTFERNEN", dialog, () -> {
+            if (hasDefault) DockSlot.remove(this, index); else DockSlot.set(this, index, null);
+            renderDockSlot(slot, index, fallbackIcon, description, defaultPackage);
+        });
         TextView cancel = label("ABBRECHEN", 13, GlassSkin.TEXT, Typeface.BOLD);
         cancel.setGravity(Gravity.CENTER);
         cancel.setPadding(dp(18), dp(9), dp(18), dp(9));

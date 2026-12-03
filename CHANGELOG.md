@@ -1,6 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.163 / versionCode 244**. Basis v0.31.162.
+- Neu: Auch bei den Plätzen 1–4 gibt es im Auswahlfenster „ENTFERNEN“. Der Platz zeigt dann das „+“ (Platzhalter), Tippen öffnet die Auswahl. „STANDARD“ stellt die ursprüngliche App wieder her (`DockSlot.remove`).
+- Ungeprüft auf dem Radio; nur kompiliert und per Quelltext-Prüfung abgesichert.
+
 - Version: **0.31.162 / versionCode 243**. Basis v0.31.161.
 - Geändert: Die Sperrungs-Vorwarnung greift schon ab ca. 5 km/h statt 15 km/h (Anfahren vor einer Sperrung wird gemeldet). Bei sehr langsamer Fahrt kann der GPS-Kurs noch ungenau sein.
 
