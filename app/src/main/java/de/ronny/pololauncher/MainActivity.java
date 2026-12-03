@@ -1840,8 +1840,13 @@ public final class MainActivity extends Activity {
     }
 
     /** Sperrung voraus (null = ausblenden). Rot bei Vollsperrung, sonst orange. */
+    private final Runnable hideClosureWarning = () -> showClosureWarning(null);
+
     private void showClosureWarning(ClosureAhead.Banner b) {
         if (closureWarning == null) return;
+        handler.removeCallbacks(hideClosureWarning);
+        // GPS fixes come about once a second; without a fix (tunnel, GPS lost) the banner must not stay forever
+        if (b != null) handler.postDelayed(hideClosureWarning, 6000L);
         if (b == null) {
             closureWarning.setVisibility(View.GONE);
         } else {

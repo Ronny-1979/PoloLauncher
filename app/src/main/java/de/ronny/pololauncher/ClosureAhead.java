@@ -51,6 +51,15 @@ final class ClosureAhead {
     /** Distance along the heading to the first usable point of the line, or -1. */
     private static double nearestAhead(RoadClosures.Item item, double lat, double lon, double mLat, double mLon,
                                        double hx, double hy, double reach) {
+        // cheap reject: bounding box of the line (in metres around the car) farther than the look-ahead
+        double minX = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, minY = Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
+        for (int i = 0; i < item.lon.length; i++) {
+            double x = (item.lon[i] - lon) * mLon, y = (item.lat[i] - lat) * mLat;
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+        double margin = reach + 30.0;
+        if (minX > margin || maxX < -margin || minY > margin || maxY < -margin) return -1;
         double best = -1;
         for (int i = 0; i + 1 < item.lon.length; i++) {
             double ax = (item.lon[i] - lon) * mLon, ay = (item.lat[i] - lat) * mLat;

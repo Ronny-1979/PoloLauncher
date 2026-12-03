@@ -1,6 +1,11 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.165 / versionCode 246**. Basis v0.31.164.
+- Behoben: Das Sperrungs-Banner verschwindet nach 6 s ohne neues GPS (vorher blieb es bei GPS-Ausfall stehen).
+- Verbessert: Sperrungs-Prüfung überspringt weit entfernte Sperrungen sofort (Umkreis-Vorfilter), weniger Last im Hauptthread.
+- Doku: README nennt die aktuelle Version und den aktuellen Testbericht.
+
 - Version: **0.31.164 / versionCode 245**. Basis v0.31.163.
 - Geändert: Kein „STANDARD“-Knopf mehr bei den App-Plätzen; freie Auswahl, „ENTFERNEN“ leert den Platz („+“).
 
