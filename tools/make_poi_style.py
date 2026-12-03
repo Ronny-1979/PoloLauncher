@@ -135,13 +135,54 @@ def brand_cases(table, prefix):
         out += [cond, prefix + slug(row[0])]
     return out
 
+KIND_DE = {
+    'amenity': {'arts_centre': 'Kunstzentrum', 'clinic': 'Klinik', 'courthouse': 'Gericht', 'food_court': 'Imbisshalle', 'public_building': 'Behörde',
+                'university': 'Universität', 'atm': 'Geldautomat', 'bank': 'Bank', 'bar': 'Bar', 'bench': 'Bank', 'bicycle_rental': 'Fahrradverleih',
+                'biergarten': 'Biergarten', 'cafe': 'Café', 'car_rental': 'Autovermietung', 'car_sharing': 'Carsharing', 'car_wash': 'Waschanlage',
+                'cinema': 'Kino', 'college': 'Hochschule', 'community_centre': 'Gemeindehaus', 'dentist': 'Zahnarzt', 'doctors': 'Arzt',
+                'drinking_water': 'Trinkwasser', 'embassy': 'Botschaft', 'fast_food': 'Imbiss', 'fire_station': 'Feuerwehr', 'fountain': 'Brunnen',
+                'fuel': 'Tankstelle', 'grave_yard': 'Friedhof', 'hospital': 'Krankenhaus', 'hunting_stand': 'Hochsitz', 'library': 'Bibliothek',
+                'marketplace': 'Markt', 'nightclub': 'Nachtclub', 'nursing_home': 'Pflegeheim', 'pharmacy': 'Apotheke', 'place_of_worship': 'Gotteshaus',
+                'police': 'Polizei', 'post_box': 'Briefkasten', 'post_office': 'Post', 'prison': 'Gefängnis', 'pub': 'Kneipe', 'recycling': 'Recycling',
+                'restaurant': 'Restaurant', 'school': 'Schule', 'shelter': 'Unterstand', 'telephone': 'Telefon', 'theatre': 'Theater', 'toilets': 'Toilette',
+                'townhall': 'Rathaus', 'vending_machine': 'Automat', 'veterinary': 'Tierarzt', 'waste_basket': 'Mülleimer'},
+    'leisure': {'dog_park': 'Hundewiese', 'golf_course': 'Golfplatz', 'ice_rink': 'Eisbahn', 'pitch': 'Sportplatz', 'playground': 'Spielplatz',
+                'stadium': 'Stadion', 'swimming_pool': 'Schwimmbad', 'water_park': 'Wasserpark'},
+    'tourism': {'artwork': 'Kunstwerk', 'alpine_hut': 'Berghütte', 'bed_and_breakfast': 'Pension', 'camp_site': 'Campingplatz', 'caravan_site': 'Stellplatz',
+                'guest_house': 'Gästehaus', 'hostel': 'Herberge', 'hotel': 'Hotel', 'motel': 'Motel', 'theme_park': 'Freizeitpark', 'chalet': 'Ferienhaus',
+                'information': 'Infotafel', 'picnic_site': 'Rastplatz', 'viewpoint': 'Aussicht', 'zoo': 'Zoo'},
+    'shop': {'alcohol': 'Getränke', 'bakery': 'Bäckerei', 'beauty': 'Kosmetik', 'beverages': 'Getränke', 'books': 'Buchladen', 'butcher': 'Fleischerei',
+             'chemist': 'Drogerie', 'clothes': 'Kleidung', 'doityourself': 'Baumarkt', 'dry_cleaning': 'Reinigung', 'florist': 'Blumen',
+             'furniture': 'Möbel', 'garden_centre': 'Gartencenter', 'general': 'Laden', 'gift': 'Geschenke', 'greengrocer': 'Obst und Gemüse',
+             'hairdresser': 'Friseur', 'hardware': 'Eisenwaren', 'jewelry': 'Juwelier', 'kiosk': 'Kiosk', 'laundry': 'Wäscherei', 'newsagent': 'Zeitungen',
+             'optician': 'Optiker', 'outdoor': 'Outdoor', 'shoes': 'Schuhe', 'sports': 'Sport', 'stationery': 'Schreibwaren', 'toys': 'Spielzeug',
+             'travel_agency': 'Reisebüro', 'video': 'Videothek'},
+    'man_made': {'lighthouse': 'Leuchtturm', 'wastewater_plant': 'Kläranlage', 'water_well': 'Brunnen', 'water_works': 'Wasserwerk',
+                 'surveillance': 'Kamera', 'tower': 'Turm', 'watermill': 'Wassermühle', 'windmill': 'Windmühle'},
+    'historic': {'castle': 'Burg', 'monument': 'Denkmal', 'wayside_shrine': 'Wegkreuz'},
+    'emergency': {'defibrillator': 'Defibrillator', 'fire_hydrant': 'Hydrant', 'phone': 'Notruf'},
+    'highway': {'emergency_access_point': 'Rettungspunkt'},
+    'office': {'diplomatic': 'Botschaft'},
+}
+
+def name_or_kind(kind):
+    """Name when the data has one, otherwise the German category word (e.g. "Infotafel")."""
+    table = KIND_DE.get(kind)
+    fallback = ''
+    if table:
+        m = ['match', ['get', kind]]
+        for k, v in table.items(): m += [k, v]
+        m.append('')
+        fallback = m
+    return ['coalesce', ['get', 'name_de'], ['get', 'name'], fallback] if fallback else ['coalesce', ['get', 'name_de'], ['get', 'name'], '']
+
 def brand_any(table):
     conds = brand_cases(table, 'x')[0::2]
     return ['any'] + conds
 
-def name_label(table):
+def name_label(table, kind):
     # brand badges already carry the name: no second label under them
-    return ['case', brand_any(table), '', ['coalesce', ['get', 'name_de'], ['get', 'name'], '']]
+    return ['case', brand_any(table), '', name_or_kind(kind)]
 
 def main():
     layer_files = ['layers_full.jsonl', 'layers_full_dark.jsonl', 'layers_full_3d.jsonl', 'layers_full_3d_dark.jsonl']
@@ -182,14 +223,15 @@ def main():
                 out_rows.append(d); continue
             kind = d['id'].split(':poi-')[1]
             lay = d['layout']
+            lay['text-field'] = name_or_kind(kind)
             icon = swap_prefix(lay['icon-image'])
             if kind == 'amenity':
                 icon = ['case'] + brand_cases(AMEN, 'pbr-') + [icon]
-                lay['text-field'] = name_label(AMEN)
+                lay['text-field'] = name_label(AMEN, 'amenity')
                 d['filter'] = ['all', ['to-boolean', ['get', 'amenity']], ['!=', ['get', 'amenity'], 'fuel']]
             elif kind == 'shop':
                 icon = ['case'] + brand_cases(SHOP, 'pbr-') + [icon]
-                lay['text-field'] = name_label(SHOP)
+                lay['text-field'] = name_label(SHOP, 'shop')
             lay['icon-image'] = icon
             d['minzoom'] = 14
             lay['icon-size'] = ['interpolate', ['linear'], ['zoom'], 14, 0.4, 16, 0.5, 18, 0.62, 20, 0.8]
@@ -215,7 +257,7 @@ def main():
                 fuel['layout']['icon-image'] = ['case'] + brand_cases(FUEL, 'pbr-') + ['pb-fuel_pump']
                 fuel['layout']['icon-size'] = ['interpolate', ['linear'], ['zoom'], 12.5, 0.4, 14, 0.5, 16, 0.55, 18, 0.65, 20, 0.85]
                 fuel['layout']['symbol-sort-key'] = 0
-                fuel['layout']['text-field'] = name_label(FUEL)
+                fuel['layout']['text-field'] = name_label(FUEL, 'amenity')
                 fuel['paint']['icon-opacity'] = ['interpolate', ['linear'], ['zoom'], 12.5, 0, 13, 1]
                 out_rows.append(fuel)
         with open(os.path.join(OUT, fn), 'w', encoding='utf-8') as f:

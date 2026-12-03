@@ -1,6 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.160 / versionCode 241**. Basis v0.31.159.
+- Neu (POIs): Hat ein Eintrag in den Kartendaten keinen Namen, steht unter dem Symbol jetzt die Art auf Deutsch (z. B. „Infotafel“, „Bank“, „Spielplatz“, „Apotheke“), etwa 130 Arten. Symbole bleiben unverändert; Marken-Schilder und benannte Orte wie bisher.
+- Test: Kartenstil gegen den MapLibre-Style-Validator (0 Fehler); Anzeige auf dem Radio nicht geprüft.
+
 - Version: **0.31.159 / versionCode 240**. Basis v0.31.158.
 - Neu: Fünf App-Plätze in der linken Leiste statt vier. Der fünfte zeigt ein „+“, solange nichts gewählt ist. Langes Drücken auf JEDEN der fünf Plätze öffnet eine Liste aller startbaren Apps (mit Symbol), die gewählte App steht danach im Platz und startet per Tipp. „STANDARD“ stellt bei Platz 1–4 die bisherige App wieder her (Maps, DABdream+, CarPlay, YouTube), „ENTFERNEN“ leert Platz 5. Ohne Auswahl verhalten sich Platz 1–4 wie bisher. Die Auswahl wird gespeichert (`DockSlot`).
 - Ungeprüft auf dem Radio: Lange-Drücken-Geste, Liste und Symbolanzeige; nur kompiliert und per Quelltext-Prüfung abgesichert.
