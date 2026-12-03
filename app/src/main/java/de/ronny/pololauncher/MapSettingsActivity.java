@@ -144,7 +144,7 @@ public final class MapSettingsActivity extends Activity {
         Switch closureWarn = toggle("Vorwarnung vor Sperrungen (Banner oben)", MapPreferences.closureWarning(this));
         closureWarn.setOnCheckedChangeListener((button, enabled) -> MapPreferences.setClosureWarning(this, enabled));
         root.addView(closureWarn, new LinearLayout.LayoutParams(-1, dp(56)));
-        root.addView(hint("Die Vorwarnung erscheint etwa 35 Sekunden vor einer Sperrung in Fahrtrichtung (ab ca. 15 km/h), einmal pro Sperrung, rot bei Vollsperrung, orange bei Einschränkung. Die App kennt keine Route; gewarnt wird nur, was geradeaus vor dir liegt."));
+        root.addView(hint("Die Vorwarnung erscheint etwa 35 Sekunden vor einer Sperrung in Fahrtrichtung (ab ca. 5 km/h), einmal pro Sperrung, rot bei Vollsperrung, orange bei Einschränkung. Die App kennt keine Route; gewarnt wird nur, was geradeaus vor dir liegt."));
         closureHint = hint(closureHintText());
         root.addView(closureHint);
         root.addView(hint("Vollsperrungen erscheinen rot, halbseitige Sperrungen, Sperrungen für LKW und einzelne Richtungen orange. Antippen einer Linie auf der Karte zeigt Grund, Zeitraum und Umleitung. Die Daten gelten nur für Sachsen (Bundes-, Staats-, Kreis- und teils Gemeindestraßen, ohne Tagesbaustellen) und werden bei Internet alle paar Stunden aktualisiert. Ohne Internet bleiben die zuletzt geladenen Daten. Gemeldet wird, was die Behörden eintragen; es kann verspätet oder unvollständig sein. Quelle: " + RoadClosures.SOURCE_NAME + " (CC BY 4.0)."));

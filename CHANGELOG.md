@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.162 / versionCode 243**. Basis v0.31.161.
+- Geändert: Die Sperrungs-Vorwarnung greift schon ab ca. 5 km/h statt 15 km/h (Anfahren vor einer Sperrung wird gemeldet). Bei sehr langsamer Fahrt kann der GPS-Kurs noch ungenau sein.
+
 - Version: **0.31.161 / versionCode 242**. Basis v0.31.160.
 - Neu: Vorwarnung vor Straßensperrungen. Etwa 35 Sekunden vor einer aktiven Sperrung in Fahrtrichtung erscheint oben ein Banner, z. B. „Vollsperrung in 800 m: Wellerswalder Weg, bis 23.12.“ (Vorlauf 250 m bis 1,5 km je nach Tempo, erst ab ca. 15 km/h). Rot bei Vollsperrung, orange bei Einschränkung, einmal pro Sperrung für ca. 15 s, dieselbe Sperrung erst nach 10 min wieder. Schalter „Vorwarnung vor Sperrungen (Banner oben)“ im Kartenmenü unter SPERRUNGEN, standardmäßig AN (`ClosureAhead`).
 - Banner stehen untereinander: Tür, Gurt, Waschwasser, Sperrung (`restackBanners`).

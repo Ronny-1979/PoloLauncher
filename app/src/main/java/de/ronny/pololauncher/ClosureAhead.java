@@ -11,7 +11,7 @@ import java.util.Map;
  * (about 35 seconds), at least 250 m and at most 1500 m. The app knows no route, so it can only look ahead.
  */
 final class ClosureAhead {
-    static final double MIN_SPEED_MS = 4.2;          // about 15 km/h
+    static final double MIN_SPEED_MS = 1.4;          // about 5 km/h
     static final double SECONDS_AHEAD = 35.0;
     static final double MIN_AHEAD_M = 250.0, MAX_AHEAD_M = 1500.0;
     private static final long SHOW_MS = 15_000L;      // banner stays this long per closure

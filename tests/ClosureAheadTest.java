@@ -23,7 +23,7 @@ public final class ClosureAheadTest {
 
         ClosureAhead.Warning w = ClosureAhead.find(items, now, true, 51.297, 13.0, 0, 13.9);
         check(w != null && w.meters > 300 && w.meters < 370, "ahead found " + (w == null ? -1 : w.meters));
-        check(ClosureAhead.find(items, now, true, 51.297, 13.0, 0, 13.9 * 0.1) == null, "below 15 km/h");
+        check(ClosureAhead.find(items, now, true, 51.297, 13.0, 0, 0.5) == null, "below 5 km/h");
         check(ClosureAhead.find(items, now, true, 51.297, 13.0, 180, 13.9) == null, "driving away");
         check(ClosureAhead.find(items, now, true, 51.290, 13.0, 0, 13.9) == null, "too far");
         check(ClosureAhead.find(items, now, true, 51.297, 13.01, 0, 13.9) == null, "road beside us");
