@@ -1,6 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.158 / versionCode 239**. Basis v0.31.157.
+- Änderung (POIs): Symbole und Marken-Schilder bei starkem Zoom deutlich kleiner (bei Zoom 18 etwa 55 % der vorherigen Größe), Namen rücken näher heran. Bei Marken-Schildern entfällt der doppelte Name darunter (stand auf dem Foto z. B. „DEICHMANN“ und „Deichmann“).
+- Weiter ungeprüft auf dem Radio; Größen kommen aus dem Foto von v0.31.157.
+
 - Version: **0.31.157 / versionCode 238**. Basis v0.31.156.
 - Neu (Karte, POIs): Die Symbole waren zu klein, grau und blass (Deckkraft erst ab Zoom 17 und nur 40 %). Jetzt: runde farbige Abzeichen je Kategorie (blau Verkehr/Tankstelle, orange Essen, grün Einkaufen, rot Gesundheit, türkis Geld, violett Behörden, magenta Freizeit), ab Zoom 14 voll sichtbar und etwa doppelt so groß; Namen ab Zoom 16 mit Umrandung unter dem Symbol.
 - Neu: Marken-Schilder für etwa 60 häufige Marken (Aral, Shell, Jet, HEM, Aldi, Lidl, Edeka, Rewe, Kaufland, Netto, Penny, Rossmann, dm, OBI, McDonald's, Sparkasse, Post …). Das sind eigene Zeichnungen in Markenfarbe mit Kurznamen, keine echten Firmenlogos. Erkennung über den Namen im Kartendatensatz. Tankstellen erscheinen schon ab Zoom 12,5.

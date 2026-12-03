@@ -135,6 +135,14 @@ def brand_cases(table, prefix):
         out += [cond, prefix + slug(row[0])]
     return out
 
+def brand_any(table):
+    conds = brand_cases(table, 'x')[0::2]
+    return ['any'] + conds
+
+def name_label(table):
+    # brand badges already carry the name: no second label under them
+    return ['case', brand_any(table), '', ['coalesce', ['get', 'name_de'], ['get', 'name'], '']]
+
 def main():
     layer_files = ['layers_full.jsonl', 'layers_full_dark.jsonl', 'layers_full_3d.jsonl', 'layers_full_3d_dark.jsonl']
     # 1. icons used by the POI layers
@@ -177,17 +185,19 @@ def main():
             icon = swap_prefix(lay['icon-image'])
             if kind == 'amenity':
                 icon = ['case'] + brand_cases(AMEN, 'pbr-') + [icon]
+                lay['text-field'] = name_label(AMEN)
                 d['filter'] = ['all', ['to-boolean', ['get', 'amenity']], ['!=', ['get', 'amenity'], 'fuel']]
             elif kind == 'shop':
                 icon = ['case'] + brand_cases(SHOP, 'pbr-') + [icon]
+                lay['text-field'] = name_label(SHOP)
             lay['icon-image'] = icon
             d['minzoom'] = 14
-            lay['icon-size'] = ['interpolate', ['linear'], ['zoom'], 14, 0.45, 16, 0.85, 18, 1.1, 20, 1.3]
+            lay['icon-size'] = ['interpolate', ['linear'], ['zoom'], 14, 0.4, 16, 0.5, 18, 0.62, 20, 0.8]
             lay['icon-padding'] = 3
             lay['icon-optional'] = True
             lay['text-optional'] = True
             lay['text-size'] = ['interpolate', ['linear'], ['zoom'], 15.5, 0, 16, 12, 18, 14, 21, 17]
-            lay['text-offset'] = [0, 1.9]
+            lay['text-offset'] = [0, 1.5]
             lay['text-max-width'] = 8
             d['paint'] = {
                 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 13.8, 0, 14.3, 1],
@@ -203,8 +213,9 @@ def main():
                 fuel['filter'] = ['==', ['get', 'amenity'], 'fuel']
                 fuel['minzoom'] = 12.5
                 fuel['layout']['icon-image'] = ['case'] + brand_cases(FUEL, 'pbr-') + ['pb-fuel_pump']
-                fuel['layout']['icon-size'] = ['interpolate', ['linear'], ['zoom'], 12.5, 0.45, 14, 0.65, 16, 0.9, 18, 1.15, 20, 1.35]
+                fuel['layout']['icon-size'] = ['interpolate', ['linear'], ['zoom'], 12.5, 0.4, 14, 0.5, 16, 0.55, 18, 0.65, 20, 0.85]
                 fuel['layout']['symbol-sort-key'] = 0
+                fuel['layout']['text-field'] = name_label(FUEL)
                 fuel['paint']['icon-opacity'] = ['interpolate', ['linear'], ['zoom'], 12.5, 0, 13, 1]
                 out_rows.append(fuel)
         with open(os.path.join(OUT, fn), 'w', encoding='utf-8') as f:
