@@ -1,6 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.167 / versionCode 248**. Basis v0.31.166.
+- Geändert: Der GPS-Knopf auf der Karte (zentrieren) sieht aus wie der Info-Knopf: 40 dp, nur das Ring-Symbol „◎“, ohne ovalen Rahmen, mit weichem Schatten, unten rechts.
+- Ungeprüft auf dem Radio (nur kompiliert).
+
 - Version: **0.31.166 / versionCode 247**. Basis v0.31.165.
 - Diagnose: „Kamera stand … still“ und „GPS-Abstand größter“ zählen die Zeit im Hintergrund (onStop bis onStart) nicht mehr mit; die frühere 16–19-s-„Kamerablockade“ war ein Messfehler. Fahrverhalten unverändert.
 
