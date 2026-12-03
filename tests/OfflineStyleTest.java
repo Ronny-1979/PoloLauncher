@@ -158,6 +158,8 @@ public final class OfflineStyleTest {
                 if (name.isEmpty() || name.equals("match") || name.equals("get") || name.equals("case") || name.equals("coalesce")) continue;
                 if (name.matches("[a-z_]+") && !name.contains("-")) continue;       // property names (amenity, shop ...)
                 if (name.matches("[a-z_]+")) continue;
+                // expression words and brand needles of the POI badge expressions are no sprite names
+                if (!(name.startsWith("icon-") || name.startsWith("pb-") || name.startsWith("pbr-"))) continue;
                 check(sprite.containsKey(name), "sprite has icon '" + name + "'");
             }
         }

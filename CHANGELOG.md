@@ -1,6 +1,12 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.157 / versionCode 238**. Basis v0.31.156.
+- Neu (Karte, POIs): Die Symbole waren zu klein, grau und blass (Deckkraft erst ab Zoom 17 und nur 40 %). Jetzt: runde farbige Abzeichen je Kategorie (blau Verkehr/Tankstelle, orange Essen, grün Einkaufen, rot Gesundheit, türkis Geld, violett Behörden, magenta Freizeit), ab Zoom 14 voll sichtbar und etwa doppelt so groß; Namen ab Zoom 16 mit Umrandung unter dem Symbol.
+- Neu: Marken-Schilder für etwa 60 häufige Marken (Aral, Shell, Jet, HEM, Aldi, Lidl, Edeka, Rewe, Kaufland, Netto, Penny, Rossmann, dm, OBI, McDonald's, Sparkasse, Post …). Das sind eigene Zeichnungen in Markenfarbe mit Kurznamen, keine echten Firmenlogos. Erkennung über den Namen im Kartendatensatz. Tankstellen erscheinen schon ab Zoom 12,5.
+- Technik: `tools/make_poi_style.py` erzeugt aus `tools/sprite_original/` die Sprite-Dateien und POI-Ebenen (nur 4 `layers_full*.jsonl`; Lite-Stil hat keine POIs). Sprite wächst von 92/229 kB auf 444/854 kB.
+- Test: Kartenstil gegen den MapLibre-Style-Validator (0 Fehler), Browser-Rendering mit Testpunkten. Auf dem Radio nicht geprüft; echte Kartendaten (Namen, Gedränge, Beschriftung) ungetestet.
+
 - Version: **0.31.156 / versionCode 237**. Basis v0.31.155.
 - Fix (Sperrungen fehlten nach Neuaufbau): Wurde die Hauptseite (z. B. nach dem Standby) neu aufgebaut, während die Sperrdaten gerade geladen wurden, ging das Ergebnis an die alte, schon zerstörte Seite; die neue Karte blieb ohne Sperrungen. Jetzt geht das Ergebnis immer an die neueste Seite, und die Karte gleicht sich bei jedem Takt mit den gespeicherten Daten ab.
 - Diagnose: Neue Zeile „Sperrungen: AN | im Speicher N | aktiv M | in der Karte X kB Sperrdaten | Abruf zuletzt vor Y min | Fehler …“; Log-Zeile „Sperrungen: X kB in die Karte übernommen“.
