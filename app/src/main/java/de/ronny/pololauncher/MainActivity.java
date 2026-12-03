@@ -342,6 +342,7 @@ public final class MainActivity extends Activity {
     private final TextView[] weatherDayDescription = new TextView[WeatherForecast.FORECAST_DAYS];
     private final TextView[] weatherDayTemperature = new TextView[WeatherForecast.FORECAST_DAYS];
     private TextView waterWarning;
+    private TextView closureWarning;
     private long washerLowSinceMs;
     private final TextView[] fuelValue = new TextView[FuelPriceLogic.LABELS.length];
     private final FuelPriceClient fuelClient = new FuelPriceClient();
@@ -641,6 +642,7 @@ public final class MainActivity extends Activity {
         if (germanyMap != null) {
             germanyMap.setSpeedLimitConsumer(this::updateSpeedLimitSign);
             germanyMap.setSpeedCameraConsumer(this::updateSpeedCameraAlert);
+            germanyMap.setClosureWarningConsumer(b -> runOnUiThread(() -> showClosureWarning(b)));
         }
 
         warning = label("", 14, Color.WHITE, Typeface.BOLD);
@@ -680,6 +682,18 @@ public final class MainActivity extends Activity {
         FrameLayout.LayoutParams waterLp = new FrameLayout.LayoutParams(-1, dp(42), Gravity.TOP);
         waterLp.setMargins(dp(10), dp(10), dp(10), 0);
         mapFrame.addView(waterWarning, waterLp);
+
+        // Sperrung voraus: steht als letztes Banner unter Tür, Gurt und Waschwasser.
+        closureWarning = label("", 14, Color.WHITE, Typeface.BOLD);
+        closureWarning.setGravity(Gravity.CENTER);
+        closureWarning.setMaxLines(1);
+        closureWarning.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        closureWarning.setAutoSizeTextTypeUniformWithConfiguration(
+                10, 14, 1, TypedValue.COMPLEX_UNIT_SP);
+        closureWarning.setVisibility(View.GONE);
+        FrameLayout.LayoutParams closureLp = new FrameLayout.LayoutParams(-1, dp(42), Gravity.TOP);
+        closureLp.setMargins(dp(10), dp(10), dp(10), 0);
+        mapFrame.addView(closureWarning, closureLp);
 
         mapMode = label("", 10, GlassSkin.TEXT, Typeface.BOLD);
         mapMode.setMaxLines(1);
@@ -1625,6 +1639,7 @@ public final class MainActivity extends Activity {
             showDoorWarning(s);
             showSeatbeltWarning(s);
             showWaterWarning(s);
+            restackBanners();
             // Event-driven: the watcher only retries registration here (cheap), no Binder call per tick.
             dabWatcher.poll();
             dabControlsStatus = dabWatcher.status();
@@ -1817,6 +1832,31 @@ public final class MainActivity extends Activity {
         int top = dp(10);
         for (View v : above) if (v != null && v.getVisibility() == View.VISIBLE) top += dp(48);
         return top;
+    }
+
+    /** Sperrung voraus (null = ausblenden). Rot bei Vollsperrung, sonst orange. */
+    private void showClosureWarning(ClosureAhead.Banner b) {
+        if (closureWarning == null) return;
+        if (b == null) {
+            closureWarning.setVisibility(View.GONE);
+        } else {
+            setTextIfChanged(closureWarning, "⚠  " + b.text);
+            closureWarning.setBackground(rounded(b.full ? Color.argb(240, 198, 40, 40) : Color.argb(240, 245, 124, 0),
+                    dp(12), Color.TRANSPARENT, 0));
+            closureWarning.setVisibility(View.VISIBLE);
+        }
+        restackBanners();
+    }
+
+    /** Alle sichtbaren Banner untereinander: Tür, Gurt, Waschwasser, Sperrung. */
+    private void restackBanners() {
+        int top = dp(10);
+        for (TextView v : new TextView[]{warning, seatbeltWarning, waterWarning, closureWarning}) {
+            if (v == null || v.getVisibility() != View.VISIBLE) continue;
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) v.getLayoutParams();
+            if (lp.topMargin != top) { lp.topMargin = top; v.setLayoutParams(lp); }
+            top += dp(48);
+        }
     }
 
     /** Washer fluid low (CAN warning bit): orange-blue banner on the map, debounced 3 s against flicker. */
@@ -2542,6 +2582,7 @@ public final class MainActivity extends Activity {
             germanyMap.setLocationConsumer(null);
             germanyMap.setSpeedLimitConsumer(null);
             germanyMap.setSpeedCameraConsumer(null);
+            germanyMap.setClosureWarningConsumer(null);
         }
         if (fallbackGps != null) fallbackGps.setConsumer(null);
         if (fallbackGps != null) fallbackGps.setRawConsumer(null);

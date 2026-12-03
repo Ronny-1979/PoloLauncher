@@ -1,6 +1,12 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.161 / versionCode 242**. Basis v0.31.160.
+- Neu: Vorwarnung vor Straßensperrungen. Etwa 35 Sekunden vor einer aktiven Sperrung in Fahrtrichtung erscheint oben ein Banner, z. B. „Vollsperrung in 800 m: Wellerswalder Weg, bis 23.12.“ (Vorlauf 250 m bis 1,5 km je nach Tempo, erst ab ca. 15 km/h). Rot bei Vollsperrung, orange bei Einschränkung, einmal pro Sperrung für ca. 15 s, dieselbe Sperrung erst nach 10 min wieder. Schalter „Vorwarnung vor Sperrungen (Banner oben)“ im Kartenmenü unter SPERRUNGEN, standardmäßig AN (`ClosureAhead`).
+- Banner stehen untereinander: Tür, Gurt, Waschwasser, Sperrung (`restackBanners`).
+- Grenzen: nur Sachsen, Daten bis ca. 3 h alt, keine Routenkenntnis (gewarnt wird nur, was geradeaus vor dem Auto liegt).
+- Test: Logik per Unit-Test (voraus, hinten, Querstraße, Tempo, Einmal-Anzeige, Zeiten); Banner auf dem Radio nicht geprüft.
+
 - Version: **0.31.160 / versionCode 241**. Basis v0.31.159.
 - Neu (POIs): Hat ein Eintrag in den Kartendaten keinen Namen, steht unter dem Symbol jetzt die Art auf Deutsch (z. B. „Infotafel“, „Bank“, „Spielplatz“, „Apotheke“), etwa 130 Arten. Symbole bleiben unverändert; Marken-Schilder und benannte Orte wie bisher.
 - Test: Kartenstil gegen den MapLibre-Style-Validator (0 Fehler); Anzeige auf dem Radio nicht geprüft.

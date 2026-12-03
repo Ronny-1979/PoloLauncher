@@ -563,6 +563,34 @@ final class GermanyOfflinePanel {
     void acceptAnalysisLocation(Location location) {
         if (destroyed || location == null) return;
         analyzer.accept(location);
+        checkClosureAhead(location);
+    }
+
+    private final ClosureAhead.Tracker closureTracker = new ClosureAhead.Tracker();
+    private volatile Consumer<ClosureAhead.Banner> closureWarningConsumer;
+    private long lastClosureCheckMs;
+    private boolean closureBannerShown;
+
+    void setClosureWarningConsumer(Consumer<ClosureAhead.Banner> value) { closureWarningConsumer = value; }
+
+    private void checkClosureAhead(Location location) {
+        Consumer<ClosureAhead.Banner> consumer = closureWarningConsumer;
+        if (consumer == null) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - lastClosureCheckMs < 1000L) return;
+        lastClosureCheckMs = now;
+        ClosureAhead.Banner banner = null;
+        try {
+            if (MapPreferences.closuresEnabled(context) && MapPreferences.closureWarning(context)
+                    && location.hasBearing() && location.hasSpeed()) {
+                banner = closureTracker.update(RoadClosureStore.items(), WeatherStore.wallTimeMs(),
+                        MapPreferences.closureRestrictions(context), location.getLatitude(), location.getLongitude(),
+                        location.getBearing(), location.getSpeed());
+            }
+        } catch (RuntimeException ignored) { }
+        if (banner == null && !closureBannerShown) return;
+        closureBannerShown = banner != null;
+        consumer.accept(banner);
     }
 
     private void deliverLocation(Location location) {

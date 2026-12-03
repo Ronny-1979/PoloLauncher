@@ -106,6 +106,15 @@ final class MapPreferences {
         context.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit().putBoolean(CLOSURE_RESTRICTIONS, enabled).apply();
     }
 
+    /** Banner on the map when a closure lies ahead in driving direction (default on). */
+    static boolean closureWarning(Context context) {
+        return context.getSharedPreferences(NAME, Context.MODE_PRIVATE).getBoolean("closure_warning", true);
+    }
+
+    static void setClosureWarning(Context context, boolean enabled) {
+        context.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit().putBoolean("closure_warning", enabled).apply();
+    }
+
     /** "direct" (mbtiles://) or "http" (local tile server): the way that last worked on this radio. */
     static String offlineTransport(Context context) {
         String t = context.getSharedPreferences(NAME, Context.MODE_PRIVATE).getString(OFFLINE_TRANSPORT, "direct");
