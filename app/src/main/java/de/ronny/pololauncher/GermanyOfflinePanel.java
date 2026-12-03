@@ -398,6 +398,7 @@ final class GermanyOfflinePanel {
             styleClosures = built.closures;
             styleClosureRestrictions = built.restrictions;
             styleClosureJson = built.closureJson;
+            RoadClosureStore.reportMap(built.closures, built.closureJson.length());
             styleApplied = true;
             styleAppliedAtMs = SystemClock.elapsedRealtime();
             surface.removeCallbacks(timeout);
@@ -802,15 +803,25 @@ final class GermanyOfflinePanel {
         surface.post(this::applyClosureData);
     }
 
+    /** Safety net called regularly: when the map holds other closure data than the store, bring it up to date. */
+    void syncClosures() {
+        surface.post(() -> {
+            if (destroyed || failed || !styleApplied || styleReloading || !styleClosures) return;
+            if (!RoadClosureStore.featureCollection().equals(styleClosureJson)) applyClosureData();
+        });
+    }
+
     private void applyClosureData() {
         if (destroyed || failed || map == null || !styleApplied || styleReloading || !styleClosures) return;
         try {
             Style style = map.getStyle();
             GeoJsonSource source = style == null ? null : style.getSourceAs(RoadClosureStyle.SOURCE_ID);
-            if (source == null) return;
+            if (source == null) { DiagLog.add("Sperrungen: Karte hat keine Sperrungs-Quelle"); return; }
             String json = RoadClosureStore.featureCollection();
             source.setGeoJson(json);
             styleClosureJson = json;
+            RoadClosureStore.reportMap(true, json.length());
+            DiagLog.add("Sperrungen: " + json.length() / 1024 + " kB in die Karte übernommen");
             if (visible) requestRenderFrame();
         } catch (Throwable t) {
             DiagLog.add("Sperrungen: Karte nicht aktualisiert – " + t.getClass().getSimpleName()

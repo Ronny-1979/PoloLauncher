@@ -455,6 +455,7 @@ public final class MainActivity extends Activity {
             maybeRefreshWeather();
             maybeRefreshFuel();
             RoadClosureStore.tick(MainActivity.this, closuresChanged);
+            if (germanyMap != null) germanyMap.syncClosures();
             String germanySignature = GermanyOfflineStore.signature(MainActivity.this);
             if (!loadedGermanySignature.equals(germanySignature) && !isFinishing()) {
                 DiagLog.add("Hauptseite neu: Deutschland-Offlinepaket geändert");

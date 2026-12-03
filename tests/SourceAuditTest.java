@@ -150,6 +150,9 @@ public final class SourceAuditTest {
         forbids(closureStore, "\"http://", "Closure download must not use cleartext HTTP (blocked by the network security config)");
         requires(closureStore, "new Thread(", "Closure network work runs on its own thread");
         requires(closureStore, "(alte Daten bleiben)", "Failed closure download keeps and reports old data");
+        requires(source("MainActivity"), "germanyMap.syncClosures()", "Map re-syncs closure data after page rebuilds");
+        requires(closureStore, "currentListener", "Closure result reaches the newest page, not a destroyed one");
+        requires(source("DiagnosticsActivity"), "RoadClosureStore.diagnosticLine", "Diagnosis shows closure state");
         requires(source("MainActivity"), "RoadClosureStore.tick(", "Main page drives the closure refresh");
         requires(source("GermanyOfflineStyle"), "RoadClosureStyle.source(closureData)", "Style carries the closure overlay");
         requires(source("GermanyOfflinePanel"), "applyClosureData", "Running map receives new closure data");

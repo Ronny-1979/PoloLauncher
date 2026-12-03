@@ -1,6 +1,11 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.156 / versionCode 237**. Basis v0.31.155.
+- Fix (Sperrungen fehlten nach Neuaufbau): Wurde die Hauptseite (z. B. nach dem Standby) neu aufgebaut, während die Sperrdaten gerade geladen wurden, ging das Ergebnis an die alte, schon zerstörte Seite; die neue Karte blieb ohne Sperrungen. Jetzt geht das Ergebnis immer an die neueste Seite, und die Karte gleicht sich bei jedem Takt mit den gespeicherten Daten ab.
+- Diagnose: Neue Zeile „Sperrungen: AN | im Speicher N | aktiv M | in der Karte X kB Sperrdaten | Abruf zuletzt vor Y min | Fehler …“; Log-Zeile „Sperrungen: X kB in die Karte übernommen“.
+- Die Ursache auf dem Radio ist aus dem Log nicht sicher belegt (Log reichte nur eine Minute zurück); der Fehler ist im Code nachvollziehbar, aber nicht am Radio nachgestellt.
+
 - Version: **0.31.155 / versionCode 236**. Basis v0.31.154.
 - Neu (Sperrungen): Die Linien sind jetzt so breit wie die Fahrbahn (bei starkem Zoom deckt die Farbe die Straße am gesperrten Abschnitt ab, bei kleinem Zoom bleibt sie dünn). Mitten auf jedem Abschnitt sitzt ein Schild: rotes Einfahrt-verboten-Schild bei Vollsperrungen (ab Zoom 10), orangenes Warndreieck bei Einschränkungen (ab Zoom 12, nur wenn Einschränkungen eingeschaltet sind). Die Schilder werden im Code gezeichnet (`ClosureSigns`), keine Bilddateien.
 - Gefärbt wird weiter nur der Abschnitt, den das Land als gesperrt einträgt, nicht die ganze Straße.

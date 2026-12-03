@@ -132,6 +132,7 @@ public final class DiagnosticsActivity extends Activity {
         b.append("Letzte UI-Blockade: ").append(UiStallWatchdog.summary(this)).append("\n\n");
         b.append("Aktueller Standard-Launcher: ").append(defaultHomePackage()).append("\n\n");
         b.append(GermanyOfflineStore.diagnosticSummary(this)).append("\n");
+        b.append(RoadClosureStore.diagnosticLine(this)).append("\n");
         b.append("Ortsabhängiger Zoom: AN (fest)")
                 .append("  Grundzoom: ").append(MapPreferences.zoom(this))
                 .append("  Innerorts: ").append(MapPreferences.settlementZoom(this))

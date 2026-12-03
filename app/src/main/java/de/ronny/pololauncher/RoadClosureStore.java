@@ -44,10 +44,28 @@ final class RoadClosureStore {
     private static volatile long lastAttemptElapsed;
     private static volatile long retryAfterMs = REFRESH_OK_MS;
     private static volatile String lastError = "";
+    /** Listener of the newest tick caller: the page may be rebuilt while a worker runs, the result must reach the new page. */
+    private static volatile Listener currentListener;
+    /** What the map reported last (style carries the overlay, bytes of GeoJSON in the map), for the diagnosis. */
+    private static volatile String mapState = "Karte hat noch nichts gemeldet";
 
     interface Listener { void onClosuresChanged(); }
 
     private RoadClosureStore() {}
+
+    static void reportMap(boolean overlayInStyle, int jsonChars) {
+        mapState = overlayInStyle ? "in der Karte " + jsonChars / 1024 + " kB Sperrdaten" : "Karte ohne Sperrungs-Ebene";
+    }
+
+    /** Lines for the diagnosis page. */
+    static String diagnosticLine(Context c) {
+        SharedPreferences p = prefs(c);
+        long fetched = p.getLong("fetched_at", 0L);
+        String fetchedText = fetched <= 0L ? "nie" : "vor " + Math.max(0L, (WeatherStore.wallTimeMs() - fetched) / 60_000L) + " min";
+        return "Sperrungen: " + (MapPreferences.closuresEnabled(c) ? "AN" : "AUS") + " | im Speicher " + items.size()
+                + " | aktiv " + RoadClosures.countActive(items, WeatherStore.wallTimeMs(), true) + " | " + mapState
+                + " | Abruf zuletzt " + fetchedText + (lastError.isEmpty() ? "" : " | Fehler: " + lastError);
+    }
 
     private static SharedPreferences prefs(Context c) {
         return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -96,6 +114,7 @@ final class RoadClosureStore {
      */
     static void tick(Context context, Listener listener) {
         final Context c = context.getApplicationContext();
+        if (listener != null) currentListener = listener;
         if (busy || !MapPreferences.closuresEnabled(c)) return;
         long nowWall = WeatherStore.wallTimeMs();
         long nowElapsed = android.os.SystemClock.elapsedRealtime();
@@ -136,7 +155,8 @@ final class RoadClosureStore {
             } finally {
                 busy = false;
             }
-            if (changed && listener != null) listener.onClosuresChanged();
+            Listener target = currentListener;
+            if (changed && target != null) target.onClosuresChanged();
         }, "road-closures");
         t.setDaemon(true);
         t.start();
