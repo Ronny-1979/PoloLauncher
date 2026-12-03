@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.164 / versionCode 245**. Basis v0.31.163.
+- Geändert: Kein „STANDARD“-Knopf mehr bei den App-Plätzen; freie Auswahl, „ENTFERNEN“ leert den Platz („+“).
+
 - Version: **0.31.163 / versionCode 244**. Basis v0.31.162.
 - Neu: Auch bei den Plätzen 1–4 gibt es im Auswahlfenster „ENTFERNEN“. Der Platz zeigt dann das „+“ (Platzhalter), Tippen öffnet die Auswahl. „STANDARD“ stellt die ursprüngliche App wieder her (`DockSlot.remove`).
 - Ungeprüft auf dem Radio; nur kompiliert und per Quelltext-Prüfung abgesichert.

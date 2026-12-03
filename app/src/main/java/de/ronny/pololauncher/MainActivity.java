@@ -1005,10 +1005,6 @@ public final class MainActivity extends Activity {
         actions.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
         boolean removedNow = DockSlot.isRemoved(this, index);
         boolean hasDefault = index < 4;
-        if (hasDefault && (current != null || removedNow)) addDockAction(actions, "STANDARD", dialog, () -> {
-            DockSlot.set(this, index, null);
-            renderDockSlot(slot, index, fallbackIcon, description, defaultPackage);
-        });
         if (current != null || (hasDefault && !removedNow)) addDockAction(actions, "ENTFERNEN", dialog, () -> {
             if (hasDefault) DockSlot.remove(this, index); else DockSlot.set(this, index, null);
             renderDockSlot(slot, index, fallbackIcon, description, defaultPackage);
