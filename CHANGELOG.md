@@ -1,6 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.170 / versionCode 251**. Basis v0.31.169.
+- Behoben: Nach Standby oder Neustart springt die Karte nicht mehr auf Norden, solange das Auto noch steht. Die Karte startet mit der gemerkten Fahrtrichtung der letzten Fahrt (wurde schon gespeichert und beim Start gesetzt) und behält sie, bis der GPS-Kurs der ersten Bewegung bekannt ist (`GermanyOfflinePanel`: ohne bekannten Kurs bleibt die Kamera-Richtung, vorher 0°).
+- Ungeprüft auf dem Radio.
+
 - Version: **0.31.169 / versionCode 250**. Basis v0.31.168.
 - Geändert: CarPlay-Rückkehr wartet höchstens 20 s (vorher 90 s), auch wenn keine Verbindung erkannt wird. Bei erkannter stabiler Verbindung wie bisher frühestens nach 5 s.
 

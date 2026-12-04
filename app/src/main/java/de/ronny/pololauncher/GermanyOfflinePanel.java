@@ -680,10 +680,11 @@ final class GermanyOfflinePanel {
 
     void applyHeadingMode() {
         if (map == null || destroyed || !visible) return;
-        double wantedBearing = MapPreferences.headingUp(context) && course.known()
-                ? course.bearing() : 0d;
-        bearingSmoother.reset();
         CameraPosition current = map.getCameraPosition();
+        // Heading up but no movement yet (after standby / restart): keep the remembered heading, do not snap to north.
+        double wantedBearing = !MapPreferences.headingUp(context) ? 0d
+                : course.known() ? course.bearing() : current.bearing;
+        bearingSmoother.reset();
         if (Math.abs(((wantedBearing - current.bearing + 540d) % 360d) - 180d) < 0.5d) return;
         map.easeCamera(CameraUpdateFactory.newCameraPosition(
                 new CameraPosition.Builder(current).bearing(wantedBearing).build()), 700, false);
@@ -725,7 +726,10 @@ final class GermanyOfflinePanel {
             marker.setVisibility(View.VISIBLE);
             return;
         }
-        double targetBearing = MapPreferences.headingUp(context) && course.known() ? course.bearing() : 0d;
+        // Until the first movement of this session the course is unknown: keep the camera's heading (restored
+        // from the last session) instead of turning to north.
+        double targetBearing = !MapPreferences.headingUp(context) ? 0d
+                : course.known() ? course.bearing() : current.bearing;
         double zoom = current.zoom < MapPreferences.FOLLOW_MIN_ZOOM ? wantedZoom() : current.zoom;
         boolean glide = animate && interval > 0L && interval < 5_000L && distance[0] <= 250f;
         // One continuous glide per fix: it lasts slightly longer than the usual fix interval, so the
