@@ -152,6 +152,17 @@ public final class SourceAuditTest {
         requires(closureStore, "(alte Daten bleiben)", "Failed closure download keeps and reports old data");
         requires(source("MainActivity"), "germanyMap.syncClosures()", "Map re-syncs closure data after page rebuilds");
         requires(closureStore, "currentListener", "Closure result reaches the newest page, not a destroyed one");
+        // An unbalanced Canvas save/restore throws "Underflow in restore" on the first draw (startup crash in v0.31.173).
+        try (java.util.stream.Stream<java.nio.file.Path> files = Files.list(ROOT)) {
+            for (java.nio.file.Path f : (Iterable<java.nio.file.Path>) files::iterator) {
+                if (!f.toString().endsWith(".java")) continue;
+                String text = Files.readString(f);
+                if (text.contains("restoreToCount")) continue;
+                int saves = text.split("\\.save\\(\\)", -1).length - 1;
+                int restores = text.split("\\.restore\\(\\)", -1).length - 1;
+                check(saves == restores, f.getFileName() + ": canvas.save() x" + saves + " and canvas.restore() x" + restores + " must match");
+            }
+        }
         requires(source("MainActivity"), "startDabFromGrayedPlayButton()", "Greyed play button starts DABdream+ when it is not running");
         requires(source("MainActivity"), "restackBanners()", "Map banners are stacked below each other");
         requires(source("GermanyOfflinePanel"), "checkClosureAhead(location)", "Closure early warning is fed by raw GPS");

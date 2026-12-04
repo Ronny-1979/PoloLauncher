@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.174 / versionCode 255**. Basis v0.31.173.
+- Behoben: **Absturz beim Start in v0.31.171–173.** Im Kompass (`CompassView.onDraw`) stand ein überzähliges `canvas.restore()` („Underflow in restore“). Da die gemerkte Fahrtrichtung beim Start sofort gezeichnet wird, stürzte die App bei jedem Start ab. Neue Quelltext-Prüfung: `canvas.save()` und `canvas.restore()` müssen in jeder Datei gleich oft vorkommen (außer bei `restoreToCount`).
+
 - Version: **0.31.173 / versionCode 254**. Basis v0.31.172.
 - Geändert: Die Blitzer-Warnung sitzt immer direkt unter dem Tempolimit-Schild (oben rechts, mittig darunter) statt unter dem Kompass links.
 

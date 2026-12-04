@@ -108,7 +108,6 @@ final class CompassView extends View {
         }
         canvas.drawText("N", cx, cy - r + dp * 14f, north);
         canvas.restore();
-        canvas.restore();
         // fixed pointer at the top: points to the direction of travel
         triangle.reset();
         triangle.moveTo(cx, cy - r - dp * 1.5f);
