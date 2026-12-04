@@ -1901,6 +1901,21 @@ public final class MainActivity extends Activity {
             if (lp.topMargin != top) { lp.topMargin = top; v.setLayoutParams(lp); }
             top += dp(48);
         }
+        // Kompass, Tempolimit und Blitzer-Warnung rutschen unter die Banner und danach wieder hoch.
+        float shift = top - dp(10);
+        shiftBelowBanners(compass, shift);
+        shiftBelowBanners(speedLimitSign, shift);
+        shiftBelowBanners(speedCameraAlert, shift);
+    }
+
+    private void shiftBelowBanners(View v, float shift) {
+        if (v == null) return;
+        Object target = v.getTag();
+        if (target instanceof Float && (Float) target == shift) return; // Ziel unveraendert: Animation nicht neu starten
+        v.setTag(shift);
+        if (v.getWindowToken() == null) { v.setTranslationY(shift); return; }
+        v.animate().cancel();
+        v.animate().translationY(shift).setDuration(180).start();
     }
 
     /** Washer fluid low (CAN warning bit): orange-blue banner on the map, debounced 3 s against flicker. */

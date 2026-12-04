@@ -165,6 +165,9 @@ public final class SourceAuditTest {
         }
         requires(source("MainActivity"), "startDabFromGrayedPlayButton()", "Greyed play button starts DABdream+ when it is not running");
         requires(source("MainActivity"), "restackBanners()", "Map banners are stacked below each other");
+        requires(source("MainActivity"), "shiftBelowBanners(compass, shift)", "Compass moves below the banners");
+        requires(source("MainActivity"), "shiftBelowBanners(speedLimitSign, shift)", "Speed limit sign moves below the banners");
+        requires(source("MainActivity"), "shiftBelowBanners(speedCameraAlert, shift)", "Camera alert moves below the banners");
         requires(source("GermanyOfflinePanel"), "checkClosureAhead(location)", "Closure early warning is fed by raw GPS");
         requires(source("MapSettingsActivity"), "MapPreferences.setClosureWarning", "Closure warning has a switch in the menu");
         requires(source("DiagnosticsActivity"), "RoadClosureStore.diagnosticLine", "Diagnosis shows closure state");

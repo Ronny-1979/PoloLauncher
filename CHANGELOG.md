@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.175 / versionCode 256**. Basis v0.31.174.
+- Neu: Kommt oben ein Banner (Tür, Gurt, Waschwasser, Sperrung), rutschen Kompass, Tempolimit-Schild und Blitzer-Warnung weich darunter und gehen zurück nach oben, sobald das Banner weg ist.
+
 - Version: **0.31.174 / versionCode 255**. Basis v0.31.173.
 - Behoben: **Absturz beim Start in v0.31.171–173.** Im Kompass (`CompassView.onDraw`) stand ein überzähliges `canvas.restore()` („Underflow in restore“). Da die gemerkte Fahrtrichtung beim Start sofort gezeichnet wird, stürzte die App bei jedem Start ab. Neue Quelltext-Prüfung: `canvas.save()` und `canvas.restore()` müssen in jeder Datei gleich oft vorkommen (außer bei `restoreToCount`).
 
