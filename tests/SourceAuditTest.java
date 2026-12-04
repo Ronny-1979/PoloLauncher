@@ -158,8 +158,8 @@ public final class SourceAuditTest {
                 if (!f.toString().endsWith(".java")) continue;
                 String text = Files.readString(f);
                 if (text.contains("restoreToCount")) continue;
-                int saves = text.split("\\.save\\(\\)", -1).length - 1;
-                int restores = text.split("\\.restore\\(\\)", -1).length - 1;
+                int saves = text.split("canvas\\.save\\(\\)", -1).length - 1;
+                int restores = text.split("canvas\\.restore\\(\\)", -1).length - 1;
                 check(saves == restores, f.getFileName() + ": canvas.save() x" + saves + " and canvas.restore() x" + restores + " must match");
             }
         }
