@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.173 / versionCode 254**. Basis v0.31.172.
+- Geändert: Die Blitzer-Warnung sitzt immer direkt unter dem Tempolimit-Schild (oben rechts, mittig darunter) statt unter dem Kompass links.
+
 - Version: **0.31.172 / versionCode 253**. Basis v0.31.171.
 - Behoben: Temperaturen zeigen kein „-0“ mehr (Wetter aktuell, Heute hoch/tief, Folgetage, Außentemperatur im Kopf); 0 hat kein Vorzeichen (`WeatherForecast.degrees`).
 

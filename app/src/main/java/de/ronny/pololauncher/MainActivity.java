@@ -666,8 +666,9 @@ public final class MainActivity extends Activity {
 
         speedCameraAlert = new SpeedCameraAlertView(this);
         FrameLayout.LayoutParams cameraLp =
-                new FrameLayout.LayoutParams(dp(86), dp(70), Gravity.TOP | Gravity.LEFT);
-        cameraLp.setMargins(dp(12), dp(72), 0, 0);
+                new FrameLayout.LayoutParams(dp(86), dp(70), Gravity.TOP | Gravity.RIGHT);
+        // directly below the speed limit sign (60 dp at 12 dp from the top/right), centred under it
+        cameraLp.setMargins(0, dp(12 + 60 + 6), dp(12 - 13), 0);
         mapFrame.addView(speedCameraAlert, cameraLp);
 
         if (germanyMap != null) {
