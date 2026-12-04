@@ -556,6 +556,29 @@ final class GermanyOfflinePanel {
     private long lastClosureCheckMs;
     private boolean closureBannerShown;
 
+    private volatile Consumer<Float> headingConsumer;
+    private float shownHeading = Float.NaN;
+
+    /** Direction of travel for the compass (degrees; the remembered one until the first movement). */
+    void setHeadingConsumer(Consumer<Float> value) {
+        headingConsumer = value;
+        if (value != null) {
+            float saved = MapPreferences.lastBearing(context);
+            shownHeading = course.known() ? (float) course.bearing() : saved;
+            value.accept(shownHeading);
+        }
+    }
+
+    private void publishHeading() {
+        Consumer<Float> consumer = headingConsumer;
+        if (consumer == null || !course.known()) return;
+        float h = (float) course.bearing();
+        if (Float.isNaN(shownHeading) || Math.abs(((h - shownHeading + 540f) % 360f) - 180f) >= 1f) {
+            shownHeading = h;
+            consumer.accept(h);
+        }
+    }
+
     void setClosureWarningConsumer(Consumer<ClosureAhead.Banner> value) { closureWarningConsumer = value; }
 
     private void checkClosureAhead(Location location) {
@@ -582,6 +605,7 @@ final class GermanyOfflinePanel {
         if (destroyed || location == null) return;
         lastLocation = new Location(location);
         course.update(location);
+        publishHeading();
         maintainStyle(location);
         Consumer<Location> consumer = locationConsumer;
         if (consumer != null) consumer.accept(new Location(location));

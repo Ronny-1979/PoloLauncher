@@ -1,6 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.171 / versionCode 252**. Basis v0.31.170.
+- Neu: Kompass oben links auf der Karte (`CompassView`). Die Scheibe dreht sich live so, dass die Fahrtrichtung oben steht; rotes „N“ zeigt Norden, in der Mitte steht die Richtung als Text (N, NO, O, SO, S, SW, W, NW). Nach Standby/Neustart zeigt er die gemerkte Richtung, bis der GPS-Kurs der ersten Bewegung da ist. Die Blitzer-Warnung sitzt jetzt darunter, Warnbanner liegen bei Bedarf über dem Kompass.
+- Ungeprüft auf dem Radio (nur kompiliert, Aussehen nicht gesehen).
+
 - Version: **0.31.170 / versionCode 251**. Basis v0.31.169.
 - Behoben: Nach Standby oder Neustart springt die Karte nicht mehr auf Norden, solange das Auto noch steht. Die Karte startet mit der gemerkten Fahrtrichtung der letzten Fahrt (wurde schon gespeichert und beim Start gesetzt) und behält sie, bis der GPS-Kurs der ersten Bewegung bekannt ist (`GermanyOfflinePanel`: ohne bekannten Kurs bleibt die Kamera-Richtung, vorher 0°).
 - Ungeprüft auf dem Radio.

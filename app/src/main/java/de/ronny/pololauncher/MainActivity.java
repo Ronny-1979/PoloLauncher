@@ -367,6 +367,7 @@ public final class MainActivity extends Activity {
     private final TextView[] weatherDayTemperature = new TextView[WeatherForecast.FORECAST_DAYS];
     private TextView waterWarning;
     private TextView closureWarning;
+    private CompassView compass;
     private long washerLowSinceMs;
     private final TextView[] fuelValue = new TextView[FuelPriceLogic.LABELS.length];
     private final FuelPriceClient fuelClient = new FuelPriceClient();
@@ -657,16 +658,23 @@ public final class MainActivity extends Activity {
         speedLp.setMargins(0, dp(12), dp(12), 0);
         mapFrame.addView(speedLimitSign, speedLp);
 
+        // Kompass oben links (Warnbanner liegen bei Bedarf darüber).
+        compass = new CompassView(this);
+        FrameLayout.LayoutParams compassLp = new FrameLayout.LayoutParams(dp(56), dp(56), Gravity.TOP | Gravity.LEFT);
+        compassLp.setMargins(dp(10), dp(10), 0, 0);
+        mapFrame.addView(compass, compassLp);
+
         speedCameraAlert = new SpeedCameraAlertView(this);
         FrameLayout.LayoutParams cameraLp =
                 new FrameLayout.LayoutParams(dp(86), dp(70), Gravity.TOP | Gravity.LEFT);
-        cameraLp.setMargins(dp(12), dp(12), 0, 0);
+        cameraLp.setMargins(dp(12), dp(72), 0, 0);
         mapFrame.addView(speedCameraAlert, cameraLp);
 
         if (germanyMap != null) {
             germanyMap.setSpeedLimitConsumer(this::updateSpeedLimitSign);
             germanyMap.setSpeedCameraConsumer(this::updateSpeedCameraAlert);
             germanyMap.setClosureWarningConsumer(b -> runOnUiThread(() -> showClosureWarning(b)));
+            germanyMap.setHeadingConsumer(h -> runOnUiThread(() -> compass.setHeading(h)));
         }
 
         warning = label("", 14, Color.WHITE, Typeface.BOLD);
@@ -2618,6 +2626,7 @@ public final class MainActivity extends Activity {
             germanyMap.setSpeedLimitConsumer(null);
             germanyMap.setSpeedCameraConsumer(null);
             germanyMap.setClosureWarningConsumer(null);
+            germanyMap.setHeadingConsumer(null);
         }
         if (fallbackGps != null) fallbackGps.setConsumer(null);
         if (fallbackGps != null) fallbackGps.setRawConsumer(null);
