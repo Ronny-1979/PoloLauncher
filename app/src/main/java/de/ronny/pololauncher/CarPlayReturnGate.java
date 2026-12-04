@@ -15,7 +15,7 @@ final class CarPlayReturnGate {
     /** The connection signal must stay true this long before the launcher is brought back. */
     static final long CONNECTED_STABLE_MS = 3_000L;
     /** Give up waiting for a connection signal and return anyway. */
-    static final long MAX_WAIT_MS = 90_000L;
+    static final long MAX_WAIT_MS = 20_000L;
 
     private static final long REARM_AFTER_ABSENT_MS = 60_000L;
 

@@ -51,9 +51,9 @@ public final class CarPlayReturnGateTest {
 
         gate.reset();
         check(gate.update(0, true, false) == CarPlayReturnGate.Action.SCHEDULE, "schedule for timeout case");
-        check(gate.confirmReturn(89_999, true, false, false) == CarPlayReturnGate.Result.WAIT,
+        check(gate.confirmReturn(19_999, true, false, false) == CarPlayReturnGate.Result.WAIT,
                 "never connected: waits until the limit");
-        check(gate.confirmReturn(90_000, true, false, false) == CarPlayReturnGate.Result.RETURN,
+        check(gate.confirmReturn(20_000, true, false, false) == CarPlayReturnGate.Result.RETURN,
                 "never connected: returns after the time limit");
         check(gate.lastReturnTimedOut(), "timeout return is flagged");
         gate.reset();
