@@ -117,4 +117,11 @@ final class WeatherForecast {
         if (code >= 95 && code <= 99) return "Gewitter";
         return "Wetter";
     }
+
+    /** Temperature number for display: "-0" and "-0,0" never appear (zero has no sign). */
+    static String degrees(double value, int decimals) {
+        String text = String.format(java.util.Locale.GERMANY, "%." + decimals + "f", value);
+        if (text.matches("-0([,.]0+)?")) text = text.substring(1);
+        return text;
+    }
 }

@@ -29,6 +29,12 @@ public final class WeatherForecastTest {
         check("--".equals(WeatherForecast.dayLabel("kaputt")), "Malformed date is safe");
         check(!new WeatherForecast(0, 0, 1, 10, 0, true, Double.NaN, Double.NaN, -1, "", "",
                 new WeatherForecast.Day[0]).usable(), "Missing forecast days rejected");
+        check("0".equals(WeatherForecast.degrees(-0.3, 0)), "-0.3 shows as 0");
+        check("0".equals(WeatherForecast.degrees(-0.0, 0)), "negative zero shows as 0");
+        check("0,0".equals(WeatherForecast.degrees(-0.04, 1)), "-0.04 shows as 0,0");
+        check("-1".equals(WeatherForecast.degrees(-0.6, 0)), "-0.6 stays -1");
+        check("-0,5".equals(WeatherForecast.degrees(-0.5, 1)), "-0.5 keeps its sign");
+        check("4".equals(WeatherForecast.degrees(4.2, 0)), "positive unchanged");
         System.out.println("WeatherForecastTest: all cases passed");
     }
 }

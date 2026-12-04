@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.172 / versionCode 253**. Basis v0.31.171.
+- Behoben: Temperaturen zeigen kein „-0“ mehr (Wetter aktuell, Heute hoch/tief, Folgetage, Außentemperatur im Kopf); 0 hat kein Vorzeichen (`WeatherForecast.degrees`).
+
 - Version: **0.31.171 / versionCode 252**. Basis v0.31.170.
 - Neu: Kompass oben links auf der Karte (`CompassView`). Die Scheibe dreht sich live so, dass die Fahrtrichtung oben steht; rotes „N“ zeigt Norden, in der Mitte steht die Richtung als Text (N, NO, O, SO, S, SW, W, NW). Nach Standby/Neustart zeigt er die gemerkte Richtung, bis der GPS-Kurs der ersten Bewegung da ist. Die Blitzer-Warnung sitzt jetzt darunter, Warnbanner liegen bei Bedarf über dem Kompass.
 - Ungeprüft auf dem Radio (nur kompiliert, Aussehen nicht gesehen).

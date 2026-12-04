@@ -1669,7 +1669,7 @@ public final class MainActivity extends Activity {
                     ? String.format(Locale.GERMANY, "%.1f V", s.voltage) : "-- V ALT",
                     valid(s.voltage), s.voltageUpdatedAtMs > 0L);
             setMetricState(outside, valid(s.outsideC)
-                    ? String.format(Locale.GERMANY, "%.1f °C", s.outsideC) : "-- °C ALT",
+                    ? WeatherForecast.degrees(s.outsideC, 1) + " °C" : "-- °C ALT",
                     valid(s.outsideC), s.outsideUpdatedAtMs > 0L);
             updateSidebarStatus();
 
@@ -2178,10 +2178,10 @@ public final class MainActivity extends Activity {
         weatherCurrentIcon.setImageResource(
                 weatherDrawable(WeatherForecast.iconKind(forecast.currentCode, forecast.daylight)));
         setTextIfChanged(weatherCurrentTemperature,
-                String.format(Locale.GERMANY, "%.0f °C", forecast.currentC));
+                WeatherForecast.degrees(forecast.currentC, 0) + " °C");
         if (forecast.hasTodayDetails()) {
-            setTextIfChanged(weatherHighLow, String.format(Locale.GERMANY,
-                    "↑ %.0f°   ↓ %.0f°", forecast.todayMaximumC, forecast.todayMinimumC));
+            setTextIfChanged(weatherHighLow, "↑ " + WeatherForecast.degrees(forecast.todayMaximumC, 0)
+                    + "°   ↓ " + WeatherForecast.degrees(forecast.todayMinimumC, 0) + "°");
         } else setTextIfChanged(weatherHighLow, "↑ --°   ↓ --°");
 
         // Die Einträge sind morgen, übermorgen und der dritte Folgetag
@@ -2192,8 +2192,8 @@ public final class MainActivity extends Activity {
             setTextIfChanged(weatherDayName[i], WeatherForecast.dayLabel(day.date));
             weatherDayIcon[i].setImageResource(weatherDrawable(WeatherForecast.iconKind(day.weatherCode, true)));
             setTextIfChanged(weatherDayDescription[i], WeatherForecast.description(day.weatherCode));
-            setTextIfChanged(weatherDayTemperature[i], String.format(Locale.GERMANY,
-                    "↑ %.0f°  ↓ %.0f°", day.maximumC, day.minimumC));
+            setTextIfChanged(weatherDayTemperature[i], "↑ " + WeatherForecast.degrees(day.maximumC, 0)
+                    + "°  ↓ " + WeatherForecast.degrees(day.minimumC, 0) + "°");
             weatherDayIcon[i].setContentDescription("Wetter " + WeatherForecast.dayLabel(day.date)
                     + ": " + WeatherForecast.description(day.weatherCode));
         }
