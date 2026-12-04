@@ -152,6 +152,7 @@ public final class SourceAuditTest {
         requires(closureStore, "(alte Daten bleiben)", "Failed closure download keeps and reports old data");
         requires(source("MainActivity"), "germanyMap.syncClosures()", "Map re-syncs closure data after page rebuilds");
         requires(closureStore, "currentListener", "Closure result reaches the newest page, not a destroyed one");
+        requires(source("MainActivity"), "startDabFromGrayedPlayButton()", "Greyed play button starts DABdream+ when it is not running");
         requires(source("MainActivity"), "restackBanners()", "Map banners are stacked below each other");
         requires(source("GermanyOfflinePanel"), "checkClosureAhead(location)", "Closure early warning is fed by raw GPS");
         requires(source("MapSettingsActivity"), "MapPreferences.setClosureWarning", "Closure warning has a switch in the menu");

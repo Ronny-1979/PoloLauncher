@@ -22,7 +22,7 @@ final class UiStallWatchdog {
     private static final long CHECK_MS = 500L;
     private static final long STALL_MS = 2_500L;
     private static final int MAX_REPORTS_PER_STALL = 3;
-    private static final int FRAMES = 16;
+    private static final int FRAMES = 40;
 
     private static boolean started;
     private static volatile long lastBeat;
@@ -78,7 +78,9 @@ final class UiStallWatchdog {
             frames.append(shortClass(e.getClassName())).append('.').append(e.getMethodName())
                     .append(':').append(e.getLineNumber());
         }
-        String text = "UI-Thread blockiert seit " + (lateMs / 1000.0d) + " s: " + frames;
+        long sinceStartS = (SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()) / 1000L;
+        String text = "UI-Thread blockiert seit " + (lateMs / 1000.0d) + " s (" + sinceStartS
+                + " s nach Prozessstart): " + frames;
         DiagLog.add(text);
         try {
             app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()

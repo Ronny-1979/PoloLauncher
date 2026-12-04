@@ -1,6 +1,11 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.168 / versionCode 249**. Basis v0.31.167.
+- Neu: DAB-Playtaste. Ist die Taste ausgegraut und DABdream+ läuft wirklich nicht, startet ein Druck DABdream+ und kehrt zum Launcher zurück, sobald der Sender läuft (gleiche Überwachung wie beim Autostart, auch ohne die Einstellung „starten und zurück“; Abbruch, wenn du DABdream+ verlässt; Zeitlimit 45 s). Läuft DAB oder ist die Taste aktiv, bleibt alles wie bisher.
+- Diagnose: UI-Blockaden zeigen jetzt bis zu 40 Stack-Zeilen und die Sekunden seit Prozessstart (Ursache der 2,5–5 s Blockade beim Start ist noch ungeklärt: native Textberechnung, vermutlich Kaltstart/Last).
+- Ungeprüft auf dem Radio.
+
 - Version: **0.31.167 / versionCode 248**. Basis v0.31.166.
 - Geändert: Der GPS-Knopf auf der Karte (zentrieren) sieht aus wie der Info-Knopf: 40 dp, nur das Ring-Symbol „◎“, ohne ovalen Rahmen, mit weichem Schatten, unten rechts.
 - Ungeprüft auf dem Radio (nur kompiliert).

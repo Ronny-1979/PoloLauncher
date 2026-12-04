@@ -150,6 +150,26 @@ public final class MainActivity extends Activity {
         } else DiagLog.add("DAB-Autostart: App nicht startbar");
     };
 
+    /**
+     * Play button while greyed out and DABdream+ is really not playing: start DABdream+ and come back
+     * to the launcher once the station runs (same watch as the automatic start).
+     * @return true if the click was handled here
+     */
+    private boolean startDabFromGrayedPlayButton() {
+        DabControls.Status status = DabControls.status(this);
+        if (status.toggle || status.playing) return false;
+        if (dabReturnPending) return true;
+        if (!AppLauncher.launchFirst(this, "DABdream+", DabNotificationListener.DAB_PACKAGE)) return false;
+        DiagLog.add("DAB-Playtaste: DABdream+ läuft nicht, wird gestartet");
+        dabReturnForced = true;
+        dabReturnGate.start(android.os.SystemClock.elapsedRealtime());
+        dabReturnPending = true;
+        dabReturnGeneration++;
+        handler.removeCallbacks(dabReturnCheck);
+        handler.postDelayed(dabReturnCheck, 1000L);
+        return true;
+    }
+
     private boolean dabInternetAvailable() {
         try {
             ConnectivityManager manager = getSystemService(ConnectivityManager.class);
@@ -248,6 +268,8 @@ public final class MainActivity extends Activity {
     // Static: the return watch must survive recreate() (map rebuild after standby wake).
     private static final DabReturnGate dabReturnGate = new DabReturnGate();
     private static volatile boolean dabReturnPending;
+    /** Return to the launcher was requested by the play button (works without the "start and return" setting). */
+    private static volatile boolean dabReturnForced;
     private int dabReturnGeneration;
     private final java.util.concurrent.ExecutorService dabReturnExecutor =
             java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
@@ -260,8 +282,8 @@ public final class MainActivity extends Activity {
     /** Prüft jede Sekunde, ob DABdream+ vorn ist und der Sender läuft; erst dann geht es zurück. */
     private final Runnable dabReturnCheck = () -> {
         if (dabScreenOff || isFinishing() || isDestroyed()
-                || !getSharedPreferences("cockpit_media", MODE_PRIVATE)
-                .getBoolean("dab_start_and_return", false)) return;
+                || !(dabReturnForced || getSharedPreferences("cockpit_media", MODE_PRIVATE)
+                .getBoolean("dab_start_and_return", false))) return;
         final int generation = dabReturnGeneration;
         final Context app = getApplicationContext();
         try {
@@ -290,8 +312,10 @@ public final class MainActivity extends Activity {
                             DiagLog.add("DAB-Autostart: Sender nicht erkannt, Rückkehr nach Zeitlimit");
                         dabReturnPending = false;
                         returnAfterDabStartup();
+                        dabReturnForced = false;
                     } else {
                         dabReturnPending = false;
+                        dabReturnForced = false;
                         DiagLog.add("DAB-Autostart: DABdream+ wurde verlassen, keine automatische Rückkehr");
                     }
                 });
@@ -303,8 +327,8 @@ public final class MainActivity extends Activity {
 
     private void returnAfterDabStartup() {
         if (dabScreenOff || isFinishing() || isDestroyed()
-                || !getSharedPreferences("cockpit_media", MODE_PRIVATE)
-                .getBoolean("dab_start_and_return", false)) return;
+                || !(dabReturnForced || getSharedPreferences("cockpit_media", MODE_PRIVATE)
+                .getBoolean("dab_start_and_return", false))) return;
         try {
             startActivity(new Intent(this, MainActivity.class).addFlags(
                     Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -1773,6 +1797,7 @@ public final class MainActivity extends Activity {
         button.setBackground(GlassSkin.touch(this, command == DabControls.TOGGLE));
         button.setElevation(dp(4));
         button.setOnClickListener(v -> {
+            if (command == DabControls.TOGGLE && startDabFromGrayedPlayButton()) return;
             if (!DabControls.send(this, command)) {
                 android.widget.Toast.makeText(this, "DABdream+ bietet diesen Befehl gerade nicht an – Diagnose prüfen", android.widget.Toast.LENGTH_SHORT).show();
             }
