@@ -2,6 +2,7 @@ package de.ronny.pololauncher;
 
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothProfile;
 import android.bluetooth.BluetoothSocket;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -115,6 +116,7 @@ final class Obd2Client {
     private long connectedAtElapsed;
     private long lastUsableElapsed;
     private long noDataRestartMs = NO_DATA_RESTART_MS;
+    private boolean reviveTried;
     private int timeoutStreak = 0;
     private boolean firstPollAfterConnect = true;
     private final Obd2ConsumptionAverager averager = new Obd2ConsumptionAverager();
@@ -339,6 +341,7 @@ final class Obd2Client {
                 long sinceData = SystemClock.elapsedRealtime() - Math.max(connectedAtElapsed, lastUsableElapsed);
                 if (sinceData > noDataRestartMs) {
                     noDataRestartMs = Math.min(NO_DATA_RESTART_MAX_MS, noDataRestartMs * 2);
+                    if (reviveInPlace(sinceData)) { sleep(POLL_INTERVAL_MS); continue; }
                     throw new IOException("keine brauchbaren Daten seit " + sinceData / 1000L + " s, Adapter wird neu initialisiert");
                 }
                 heartbeatIfDue();
@@ -364,6 +367,52 @@ final class Obd2Client {
                 status = "Unerwarteter Fehler, verbinde neu ...";
                 sleepWhileUnchanged(nextReconnectDelay(), context);
             }
+        }
+    }
+
+    /**
+     * Silent link: first try to wake the adapter over the socket that is still open (ATZ + init)
+     * before tearing the Bluetooth link down. A hung ELM chip answers again after a reset; a
+     * reconnect to such an adapter can hang for minutes. Only once per silent period - if the
+     * reset fails, the normal reconnect follows.
+     */
+    private boolean reviveInPlace(long silentMs) {
+        if (reviveTried) return false;
+        reviveTried = true;
+        hist("keine brauchbaren Daten seit " + silentMs / 1000L + " s - Adapter wird ohne Neuverbindung zurückgesetzt (ATZ)");
+        try {
+            resyncInput();
+            initAdapter();
+            connectedAtElapsed = SystemClock.elapsedRealtime();
+            hist("Adapter hat auf ATZ geantwortet, Abfragen laufen weiter");
+            return true;
+        } catch (IOException e) {
+            hist("Zurücksetzen ohne Neuverbindung fehlgeschlagen: " + e.getMessage());
+            return false;
+        }
+    }
+
+    private String bluetoothContext(String address) {
+        StringBuilder b = new StringBuilder();
+        try {
+            BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+            if (adapter == null) return "kein Bluetooth";
+            BluetoothDevice device = adapter.getRemoteDevice(address);
+            b.append("gekoppelt=").append(device.getBondState() == BluetoothDevice.BOND_BONDED ? "ja" : "nein");
+            b.append(" A2DP=").append(profileState(adapter.getProfileConnectionState(BluetoothProfile.A2DP)));
+            b.append(" Headset=").append(profileState(adapter.getProfileConnectionState(BluetoothProfile.HEADSET)));
+        } catch (Throwable ignored) {
+            if (b.length() == 0) b.append("nicht lesbar");
+        }
+        return b.toString();
+    }
+
+    private static String profileState(int state) {
+        switch (state) {
+            case BluetoothProfile.STATE_CONNECTED: return "verbunden";
+            case BluetoothProfile.STATE_CONNECTING: return "verbindet";
+            case BluetoothProfile.STATE_DISCONNECTING: return "trennt";
+            default: return "aus";
         }
     }
 
@@ -453,6 +502,7 @@ final class Obd2Client {
             timeoutStreak = 0;
             connectedAtElapsed = SystemClock.elapsedRealtime();
             firstPollAfterConnect = true;
+            reviveTried = false;
             status = "Verbunden";
             DiagLog.add("OBD2: verbunden mit " + address);
             hist("verbunden nach " + (SystemClock.elapsedRealtime() - attemptStart) / 1000L + " s (Versuch "
@@ -467,6 +517,7 @@ final class Obd2Client {
             if (!running || thread != Thread.currentThread()) return false;
             status = "Verbindung fehlgeschlagen: " + failed.getClass().getSimpleName();
             hist("Verbindungsversuch gescheitert: " + failed.getClass().getSimpleName() + " " + failed.getMessage());
+            if (connectAttempts <= 2 || connectAttempts % 5 == 0) hist("Bluetooth: " + bluetoothContext(address));
             logRepeated("connect:" + failed.getClass().getSimpleName(),
                     "OBD2: Verbindungsversuch fehlgeschlagen: " + failed.getClass().getSimpleName()
                     + " " + failed.getMessage());
@@ -611,6 +662,7 @@ final class Obd2Client {
             lastUsableAtMs = lastReplyAtMs;
             lastUsableElapsed = sampleAt;
             noDataRestartMs = NO_DATA_RESTART_MS;
+            reviveTried = false;
         }
         synchronized (averager) {
         if (Double.isFinite(lph)) averager.add(lph, speedKmh, elapsedSeconds);
@@ -768,11 +820,15 @@ final class Obd2Client {
         if (s == null) return;
         // close() can block for a long time on some head-unit Bluetooth stacks. Never let it hold
         // the OBD thread: close on a helper thread and wait at most one second for it.
+        final long closeStart = SystemClock.elapsedRealtime();
         Thread closer = new Thread(() -> {
             try { s.close(); } catch (IOException | RuntimeException ignored) {}
+            long took = SystemClock.elapsedRealtime() - closeStart;
+            if (took > 1_000L) hist("Socket.close() brauchte " + took / 1000L + " s");
         }, "obd2-socket-close");
         closer.setDaemon(true);
         closer.start();
         try { closer.join(1_000L); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        if (closer.isAlive()) hist("Socket.close() hängt (über 1 s)");
     }
 }

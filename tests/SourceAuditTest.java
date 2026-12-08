@@ -165,6 +165,8 @@ public final class SourceAuditTest {
         }
         requires(source("MainActivity"), "startDabFromGrayedPlayButton()", "Greyed play button starts DABdream+ when it is not running");
         requires(source("MainActivity"), "restackBanners()", "Map banners are stacked below each other");
+        requires(source("Obd2Client"), "reviveInPlace(sinceData)", "A silent OBD adapter is reset in place before reconnecting");
+        requires(source("Obd2Client"), "Socket.close() hängt", "OBD diagnosis reports a hanging socket close");
         requires(source("MainActivity"), "shiftBelowBanners(compass, shift)", "Compass moves below the banners");
         requires(source("MainActivity"), "shiftBelowBanners(speedLimitSign, shift)", "Speed limit sign moves below the banners");
         requires(source("MainActivity"), "shiftBelowBanners(speedCameraAlert, shift)", "Camera alert moves below the banners");

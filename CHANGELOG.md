@@ -1,6 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.176 / versionCode 257**. Basis v0.31.175.
+- Neu: OBD-Adapter ohne Neuverbindung zurücksetzen. Kommen 30 s keine brauchbaren Daten, schickt die App zuerst ATZ über die noch offene Verbindung und fragt weiter ab; nur wenn das scheitert, wird neu verbunden (einmal pro stiller Phase). Hintergrund: 08.12. riss die Verbindung ab und alle 8 Neuverbindungen hingen je 20 s, bis die Fahrt zu Ende war.
+- Neu in der OBD-Diagnose: Bluetooth-Zustand (gekoppelt, A2DP, Headset) bei fehlgeschlagenen Versuchen und die Meldung, wenn Socket.close() länger als 1 s braucht oder hängt.
+
 - Version: **0.31.175 / versionCode 256**. Basis v0.31.174.
 - Neu: Kommt oben ein Banner (Tür, Gurt, Waschwasser, Sperrung), rutschen Kompass, Tempolimit-Schild und Blitzer-Warnung weich darunter und gehen zurück nach oben, sobald das Banner weg ist.
 

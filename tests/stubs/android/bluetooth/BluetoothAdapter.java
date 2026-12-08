@@ -5,5 +5,6 @@ public class BluetoothAdapter {
     public static BluetoothAdapter getDefaultAdapter(){return adapter;}
     public boolean isEnabled(){return true;}
     public boolean cancelDiscovery(){return true;}
+    public int getProfileConnectionState(int profile){return 0;}
     public BluetoothDevice getRemoteDevice(String address){return device;}
 }
