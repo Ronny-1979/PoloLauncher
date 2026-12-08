@@ -32,20 +32,15 @@ final class MbuxTheme {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** Hintergrund: dunkelblauer Verlauf, oben links heller (radial). */
+    /** Hintergrund: reines Schwarz (OLED), die Karten heben sich selbst ab. */
     static Drawable background(Context c) {
-        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xff15233f, 0xff0a1020, 0xff060a14});
-        d.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        d.setGradientCenter(0.28f, 0.18f);
-        d.setGradientRadius(dp(c, 900));
-        return d;
+        return new android.graphics.drawable.ColorDrawable(0xff000000);
     }
 
     /** Glas-Karte: rgba(16,25,44,.78) mit feinem hellem Rand. */
     static Drawable card(Context c, int radiusDp) {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(0xc7101a2c);
+        d.setColor(0xff0b111b);
         d.setCornerRadius(dp(c, radiusDp));
         d.setStroke(dp(c, 1), 0x14ffffff);
         return d;

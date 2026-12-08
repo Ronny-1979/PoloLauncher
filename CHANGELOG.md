@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.178 / versionCode 259**. Basis v0.31.177.
+- MBUX-Stil nach Foto vom Radio überarbeitet: Hintergrund reines Schwarz (OLED), Karten dunkel statt blau; Fußleiste und Statuszeile deutlich flacher; DAB-Karte und Wetter-Karte kompakter, damit nichts mehr überlappt oder abgeschnitten wird; App-Leiste passt samt „Alle Apps“ in die Höhe.
+
 - Version: **0.31.177 / versionCode 258**. Basis v0.31.176.
 - Neu: **Aussehen „MBUX-Stil“** (Einstellungen → Aussehen, standardmäßig aus). Eigenes Layout nach dem Konzeptbild: Statuszeile oben (Uhr, Datum, Ort, GPS/OBD/Netz), App-Leiste links, Karte, DAB-Karte und Wetter-Karte rechts, Infoleiste unten (Außentemperatur, Tank, Bordnetz, Ø 100 km, Momentan). Tipp auf die Infoleiste öffnet ein Fahrzeug-Blatt mit Tempo, Drehzahl, Tankbalken, Spritpreisen und „Polo CAN öffnen“.
 - Unverändert: das bisherige Aussehen und alle Funktionen. Der Karten-Rahmen wurde nur in eine eigene Methode ausgelagert (`buildMapFrame`), das normale Layout nutzt sie mit den alten Werten.
