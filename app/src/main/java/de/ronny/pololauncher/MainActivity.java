@@ -652,12 +652,12 @@ public final class MainActivity extends Activity {
 
         LinearLayout middle = row();
         LinearLayout.LayoutParams middleLp = lp(-1, 0, 1f);
-        middleLp.topMargin = dp(6);
+        middleLp.topMargin = dp(10);
         column.addView(middle, middleLp);
 
         LinearLayout dock = buildMbuxDock();
         LinearLayout.LayoutParams dockLp = lp(dp(52), -1, 0);
-        dockLp.rightMargin = dp(8);
+        dockLp.rightMargin = dp(10);
         middle.addView(dock, dockLp);
 
         LinearLayout dashboard = row();
@@ -695,7 +695,7 @@ public final class MainActivity extends Activity {
         middle.addView(pager, lp(0, -1, 1f));
 
         LinearLayout.LayoutParams bottomLp = lp(-1, dp(46), 0);
-        bottomLp.topMargin = dp(8);
+        bottomLp.topMargin = dp(10);
         column.addView(buildMbuxBottomBar(), bottomLp);
         host.addView(column, new FrameLayout.LayoutParams(-1, -1));
 
@@ -929,22 +929,24 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < WeatherForecast.FORECAST_DAYS; i++) {
             LinearLayout day = row();
             day.setGravity(Gravity.CENTER);
-            weatherDayName[i] = label("--", 11, MbuxTheme.MUTED, Typeface.NORMAL);
-            weatherDayName[i].setGravity(Gravity.CENTER);
-            day.addView(weatherDayName[i], lp(-2, -1, 0));
             weatherDayIcon[i] = weatherIcon(1);
-            LinearLayout.LayoutParams iconLp = lp(dp(20), dp(20), 0);
-            iconLp.leftMargin = dp(4);
-            iconLp.rightMargin = dp(4);
-            day.addView(weatherDayIcon[i], iconLp);
-            weatherDayTemperature[i] = label("↑ --° ↓ --°", 11, MbuxTheme.TEXT, Typeface.BOLD);
-            weatherDayTemperature[i].setGravity(Gravity.CENTER);
+            day.addView(weatherDayIcon[i], lp(dp(22), dp(22), 0));
+            LinearLayout words = new LinearLayout(this);
+            words.setOrientation(LinearLayout.VERTICAL);
+            words.setGravity(Gravity.CENTER_VERTICAL);
+            weatherDayName[i] = label("--", 10, MbuxTheme.MUTED, Typeface.NORMAL);
+            weatherDayName[i].setMaxLines(1);
+            words.addView(weatherDayName[i], lp(-2, -2, 0));
+            weatherDayTemperature[i] = label("↑ --° ↓ --°", 10, MbuxTheme.TEXT, Typeface.BOLD);
             weatherDayTemperature[i].setMaxLines(1);
-            weatherDayTemperature[i].setAutoSizeTextTypeUniformWithConfiguration(7, 11, 1, TypedValue.COMPLEX_UNIT_SP);
-            day.addView(weatherDayTemperature[i], lp(-2, -1, 0));
+            weatherDayTemperature[i].setAutoSizeTextTypeUniformWithConfiguration(7, 10, 1, TypedValue.COMPLEX_UNIT_SP);
+            words.addView(weatherDayTemperature[i], lp(-2, -2, 0));
+            LinearLayout.LayoutParams wordsLp = lp(0, -2, 1f);
+            wordsLp.leftMargin = dp(3);
+            day.addView(words, wordsLp);
             days.addView(day, lp(0, -1, 1f));
         }
-        card.addView(days, lp(-1, dp(26), 0));
+        card.addView(days, lp(-1, dp(30), 0));
         return card;
     }
 
