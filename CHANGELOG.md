@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.185 / versionCode 266**. Basis v0.31.184.
+- MBUX-Stil: Außentemperatur steht oben neben dem Datum (gleiche Schrift und Größe), nicht mehr im Fahrzeug-Blatt.
+
 - Version: **0.31.184 / versionCode 265**. Basis v0.31.183.
 - MBUX-Stil: Mobilfunk-Balken farbig (rot → grün, leere Balken grau); DAB-Tasten kleiner; Fußleiste jetzt Spritpreise (2 Tankstellen), Tank, Ø 100 km, Momentan. Außentemperatur und Bordnetz sind aus der Leiste raus und liegen im Fahrzeug-Blatt (Tipp auf die Leiste).
 

@@ -752,6 +752,15 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams dateLp = lp(-2, -1, 0);
         dateLp.leftMargin = dp(8);
         bar.addView(sidebarDate, dateLp);
+        // Außentemperatur direkt neben dem Datum, gleiche Schriftart und -größe.
+        outside = metricValue("-- °C", MbuxTheme.MUTED, 1);
+        outside.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+        outside.setTextSize(13);
+        outside.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        outside.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams outsideLp = lp(-2, -1, 0);
+        outsideLp.leftMargin = dp(14);
+        bar.addView(outside, outsideLp);
 
         bar.addView(new View(this), lp(0, 1, 1f));
         mbuxTopLocation = label("GPS", 15, MbuxTheme.TEXT, Typeface.BOLD);
@@ -991,8 +1000,7 @@ public final class MainActivity extends Activity {
         estimatedRange = metricValue("ca. -- km", MbuxTheme.MUTED, 1);
         avgConsumptionView = bigValue("-- l", 10, 18, 0.6f);
         consumption = bigValue("-- l", 10, 18, 0.6f);
-        // Außentemperatur und Bordnetz liegen im Fahrzeug-Blatt (Tipp auf die Leiste).
-        outside = metricValue("-- °C", MbuxTheme.TEXT, 1);
+        // Bordnetz liegt im Fahrzeug-Blatt (Tipp auf die Leiste), die Außentemperatur oben neben dem Datum.
         voltage = metricValue("-- V", MbuxTheme.TEXT, 1);
         for (int i = 0; i < fuelValue.length; i++) {
             fuelValue[i] = metricValue("--", GlassSkin.MUTED, 1);
@@ -1055,7 +1063,6 @@ public final class MainActivity extends Activity {
         card.addView(range, rangeLp);
 
         LinearLayout extra = row();
-        addMbuxTile(extra, "AUSSENTEMPERATUR", outside);
         addMbuxTile(extra, "BORDNETZ", voltage);
         LinearLayout.LayoutParams extraLp = lp(-1, dp(70), 0);
         extraLp.topMargin = dp(8);
