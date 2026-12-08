@@ -772,6 +772,15 @@ public final class MainActivity extends Activity {
         LinearLayout net = mbuxPill(sidebarNetwork, sidebarSignal);
         sidebarSignal.setPadding(dp(6), 0, 0, 0);
         bar.addView(net, chipLp);
+
+        // Einstellungen: rechts oben neben der Mobilfunk-Anzeige.
+        FrameLayout settings = new FrameLayout(this);
+        settings.setContentDescription("Launcher-Einstellungen");
+        addOriginalAppIcon(settings, DockIconView.SETTINGS, null, dp(26));
+        settings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        LinearLayout.LayoutParams settingsLp = lp(dp(36), dp(36), 0);
+        settingsLp.leftMargin = dp(8);
+        bar.addView(settings, settingsLp);
         return bar;
     }
 
@@ -797,8 +806,6 @@ public final class MainActivity extends Activity {
             slot.setLayoutParams(p);
         }
         bar.addView(new View(this), lp(-1, 0, 1f));
-        addSidebarButton(bar, DockIconView.SETTINGS, "Launcher-Einstellungen", null,
-                () -> startActivity(new Intent(this, SettingsActivity.class)));
         return bar;
     }
 

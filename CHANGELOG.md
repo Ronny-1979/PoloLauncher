@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.180 / versionCode 261**. Basis v0.31.179.
+- MBUX-Stil: Einstellungs-Zahnrad wandert aus der linken Leiste nach rechts oben neben die Mobilfunk-Anzeige.
+
 - Version: **0.31.179 / versionCode 260**. Basis v0.31.178.
 - MBUX-Stil: App-Symbole links freistehend (keine Kacheln), Knopf „Alle Apps“ entfernt (Wischen nach links bleibt), alle Karten noch dunkler, Fußleiste 2 dp höher gesetzt.
 
