@@ -656,14 +656,14 @@ public final class MainActivity extends Activity {
         column.addView(middle, middleLp);
 
         LinearLayout dock = buildMbuxDock();
-        LinearLayout.LayoutParams dockLp = lp(dp(66), -1, 0);
-        dockLp.rightMargin = dp(12);
+        LinearLayout.LayoutParams dockLp = lp(dp(52), -1, 0);
+        dockLp.rightMargin = dp(8);
         middle.addView(dock, dockLp);
 
         LinearLayout dashboard = row();
         FrameLayout mapFrame = buildMapFrame(true);
-        LinearLayout.LayoutParams mapLp = lp(0, -1, 0.70f);
-        mapLp.rightMargin = dp(12);
+        LinearLayout.LayoutParams mapLp = lp(0, -1, 0.71f);
+        mapLp.rightMargin = dp(10);
         dashboard.addView(mapFrame, mapLp);
 
         LinearLayout right = new LinearLayout(this);
@@ -672,7 +672,7 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams weatherLp = lp(-1, 0, 0.40f);
         weatherLp.topMargin = dp(10);
         right.addView(buildMbuxWeatherCard(), weatherLp);
-        dashboard.addView(right, lp(0, -1, 0.30f));
+        dashboard.addView(right, lp(0, -1, 0.29f));
 
         List<AppEntry> launchableApps = loadLaunchableApps();
         appCatalogSignature = appSignature(launchableApps);
@@ -788,7 +788,7 @@ public final class MainActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.VERTICAL);
         bar.setGravity(Gravity.CENTER_HORIZONTAL);
-        bar.setPadding(dp(4), dp(6), dp(4), dp(6));
+        bar.setPadding(0, dp(6), 0, dp(6));
         // Freistehende Symbole: weder Leisten-Kachel noch Kacheln hinter den einzelnen Plätzen.
         addDockSlot(bar, 0, DockIconView.MAPS, "Google Maps", "com.google.android.apps.maps",
                 () -> AppLauncher.launchMaps(this));
@@ -801,7 +801,7 @@ public final class MainActivity extends Activity {
         addDockSlot(bar, 4, DockIconView.PLUS, "Freier App-Platz", null, null);
         for (int i = 0; i < bar.getChildCount(); i++) {
             View slot = bar.getChildAt(i);
-            LinearLayout.LayoutParams p = lp(dp(52), dp(48), 0);
+            LinearLayout.LayoutParams p = lp(dp(48), dp(48), 0);
             p.topMargin = dp(6);
             slot.setLayoutParams(p);
         }

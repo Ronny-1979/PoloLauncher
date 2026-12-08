@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.181 / versionCode 262**. Basis v0.31.180.
+- MBUX-Stil: App-Symbole links näher an den Rand, Leiste schmaler (66 → 52 dp), Karte dadurch breiter; Abstände 8–10 dp.
+
 - Version: **0.31.180 / versionCode 261**. Basis v0.31.179.
 - MBUX-Stil: Einstellungs-Zahnrad wandert aus der linken Leiste nach rechts oben neben die Mobilfunk-Anzeige.
 
