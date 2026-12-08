@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.186 / versionCode 267**. Basis v0.31.185.
+- Neu (nur Diagnose, ändert kein Verhalten): `LightProbe` schreibt ins Diagnose-Log, welche Android-Einstellungen sich ändern (System, Secure, Global) und wie uiMode/Helligkeit stehen, solange der Launcher sichtbar ist. Zweck: herausfinden, ob das Radio das Licht-Signal (orange Leitung, schaltet das Radio in den Nachtmodus) an Android weitergibt.
+
 - Version: **0.31.185 / versionCode 266**. Basis v0.31.184.
 - MBUX-Stil: Außentemperatur steht oben neben dem Datum (gleiche Schrift und Größe), nicht mehr im Fahrzeug-Blatt.
 

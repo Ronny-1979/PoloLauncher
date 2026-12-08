@@ -634,6 +634,7 @@ public final class MainActivity extends Activity {
     // Eigenes Layout nach dem Konzeptbild. Es nutzt dieselben Felder und Aktualisierungen wie das
     // normale Layout; Werte ohne Platz im Bild liegen im Fahrzeug-Blatt (Tipp auf die Fussleiste).
 
+    private LightProbe lightProbe;
     private boolean mbuxBuilt;
     private TextView mbuxTopLocation;
     private TextView mbuxObd;
@@ -3062,6 +3063,8 @@ public final class MainActivity extends Activity {
         if (!loadedGermanySignature.equals(germanySignature) && !isFinishing()) {
             DiagLog.add("Hauptseite neu: Deutschland-Offlinepaket geändert"); recreate(); return;
         }
+        if (lightProbe == null) lightProbe = new LightProbe(this);
+        lightProbe.start();
         mapActivityResumed = true;
         applyMapNightMode();
         updateMapConnection();
@@ -3081,6 +3084,7 @@ public final class MainActivity extends Activity {
         handler.postDelayed(mapUpdateWatch, MapUpdateSchedule.SETTLE_MS);
     }
     @Override protected void onPause() {
+        if (lightProbe != null) lightProbe.stop();
         stopMapUpdateWatch();
         handler.removeCallbacks(startDabAutomatically);
         mapActivityResumed = false;
