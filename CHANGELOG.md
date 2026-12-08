@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.191 / versionCode 272**. Basis v0.31.190.
+- MBUX-Stil: Wetter-Karte niedriger (Höhenanteil 40 → 33 %), DAB-Karte entsprechend höher (60 → 67 %); der Titel hat dort bis zu drei Zeilen (66 dp statt 42 dp).
+
 - Version: **0.31.190 / versionCode 271**. Basis v0.31.189.
 - MBUX-Stil: Alle Werte in der Fußleiste in einer festen Größe (15 sp, keine Auto-Anpassung), Überschriften unverändert; Leiste dadurch niedriger (46 → 40 dp), Karte und Karten gewinnen die Höhe.
 

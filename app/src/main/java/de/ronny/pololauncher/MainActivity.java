@@ -669,8 +669,8 @@ public final class MainActivity extends Activity {
 
         LinearLayout right = new LinearLayout(this);
         right.setOrientation(LinearLayout.VERTICAL);
-        right.addView(buildMbuxDabCard(), lp(-1, 0, 0.60f));
-        LinearLayout.LayoutParams weatherLp = lp(-1, 0, 0.40f);
+        right.addView(buildMbuxDabCard(), lp(-1, 0, 0.67f));
+        LinearLayout.LayoutParams weatherLp = lp(-1, 0, 0.33f);
         weatherLp.topMargin = dp(10);
         right.addView(buildMbuxWeatherCard(), weatherLp);
         dashboard.addView(right, lp(0, -1, 0.29f));
@@ -867,10 +867,10 @@ public final class MainActivity extends Activity {
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setGravity(Gravity.CENTER_VERTICAL);
         dabTitle = label("Noch keine Titeldaten", 17, MbuxTheme.TEXT, Typeface.BOLD);
-        dabTitle.setMaxLines(2);
+        dabTitle.setMaxLines(3);
         dabTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         dabTitle.setAutoSizeTextTypeUniformWithConfiguration(11, 17, 1, TypedValue.COMPLEX_UNIT_SP);
-        texts.addView(dabTitle, lp(-1, dp(42), 0));
+        texts.addView(dabTitle, lp(-1, dp(66), 0));
         dabArtist = label("Interpret nicht verfügbar", 13, MbuxTheme.MUTED, Typeface.NORMAL);
         dabArtist.setMaxLines(1);
         dabArtist.setEllipsize(android.text.TextUtils.TruncateAt.END);
