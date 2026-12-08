@@ -168,6 +168,10 @@ public final class SourceAuditTest {
         requires(source("Obd2Client"), "reviveInPlace(sinceData)", "A silent OBD adapter is reset in place before reconnecting");
         requires(source("Obd2Client"), "Socket.close() hängt", "OBD diagnosis reports a hanging socket close");
         requires(source("MainActivity"), "shiftBelowBanners(compass, shift)", "Compass moves below the banners");
+        requires(source("MbuxTheme"), "getBoolean(KEY_MBUX, false)", "MBUX theme is off by default");
+        requires(source("MainActivity"), "if (MbuxTheme.enabled(this)) {", "Classic layout stays the default path");
+        requires(source("MainActivity"), "buildMapFrame(false)", "Classic layout uses the unchanged map frame");
+        requires(source("MainActivity"), "MbuxTheme.enabled(this) != mbuxBuilt", "Theme switch rebuilds the main page");
         requires(source("MainActivity"), "shiftBelowBanners(speedLimitSign, shift)", "Speed limit sign moves below the banners");
         requires(source("MainActivity"), "shiftBelowBanners(speedCameraAlert, shift)", "Camera alert moves below the banners");
         requires(source("GermanyOfflinePanel"), "checkClosureAhead(location)", "Closure early warning is fed by raw GPS");

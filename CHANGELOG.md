@@ -1,6 +1,11 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.177 / versionCode 258**. Basis v0.31.176.
+- Neu: **Aussehen „MBUX-Stil“** (Einstellungen → Aussehen, standardmäßig aus). Eigenes Layout nach dem Konzeptbild: Statuszeile oben (Uhr, Datum, Ort, GPS/OBD/Netz), App-Leiste links, Karte, DAB-Karte und Wetter-Karte rechts, Infoleiste unten (Außentemperatur, Tank, Bordnetz, Ø 100 km, Momentan). Tipp auf die Infoleiste öffnet ein Fahrzeug-Blatt mit Tempo, Drehzahl, Tankbalken, Spritpreisen und „Polo CAN öffnen“.
+- Unverändert: das bisherige Aussehen und alle Funktionen. Der Karten-Rahmen wurde nur in eine eigene Methode ausgelagert (`buildMapFrame`), das normale Layout nutzt sie mit den alten Werten.
+- Bewusst anders als im Bild: DAB-Karte ohne Lautstärkebalken und ohne Sender-Präfix; Wetter zeigt 3 Tage statt Stunden; App-Plätze ohne Beschriftung.
+
 - Version: **0.31.176 / versionCode 257**. Basis v0.31.175.
 - Neu: OBD-Adapter ohne Neuverbindung zurücksetzen. Kommen 30 s keine brauchbaren Daten, schickt die App zuerst ATZ über die noch offene Verbindung und fragt weiter ab; nur wenn das scheitert, wird neu verbunden (einmal pro stiller Phase). Hintergrund: 08.12. riss die Verbindung ab und alle 8 Neuverbindungen hingen je 20 s, bis die Fahrt zu Ende war.
 - Neu in der OBD-Diagnose: Bluetooth-Zustand (gekoppelt, A2DP, Headset) bei fehlgeschlagenen Versuchen und die Meldung, wenn Socket.close() länger als 1 s braucht oder hängt.

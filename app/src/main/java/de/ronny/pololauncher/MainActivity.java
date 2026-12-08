@@ -552,6 +552,10 @@ public final class MainActivity extends Activity {
     }
 
     private void buildUi() {
+        if (MbuxTheme.enabled(this)) {
+            buildUiMbux();
+            return;
+        }
         LinearLayout dashboard = new LinearLayout(this);
         dashboard.setOrientation(LinearLayout.VERTICAL);
         dashboard.setPadding(0, 0, 0, 0);
@@ -567,18 +571,535 @@ public final class MainActivity extends Activity {
         centerLp.rightMargin = dp(9);
         content.addView(centerStack, centerLp);
 
+        FrameLayout mapFrame = buildMapFrame(false);
+        centerStack.addView(mapFrame, lp(-1, 0, 1f));
+        addWeatherPanel(centerStack);
+
+        LinearLayout rightStack = new LinearLayout(this);
+        rightStack.setOrientation(LinearLayout.VERTICAL);
+        content.addView(rightStack, lp(0, -1, 0.33f));
+
+        // v0.31.3: Die separate Shortcut-Kachel rechts entfällt. Die echten App-Icons
+        // sitzen jetzt komplett in der schmaleren linken Leiste; dadurch haben Fahrzeug
+        // und DAB deutlich mehr Höhe und wirken näher am CarPlay-Dashboard.
+        LinearLayout vehicleCard = buildVehicleGlassCard();
+        LinearLayout.LayoutParams vehicleLp = lp(-1, 0, 0.32f);
+        rightStack.addView(vehicleCard, vehicleLp);
+
+        LinearLayout fuelCard = buildFuelGlassCard();
+        LinearLayout.LayoutParams fuelLp = lp(-1, 0, 0.08f);
+        fuelLp.topMargin = dp(6);
+        rightStack.addView(fuelCard, fuelLp);
+
+        LinearLayout dabCard = buildDabGlassCard();
+        LinearLayout.LayoutParams dabLp = lp(-1, 0, 0.60f);
+        dabLp.topMargin = dp(8);
+        rightStack.addView(dabCard, dabLp);
+
+        List<AppEntry> launchableApps = loadLaunchableApps();
+        appCatalogSignature = appSignature(launchableApps);
+        final int appsPerPage = 18;
+        int appPageCount = Math.max(1, (launchableApps.size() + appsPerPage - 1) / appsPerPage);
+
+        pager = new PagedLauncherLayout(this);
+        pager.setPageGestureListener(new PagedLauncherLayout.PageGestureListener() {
+            @Override public void onGestureStart() {
+            }
+            @Override public void onPageSwipe() {
+                if (germanyMap != null) germanyMap.restorePageGesture();
+            }
+        });
+        pager.addView(dashboard);
+        for (int page = 0; page < appPageCount; page++) {
+            int from = page * appsPerPage;
+            int to = Math.min(launchableApps.size(), from + appsPerPage);
+            pager.addView(buildAppsPage(new ArrayList<>(launchableApps.subList(from, to)), page));
+        }
+
+        FrameLayout host = new FrameLayout(this);
+        host.addView(new GlassBackgroundView(this), new FrameLayout.LayoutParams(-1, -1));
+
+        LinearLayout shell = row();
+        shell.setPadding(dp(8), dp(8), dp(10), dp(8));
+        LinearLayout sidebar = buildGlassSidebar();
+        LinearLayout.LayoutParams sidebarLp = lp(dp(64), -1, 0);
+        sidebarLp.rightMargin = dp(8);
+        shell.addView(sidebar, sidebarLp);
+        shell.addView(pager, lp(0, -1, 1f));
+        host.addView(shell, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(host);
+    }
+
+    // ===== MBUX-Stil (optionales Theme, Standard aus) =====
+    // Eigenes Layout nach dem Konzeptbild. Es nutzt dieselben Felder und Aktualisierungen wie das
+    // normale Layout; Werte ohne Platz im Bild liegen im Fahrzeug-Blatt (Tipp auf die Fussleiste).
+
+    private boolean mbuxBuilt;
+    private TextView mbuxTopLocation;
+    private TextView mbuxObd;
+    private TextView dabLive;
+    private FrameLayout mbuxSheet;
+
+    private void buildUiMbux() {
+        mbuxBuilt = true;
+        FrameLayout host = new FrameLayout(this);
+        host.setBackground(MbuxTheme.background(this));
+
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.setPadding(dp(14), dp(8), dp(14), dp(12));
+        column.addView(buildMbuxTopBar(), lp(-1, dp(46), 0));
+
+        LinearLayout middle = row();
+        LinearLayout.LayoutParams middleLp = lp(-1, 0, 1f);
+        middleLp.topMargin = dp(6);
+        column.addView(middle, middleLp);
+
+        LinearLayout dock = buildMbuxDock();
+        LinearLayout.LayoutParams dockLp = lp(dp(76), -1, 0);
+        dockLp.rightMargin = dp(14);
+        middle.addView(dock, dockLp);
+
+        LinearLayout dashboard = row();
+        FrameLayout mapFrame = buildMapFrame(true);
+        LinearLayout.LayoutParams mapLp = lp(0, -1, 0.70f);
+        mapLp.rightMargin = dp(14);
+        dashboard.addView(mapFrame, mapLp);
+
+        LinearLayout right = new LinearLayout(this);
+        right.setOrientation(LinearLayout.VERTICAL);
+        right.addView(buildMbuxDabCard(), lp(-1, 0, 0.58f));
+        LinearLayout.LayoutParams weatherLp = lp(-1, 0, 0.42f);
+        weatherLp.topMargin = dp(14);
+        right.addView(buildMbuxWeatherCard(), weatherLp);
+        dashboard.addView(right, lp(0, -1, 0.30f));
+
+        List<AppEntry> launchableApps = loadLaunchableApps();
+        appCatalogSignature = appSignature(launchableApps);
+        final int appsPerPage = 18;
+        int appPageCount = Math.max(1, (launchableApps.size() + appsPerPage - 1) / appsPerPage);
+        pager = new PagedLauncherLayout(this);
+        pager.setPageGestureListener(new PagedLauncherLayout.PageGestureListener() {
+            @Override public void onGestureStart() {
+            }
+            @Override public void onPageSwipe() {
+                if (germanyMap != null) germanyMap.restorePageGesture();
+            }
+        });
+        pager.addView(dashboard);
+        for (int page = 0; page < appPageCount; page++) {
+            int from = page * appsPerPage;
+            int to = Math.min(launchableApps.size(), from + appsPerPage);
+            pager.addView(buildAppsPage(new ArrayList<>(launchableApps.subList(from, to)), page));
+        }
+        middle.addView(pager, lp(0, -1, 1f));
+
+        LinearLayout.LayoutParams bottomLp = lp(-1, dp(62), 0);
+        bottomLp.topMargin = dp(10);
+        column.addView(buildMbuxBottomBar(), bottomLp);
+        host.addView(column, new FrameLayout.LayoutParams(-1, -1));
+
+        mbuxSheet = buildMbuxSheet();
+        host.addView(mbuxSheet, new FrameLayout.LayoutParams(-1, -1));
+
+        // Felder, die Aktualisierungen beschreiben, im Bild aber keinen Platz haben.
+        FrameLayout hidden = new FrameLayout(this);
+        hidden.setVisibility(View.GONE);
+        hidden.addView(weatherSunrise = label("--:-- Uhr", 10, MbuxTheme.MUTED, Typeface.NORMAL));
+        hidden.addView(weatherSunset = label("--:-- Uhr", 10, MbuxTheme.MUTED, Typeface.NORMAL));
+        for (int i = 0; i < weatherDayDescription.length; i++) {
+            weatherDayDescription[i] = label("", 8, MbuxTheme.MUTED, Typeface.NORMAL);
+            hidden.addView(weatherDayDescription[i]);
+        }
+        host.addView(hidden, new FrameLayout.LayoutParams(1, 1));
+        setContentView(host);
+
+        displayedWeather = WeatherStore.load(this);
+        if (displayedWeather != null) updateWeatherPanel(displayedWeather);
+        displayedLocality = LocalityStore.load(this);
+        updateLocalityName(displayedLocality);
+    }
+
+    private TextView mbuxChipText(String text, int color) {
+        TextView v = label(text, 13, color, Typeface.BOLD);
+        v.setGravity(Gravity.CENTER);
+        v.setMaxLines(1);
+        return v;
+    }
+
+    private LinearLayout mbuxPill(View... parts) {
+        LinearLayout pill = row();
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setPadding(dp(12), 0, dp(12), 0);
+        pill.setBackground(MbuxTheme.pill(this));
+        for (View part : parts) pill.addView(part, lp(-2, -2, 0));
+        return pill;
+    }
+
+    private LinearLayout buildMbuxTopBar() {
+        LinearLayout bar = row();
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(10), 0, dp(10), 0);
+
+        sidebarClock = label("--:--", 26, MbuxTheme.TEXT, Typeface.BOLD);
+        sidebarClock.setGravity(Gravity.CENTER_VERTICAL);
+        bar.addView(sidebarClock, lp(-2, -1, 0));
+        sidebarWeekday = label("", 14, MbuxTheme.MUTED, Typeface.NORMAL);
+        LinearLayout.LayoutParams weekdayLp = lp(-2, -1, 0);
+        weekdayLp.leftMargin = dp(14);
+        bar.addView(sidebarWeekday, weekdayLp);
+        sidebarDate = label("", 14, MbuxTheme.MUTED, Typeface.NORMAL);
+        LinearLayout.LayoutParams dateLp = lp(-2, -1, 0);
+        dateLp.leftMargin = dp(8);
+        bar.addView(sidebarDate, dateLp);
+
+        bar.addView(new View(this), lp(0, 1, 1f));
+        mbuxTopLocation = label("GPS", 16, MbuxTheme.TEXT, Typeface.BOLD);
+        mbuxTopLocation.setMaxLines(1);
+        mbuxTopLocation.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        bar.addView(mbuxTopLocation, lp(-2, -1, 0));
+        bar.addView(new View(this), lp(0, 1, 1f));
+
+        sidebarGps = mbuxChipText("GPS ○", GlassSkin.MUTED);
+        mbuxObd = mbuxChipText("OBD ○", GlassSkin.MUTED);
+        sidebarNetwork = mbuxChipText("Netz", MbuxTheme.TEXT);
+        sidebarSignal = mbuxChipText("", GlassSkin.MUTED);
+        sidebarSignal.setTextSize(11);
+        LinearLayout.LayoutParams chipLp = lp(-2, dp(32), 0);
+        chipLp.leftMargin = dp(8);
+        bar.addView(mbuxPill(sidebarGps), chipLp);
+        bar.addView(mbuxPill(mbuxObd), chipLp);
+        LinearLayout net = mbuxPill(sidebarNetwork, sidebarSignal);
+        sidebarSignal.setPadding(dp(6), 0, 0, 0);
+        bar.addView(net, chipLp);
+        return bar;
+    }
+
+    private LinearLayout buildMbuxDock() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.VERTICAL);
+        bar.setGravity(Gravity.CENTER_HORIZONTAL);
+        bar.setPadding(dp(4), dp(8), dp(4), dp(8));
+        bar.setBackground(MbuxTheme.card(this, 28));
+        bar.setElevation(dp(10));
+        addDockSlot(bar, 0, DockIconView.MAPS, "Google Maps", "com.google.android.apps.maps",
+                () -> AppLauncher.launchMaps(this));
+        addDockSlot(bar, 1, DockIconView.DAB, "DABdream+", AppLauncher.findDabPackage(this),
+                () -> AppLauncher.launchDab(this));
+        addDockSlot(bar, 2, DockIconView.CARPLAY, "CarPlay", AppLauncher.findCarPlayPackage(this),
+                () -> AppLauncher.launchCarPlay(this));
+        addDockSlot(bar, 3, DockIconView.YOUTUBE, "YouTube", "com.google.android.youtube",
+                () -> AppLauncher.launchFirst(this, "YouTube", "com.google.android.youtube"));
+        addDockSlot(bar, 4, DockIconView.PLUS, "Freier App-Platz", null, null);
+        for (int i = 0; i < bar.getChildCount(); i++) {
+            View slot = bar.getChildAt(i);
+            slot.setBackground(MbuxTheme.tile(this, 16));
+            LinearLayout.LayoutParams p = lp(dp(54), dp(50), 0);
+            p.topMargin = dp(6);
+            slot.setLayoutParams(p);
+        }
+        bar.addView(new View(this), lp(-1, 0, 1f));
+        addSidebarButton(bar, DockIconView.SETTINGS, "Launcher-Einstellungen", null,
+                () -> startActivity(new Intent(this, SettingsActivity.class)));
+        addSidebarButton(bar, DockIconView.APPS, "Alle Apps", null, () -> {
+            if (pager != null) pager.setCurrentPage(1, true);
+        });
+        return bar;
+    }
+
+    private TextView mbuxRoundButton(TextView button, int sizeDp, int fill, LinearLayout controls, int leftDp) {
+        button.setBackground(MbuxTheme.circle(fill));
+        button.setElevation(dp(fill == MbuxTheme.ACCENT ? 8 : 0));
+        LinearLayout.LayoutParams p = lp(dp(sizeDp), dp(sizeDp), 0);
+        p.leftMargin = dp(leftDp);
+        controls.addView(button, p);
+        return button;
+    }
+
+    private LinearLayout buildMbuxDabCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(18), dp(14), dp(18), dp(14));
+        card.setBackground(MbuxTheme.card(this, 28));
+        card.setElevation(dp(10));
+        card.setOnClickListener(v -> AppLauncher.launchDab(this));
+
+        LinearLayout head = row();
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        dabStation = label("DABdream+", 14, MbuxTheme.TEXT, Typeface.BOLD);
+        dabStation.setMaxLines(1);
+        dabStation.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        head.addView(dabStation, lp(0, -2, 1f));
+        dabLive = label("LIVE", 10, MbuxTheme.ON_ACCENT, Typeface.BOLD);
+        dabLive.setGravity(Gravity.CENTER);
+        dabLive.setPadding(dp(9), dp(2), dp(9), dp(2));
+        dabLive.setBackground(MbuxTheme.circle(MbuxTheme.ACCENT));
+        ((android.graphics.drawable.GradientDrawable) dabLive.getBackground()).setShape(
+                android.graphics.drawable.GradientDrawable.RECTANGLE);
+        ((android.graphics.drawable.GradientDrawable) dabLive.getBackground()).setCornerRadius(dp(999));
+        dabLive.setVisibility(View.INVISIBLE);
+        head.addView(dabLive, lp(-2, -2, 0));
+        card.addView(head, lp(-1, dp(26), 0));
+
+        LinearLayout mid = row();
+        mid.setGravity(Gravity.CENTER_VERTICAL);
+        FrameLayout coverFrame = new FrameLayout(this);
+        coverFrame.setBackground(MbuxTheme.coverBackground(this, 18));
+        dabArtwork = new RoundedArtworkView(this, dp(18));
+        dabArtwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        dabArtwork.setVisibility(View.INVISIBLE);
+        coverFrame.addView(dabArtwork, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout.LayoutParams coverLp = lp(dp(92), dp(92), 0);
+        coverLp.rightMargin = dp(16);
+        mid.addView(coverFrame, coverLp);
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setGravity(Gravity.CENTER_VERTICAL);
+        dabTitle = label("Noch keine Titeldaten", 22, MbuxTheme.TEXT, Typeface.BOLD);
+        dabTitle.setMaxLines(2);
+        dabTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        dabTitle.setAutoSizeTextTypeUniformWithConfiguration(13, 22, 1, TypedValue.COMPLEX_UNIT_SP);
+        texts.addView(dabTitle, lp(-1, dp(56), 0));
+        dabArtist = label("Interpret nicht verfügbar", 15, MbuxTheme.MUTED, Typeface.NORMAL);
+        dabArtist.setMaxLines(1);
+        dabArtist.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        dabArtist.setAutoSizeTextTypeUniformWithConfiguration(10, 15, 1, TypedValue.COMPLEX_UNIT_SP);
+        texts.addView(dabArtist, lp(-1, dp(22), 0));
+        mid.addView(texts, lp(0, -2, 1f));
+        LinearLayout.LayoutParams midLp = lp(-1, 0, 1f);
+        card.addView(mid, midLp);
+
+        LinearLayout controls = row();
+        controls.setGravity(Gravity.CENTER);
+        dabPrevious = dabButton("", "Vorheriger DAB-Sender", DabControls.PREVIOUS);
+        dabPlayPause = dabButton("▶", "DAB abspielen oder pausieren", DabControls.TOGGLE);
+        dabNext = dabButton("", "Nächster DAB-Sender", DabControls.NEXT);
+        dabPlayPause.setTextColor(MbuxTheme.ON_ACCENT);
+        dabPlayPause.setTextSize(22);
+        mbuxRoundButton(dabPrevious, 46, 0x14ffffff, controls, 0);
+        mbuxRoundButton(dabPlayPause, 62, MbuxTheme.ACCENT, controls, 24);
+        mbuxRoundButton(dabNext, 46, 0x14ffffff, controls, 24);
+        card.addView(controls, lp(-1, dp(66), 0));
+        return card;
+    }
+
+    private LinearLayout buildMbuxWeatherCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(18), dp(12), dp(18), dp(12));
+        card.setBackground(MbuxTheme.card(this, 28));
+        card.setElevation(dp(10));
+
+        LinearLayout head = row();
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(label("Wetter · ", 13, MbuxTheme.MUTED, Typeface.BOLD), lp(-2, -1, 0));
+        weatherLocationName = label("GPS", 13, MbuxTheme.MUTED, Typeface.BOLD);
+        weatherLocationName.setMaxLines(1);
+        weatherLocationName.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        head.addView(weatherLocationName, lp(0, -1, 1f));
+        card.addView(head, lp(-1, dp(20), 0));
+
+        LinearLayout now = row();
+        now.setGravity(Gravity.CENTER_VERTICAL);
+        weatherCurrentIcon = weatherIcon(2);
+        now.addView(weatherCurrentIcon, lp(dp(44), dp(44), 0));
+        weatherCurrentTemperature = label("-- °C", 34, MbuxTheme.TEXT, Typeface.BOLD);
+        weatherCurrentTemperature.setMaxLines(1);
+        weatherCurrentTemperature.setAutoSizeTextTypeUniformWithConfiguration(18, 34, 1, TypedValue.COMPLEX_UNIT_SP);
+        LinearLayout.LayoutParams tempLp = lp(-2, -1, 0);
+        tempLp.leftMargin = dp(8);
+        now.addView(weatherCurrentTemperature, tempLp);
+        LinearLayout side = new LinearLayout(this);
+        side.setOrientation(LinearLayout.VERTICAL);
+        side.setGravity(Gravity.CENTER_VERTICAL);
+        weatherCurrentDescription = label("Wetter wird geladen", 12, 0xffcfe0ff, Typeface.NORMAL);
+        weatherCurrentDescription.setMaxLines(1);
+        weatherCurrentDescription.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        side.addView(weatherCurrentDescription, lp(-1, -2, 0));
+        weatherHighLow = label("↑ --°   ↓ --°", 12, MbuxTheme.MUTED, Typeface.NORMAL);
+        weatherHighLow.setMaxLines(1);
+        side.addView(weatherHighLow, lp(-1, -2, 0));
+        LinearLayout.LayoutParams sideLp = lp(0, -1, 1f);
+        sideLp.leftMargin = dp(12);
+        now.addView(side, sideLp);
+        card.addView(now, lp(-1, 0, 1f));
+
+        LinearLayout days = row();
+        for (int i = 0; i < WeatherForecast.FORECAST_DAYS; i++) {
+            LinearLayout day = new LinearLayout(this);
+            day.setOrientation(LinearLayout.VERTICAL);
+            day.setGravity(Gravity.CENTER);
+            weatherDayName[i] = label("--", 12, MbuxTheme.MUTED, Typeface.NORMAL);
+            weatherDayName[i].setGravity(Gravity.CENTER);
+            day.addView(weatherDayName[i], lp(-1, dp(16), 0));
+            weatherDayIcon[i] = weatherIcon(2);
+            day.addView(weatherDayIcon[i], lp(dp(26), 0, 1f));
+            weatherDayTemperature[i] = label("↑ --° ↓ --°", 12, MbuxTheme.TEXT, Typeface.BOLD);
+            weatherDayTemperature[i].setGravity(Gravity.CENTER);
+            weatherDayTemperature[i].setMaxLines(1);
+            weatherDayTemperature[i].setAutoSizeTextTypeUniformWithConfiguration(8, 12, 1, TypedValue.COMPLEX_UNIT_SP);
+            day.addView(weatherDayTemperature[i], lp(-1, dp(18), 0));
+            days.addView(day, lp(0, -1, 1f));
+        }
+        card.addView(days, lp(-1, dp(74), 0));
+        return card;
+    }
+
+    private LinearLayout mbuxCell(String caption, TextView value, TextView extra) {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER);
+        LinearLayout head = row();
+        head.setGravity(Gravity.CENTER);
+        TextView name = label(caption, 11, MbuxTheme.MUTED, Typeface.NORMAL);
+        name.setMaxLines(1);
+        head.addView(name, lp(-2, -2, 0));
+        if (extra != null) {
+            extra.setTextSize(11);
+            extra.setTextColor(MbuxTheme.MUTED);
+            extra.setMaxLines(1);
+            extra.setPadding(dp(6), 0, 0, 0);
+            head.addView(extra, lp(-2, -2, 0));
+        }
+        cell.addView(head, lp(-1, dp(16), 0));
+        value.setGravity(Gravity.CENTER);
+        value.setTextSize(21);
+        value.setMaxLines(1);
+        value.setAutoSizeTextTypeUniformWithConfiguration(11, 21, 1, TypedValue.COMPLEX_UNIT_SP);
+        cell.addView(value, lp(-1, dp(30), 0));
+        cell.setOnClickListener(v -> showMbuxSheet(true));
+        return cell;
+    }
+
+    private void addMbuxDivider(LinearLayout bar) {
+        View line = new View(this);
+        line.setBackground(MbuxTheme.divider());
+        bar.addView(line, lp(dp(1), dp(36), 0));
+    }
+
+    private LinearLayout buildMbuxBottomBar() {
+        LinearLayout bar = row();
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setBackground(MbuxTheme.card(this, 24));
+        bar.setElevation(dp(10));
+        outside = metricValue("-- °C", MbuxTheme.TEXT, 1);
+        fuel = metricValue("-- L", MbuxTheme.TEXT, 1);
+        estimatedRange = metricValue("ca. -- km", MbuxTheme.MUTED, 1);
+        voltage = metricValue("-- V", MbuxTheme.TEXT, 1);
+        avgConsumptionView = bigValue("-- l", 11, 21, 0.6f);
+        consumption = bigValue("-- l", 11, 21, 0.6f);
+        bar.addView(mbuxCell("Außentemperatur", outside, null), lp(0, -1, 1f));
+        addMbuxDivider(bar);
+        bar.addView(mbuxCell("Tank", fuel, estimatedRange), lp(0, -1, 1f));
+        addMbuxDivider(bar);
+        bar.addView(mbuxCell("Bordnetz", voltage, null), lp(0, -1, 1f));
+        addMbuxDivider(bar);
+        bar.addView(mbuxCell("Ø letzte 100 km", avgConsumptionView, null), lp(0, -1, 1f));
+        addMbuxDivider(bar);
+        bar.addView(mbuxCell("Momentan", consumption, null), lp(0, -1, 1f));
+        return bar;
+    }
+
+    private void showMbuxSheet(boolean show) {
+        if (mbuxSheet != null) mbuxSheet.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    private FrameLayout buildMbuxSheet() {
+        FrameLayout scrim = new FrameLayout(this);
+        scrim.setBackgroundColor(0xaa000000);
+        scrim.setVisibility(View.GONE);
+        scrim.setClickable(true);
+        scrim.setOnClickListener(v -> showMbuxSheet(false));
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(22), dp(16), dp(22), dp(18));
+        card.setBackground(MbuxTheme.card(this, 28));
+        card.setClickable(true);
+
+        LinearLayout head = row();
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(label("Fahrzeug", 20, MbuxTheme.TEXT, Typeface.BOLD), lp(0, -2, 1f));
+        TextView close = label("✕", 20, MbuxTheme.TEXT, Typeface.BOLD);
+        close.setGravity(Gravity.CENTER);
+        close.setBackground(MbuxTheme.circle(0x14ffffff));
+        close.setContentDescription("Schließen");
+        close.setOnClickListener(v -> showMbuxSheet(false));
+        head.addView(close, lp(dp(40), dp(40), 0));
+        card.addView(head, lp(-1, dp(44), 0));
+
+        speed = bigValue("-- km/h", 12, 34, 0.45f);
+        rpm = bigValue("-- U/min", 12, 34, 0.45f);
+        LinearLayout tiles = row();
+        addMbuxTile(tiles, "TEMPO", speed);
+        addMbuxTile(tiles, "DREHZAHL", rpm);
+        card.addView(tiles, lp(-1, dp(92), 0));
+
+        LinearLayout range = row();
+        range.setGravity(Gravity.CENTER_VERTICAL);
+        range.addView(label("Tankinhalt", 13, MbuxTheme.MUTED, Typeface.NORMAL), lp(-2, -1, 0));
+        rangeBar = new RangeBarView(this);
+        LinearLayout.LayoutParams barLp = lp(0, dp(12), 1f);
+        barLp.leftMargin = dp(12);
+        range.addView(rangeBar, barLp);
+        LinearLayout.LayoutParams rangeLp = lp(-1, dp(36), 0);
+        rangeLp.topMargin = dp(8);
+        card.addView(range, rangeLp);
+
+        LinearLayout prices = row();
+        for (int i = 0; i < fuelValue.length; i++) {
+            fuelValue[i] = metricValue("--", GlassSkin.MUTED, 1);
+            addStatusChip(prices, FuelPriceLogic.LABELS[i], fuelValue[i]);
+        }
+        showFuelPrices();
+        LinearLayout.LayoutParams pricesLp = lp(-1, dp(44), 0);
+        pricesLp.topMargin = dp(8);
+        card.addView(prices, pricesLp);
+
+        TextView can = label("Polo CAN öffnen", 14, MbuxTheme.ON_ACCENT, Typeface.BOLD);
+        can.setGravity(Gravity.CENTER);
+        can.setBackground(MbuxTheme.circle(MbuxTheme.ACCENT));
+        ((android.graphics.drawable.GradientDrawable) can.getBackground()).setShape(
+                android.graphics.drawable.GradientDrawable.RECTANGLE);
+        ((android.graphics.drawable.GradientDrawable) can.getBackground()).setCornerRadius(dp(22));
+        can.setOnClickListener(v -> AppLauncher.launchFirst(this, "Polo CAN", "de.ronny.polocan", "de.ronny.polocan.debug"));
+        LinearLayout.LayoutParams canLp = lp(-1, dp(44), 0);
+        canLp.topMargin = dp(12);
+        card.addView(can, canLp);
+
+        scrim.addView(card, new FrameLayout.LayoutParams(dp(520), -2, Gravity.CENTER));
+        return scrim;
+    }
+
+    private void addMbuxTile(LinearLayout row, String caption, TextView value) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER);
+        tile.setPadding(dp(8), dp(4), dp(8), dp(4));
+        tile.setBackground(MbuxTheme.tile(this, 18));
+        TextView heading = label(caption, 11, MbuxTheme.ACCENT, Typeface.BOLD);
+        heading.setGravity(Gravity.CENTER);
+        value.setGravity(Gravity.CENTER);
+        tile.addView(heading, lp(-1, dp(16), 0));
+        tile.addView(value, lp(-1, 0, 1f));
+        LinearLayout.LayoutParams p = lp(0, -1, 1f);
+        p.setMargins(dp(3), dp(3), dp(3), dp(3));
+        row.addView(tile, p);
+    }
+
+    /** Karten-Rahmen samt Bannern, Kompass, Tempolimit und Blitzer; {@code mbux} nur für Radius, Rahmen und Schatten. */
+    private FrameLayout buildMapFrame(final boolean mbux) {
         FrameLayout mapFrame = new FrameLayout(this);
-        mapFrame.setBackground(GlassSkin.panel(this, true));
+        mapFrame.setBackground(mbux ? MbuxTheme.card(this, 28) : GlassSkin.panel(this, true));
         mapFrame.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
         mapFrame.setClipToOutline(true);
-        mapFrame.setElevation(dp(7));
-        centerStack.addView(mapFrame, lp(-1, 0, 1f));
+        mapFrame.setElevation(dp(mbux ? 10 : 7));
 
         mapSurface = new FrameLayout(this);
         mapSurface.setClipToOutline(true);
         mapSurface.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override public void getOutline(View view, android.graphics.Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(22));
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(mbux ? 28 : 22));
             }
         });
         mapFrame.addView(mapSurface, new FrameLayout.LayoutParams(-1, -1));
@@ -649,7 +1170,7 @@ public final class MainActivity extends Activity {
         }
 
         View mapBorder = new View(this);
-        mapBorder.setBackground(GlassSkin.transparentBorder(this, 22));
+        mapBorder.setBackground(mbux ? MbuxTheme.border(this, 28) : GlassSkin.transparentBorder(this, 22));
         mapFrame.addView(mapBorder, new FrameLayout.LayoutParams(-1, -1));
 
         speedLimitSign = new SpeedLimitSignView(this);
@@ -754,61 +1275,7 @@ public final class MainActivity extends Activity {
         infoLp.setMargins(dp(6), 0, 0, dp(6));
         mapFrame.addView(mapInfo, infoLp);
         updateMapConnection();
-        addWeatherPanel(centerStack);
-
-        LinearLayout rightStack = new LinearLayout(this);
-        rightStack.setOrientation(LinearLayout.VERTICAL);
-        content.addView(rightStack, lp(0, -1, 0.33f));
-
-        // v0.31.3: Die separate Shortcut-Kachel rechts entfällt. Die echten App-Icons
-        // sitzen jetzt komplett in der schmaleren linken Leiste; dadurch haben Fahrzeug
-        // und DAB deutlich mehr Höhe und wirken näher am CarPlay-Dashboard.
-        LinearLayout vehicleCard = buildVehicleGlassCard();
-        LinearLayout.LayoutParams vehicleLp = lp(-1, 0, 0.32f);
-        rightStack.addView(vehicleCard, vehicleLp);
-
-        LinearLayout fuelCard = buildFuelGlassCard();
-        LinearLayout.LayoutParams fuelLp = lp(-1, 0, 0.08f);
-        fuelLp.topMargin = dp(6);
-        rightStack.addView(fuelCard, fuelLp);
-
-        LinearLayout dabCard = buildDabGlassCard();
-        LinearLayout.LayoutParams dabLp = lp(-1, 0, 0.60f);
-        dabLp.topMargin = dp(8);
-        rightStack.addView(dabCard, dabLp);
-
-        List<AppEntry> launchableApps = loadLaunchableApps();
-        appCatalogSignature = appSignature(launchableApps);
-        final int appsPerPage = 18;
-        int appPageCount = Math.max(1, (launchableApps.size() + appsPerPage - 1) / appsPerPage);
-
-        pager = new PagedLauncherLayout(this);
-        pager.setPageGestureListener(new PagedLauncherLayout.PageGestureListener() {
-            @Override public void onGestureStart() {
-            }
-            @Override public void onPageSwipe() {
-                if (germanyMap != null) germanyMap.restorePageGesture();
-            }
-        });
-        pager.addView(dashboard);
-        for (int page = 0; page < appPageCount; page++) {
-            int from = page * appsPerPage;
-            int to = Math.min(launchableApps.size(), from + appsPerPage);
-            pager.addView(buildAppsPage(new ArrayList<>(launchableApps.subList(from, to)), page));
-        }
-
-        FrameLayout host = new FrameLayout(this);
-        host.addView(new GlassBackgroundView(this), new FrameLayout.LayoutParams(-1, -1));
-
-        LinearLayout shell = row();
-        shell.setPadding(dp(8), dp(8), dp(10), dp(8));
-        LinearLayout sidebar = buildGlassSidebar();
-        LinearLayout.LayoutParams sidebarLp = lp(dp(64), -1, 0);
-        sidebarLp.rightMargin = dp(8);
-        shell.addView(sidebar, sidebarLp);
-        shell.addView(pager, lp(0, -1, 1f));
-        host.addView(shell, new FrameLayout.LayoutParams(-1, -1));
-        setContentView(host);
+        return mapFrame;
     }
 
     private LinearLayout buildGlassSidebar() {
@@ -1729,6 +2196,11 @@ public final class MainActivity extends Activity {
             setTextIfChanged(sidebarGps, fresh ? "GPS ●" : "GPS ○");
             setColorIfChanged(sidebarGps, fresh ? GlassSkin.GREEN : GlassSkin.MUTED);
         }
+        if (mbuxObd != null) {
+            boolean obdOn = Obd2Runtime.isConnected();
+            setTextIfChanged(mbuxObd, obdOn ? "OBD ●" : "OBD ○");
+            setColorIfChanged(mbuxObd, obdOn ? GlassSkin.GREEN : GlassSkin.MUTED);
+        }
     }
 
     private NetworkStatus sidebarNetworkStatus() {
@@ -1823,6 +2295,7 @@ public final class MainActivity extends Activity {
         dabPlayPause.setAlpha(dabControlsStatus.toggle ? 1f : 0.45f);
         dabNext.setAlpha(dabControlsStatus.next ? 1f : 0.45f);
         setTextIfChanged(dabPlayPause, dabControlsStatus.playing ? "Ⅱ" : "▶");
+        if (dabLive != null) dabLive.setVisibility(dabControlsStatus.playing ? View.VISIBLE : View.INVISIBLE);
         dabPlayPause.setContentDescription(dabControlsStatus.playing ? "DAB pausieren" : "DAB abspielen");
     }
 
@@ -2185,6 +2658,8 @@ public final class MainActivity extends Activity {
         if (weatherLocationName == null) return;
         setTextIfChanged(weatherLocationName, locality != null && locality.usable()
                 ? locality.name.toUpperCase(Locale.GERMAN) : "GPS");
+        if (mbuxTopLocation != null) setTextIfChanged(mbuxTopLocation,
+                locality != null && locality.usable() ? locality.name : "GPS");
         weatherLocationName.setContentDescription(locality != null && locality.usable()
                 ? "Aktuelles Wetter für " + locality.name : "Aktuelles Wetter am GPS-Standort");
     }
@@ -2532,6 +3007,11 @@ public final class MainActivity extends Activity {
         if (!loadedBackgroundSignature.equals(currentBackgroundSignature) && !isFinishing()) {
             GlassBlurCache.invalidate();
             DiagLog.add("Hauptseite neu: Hintergrund geändert");
+            recreate();
+            return;
+        }
+        if (MbuxTheme.enabled(this) != mbuxBuilt && !isFinishing()) {
+            DiagLog.add("Hauptseite neu: Aussehen geändert");
             recreate();
             return;
         }
