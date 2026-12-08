@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.189 / versionCode 270**. Basis v0.31.188.
+- Außentemperatur vom Auto (beide Layouts): ganze Grad ohne Nachkommastelle („4 °C“ statt „4,0 °C“), halbe Grad wie bisher („4,5 °C“). Neue Prüfungen in WeatherForecastTest.
+
 - Version: **0.31.188 / versionCode 269**. Basis v0.31.187.
 - MBUX-Stil: App-Symbole links stehen senkrecht mittig zur Karte.
 

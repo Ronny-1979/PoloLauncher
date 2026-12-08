@@ -119,6 +119,12 @@ final class WeatherForecast {
     }
 
     /** Temperature number for display: "-0" and "-0,0" never appear (zero has no sign). */
+    /** Fahrzeug-Temperatur in 0,5-Schritten: ganze Grad ohne Nachkommastelle ("4"), sonst eine ("4,5"). */
+    static String halfDegrees(double value) {
+        String text = degrees(value, 1);
+        return text.endsWith(",0") ? text.substring(0, text.length() - 2) : text;
+    }
+
     static String degrees(double value, int decimals) {
         String text = String.format(java.util.Locale.GERMANY, "%." + decimals + "f", value);
         if (text.matches("-0([,.]0+)?")) text = text.substring(1);

@@ -2151,7 +2151,7 @@ public final class MainActivity extends Activity {
                     ? String.format(Locale.GERMANY, "%.1f V", s.voltage) : "-- V ALT",
                     valid(s.voltage), s.voltageUpdatedAtMs > 0L);
             setMetricState(outside, valid(s.outsideC)
-                    ? WeatherForecast.degrees(s.outsideC, 1) + " °C" : "-- °C ALT",
+                    ? WeatherForecast.halfDegrees(s.outsideC) + " °C" : "-- °C ALT",
                     valid(s.outsideC), s.outsideUpdatedAtMs > 0L);
             updateSidebarStatus();
 

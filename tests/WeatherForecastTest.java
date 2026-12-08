@@ -34,6 +34,11 @@ public final class WeatherForecastTest {
         check("0,0".equals(WeatherForecast.degrees(-0.04, 1)), "-0.04 shows as 0,0");
         check("-1".equals(WeatherForecast.degrees(-0.6, 0)), "-0.6 stays -1");
         check("-0,5".equals(WeatherForecast.degrees(-0.5, 1)), "-0.5 keeps its sign");
+        check("4".equals(WeatherForecast.halfDegrees(4.0)), "4.0 shows as 4");
+        check("4,5".equals(WeatherForecast.halfDegrees(4.5)), "4.5 keeps its half");
+        check("-2".equals(WeatherForecast.halfDegrees(-2.0)), "-2.0 shows as -2");
+        check("0".equals(WeatherForecast.halfDegrees(-0.04)), "-0.04 shows as 0");
+        check("-0,5".equals(WeatherForecast.halfDegrees(-0.5)), "-0.5 keeps its sign as half");
         check("4".equals(WeatherForecast.degrees(4.2, 0)), "positive unchanged");
         System.out.println("WeatherForecastTest: all cases passed");
     }
