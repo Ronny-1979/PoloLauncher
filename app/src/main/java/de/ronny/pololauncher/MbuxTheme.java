@@ -40,7 +40,7 @@ final class MbuxTheme {
     /** Glas-Karte: rgba(16,25,44,.78) mit feinem hellem Rand. */
     static Drawable card(Context c, int radiusDp) {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(0xff0b111b);
+        d.setColor(0xff05080d);
         d.setCornerRadius(dp(c, radiusDp));
         d.setStroke(dp(c, 1), 0x14ffffff);
         return d;

@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.179 / versionCode 260**. Basis v0.31.178.
+- MBUX-Stil: App-Symbole links freistehend (keine Kacheln), Knopf „Alle Apps“ entfernt (Wischen nach links bleibt), alle Karten noch dunkler, Fußleiste 2 dp höher gesetzt.
+
 - Version: **0.31.178 / versionCode 259**. Basis v0.31.177.
 - MBUX-Stil nach Foto vom Radio überarbeitet: Hintergrund reines Schwarz (OLED), Karten dunkel statt blau; Fußleiste und Statuszeile deutlich flacher; DAB-Karte und Wetter-Karte kompakter, damit nichts mehr überlappt oder abgeschnitten wird; App-Leiste passt samt „Alle Apps“ in die Höhe.
 

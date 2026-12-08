@@ -647,7 +647,7 @@ public final class MainActivity extends Activity {
 
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
-        column.setPadding(dp(12), dp(6), dp(12), dp(8));
+        column.setPadding(dp(12), dp(6), dp(12), dp(10));
         column.addView(buildMbuxTopBar(), lp(-1, dp(38), 0));
 
         LinearLayout middle = row();
@@ -780,8 +780,7 @@ public final class MainActivity extends Activity {
         bar.setOrientation(LinearLayout.VERTICAL);
         bar.setGravity(Gravity.CENTER_HORIZONTAL);
         bar.setPadding(dp(4), dp(6), dp(4), dp(6));
-        bar.setBackground(MbuxTheme.card(this, 28));
-        bar.setElevation(dp(10));
+        // Freistehende Symbole: weder Leisten-Kachel noch Kacheln hinter den einzelnen Plätzen.
         addDockSlot(bar, 0, DockIconView.MAPS, "Google Maps", "com.google.android.apps.maps",
                 () -> AppLauncher.launchMaps(this));
         addDockSlot(bar, 1, DockIconView.DAB, "DABdream+", AppLauncher.findDabPackage(this),
@@ -793,17 +792,13 @@ public final class MainActivity extends Activity {
         addDockSlot(bar, 4, DockIconView.PLUS, "Freier App-Platz", null, null);
         for (int i = 0; i < bar.getChildCount(); i++) {
             View slot = bar.getChildAt(i);
-            slot.setBackground(MbuxTheme.tile(this, 16));
-            LinearLayout.LayoutParams p = lp(dp(52), dp(42), 0);
-            p.topMargin = dp(4);
+            LinearLayout.LayoutParams p = lp(dp(52), dp(48), 0);
+            p.topMargin = dp(6);
             slot.setLayoutParams(p);
         }
         bar.addView(new View(this), lp(-1, 0, 1f));
         addSidebarButton(bar, DockIconView.SETTINGS, "Launcher-Einstellungen", null,
                 () -> startActivity(new Intent(this, SettingsActivity.class)));
-        addSidebarButton(bar, DockIconView.APPS, "Alle Apps", null, () -> {
-            if (pager != null) pager.setCurrentPage(1, true);
-        });
         return bar;
     }
 
