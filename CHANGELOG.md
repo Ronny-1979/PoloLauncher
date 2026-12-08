@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.190 / versionCode 271**. Basis v0.31.189.
+- MBUX-Stil: Alle Werte in der Fußleiste in einer festen Größe (15 sp, keine Auto-Anpassung), Überschriften unverändert; Leiste dadurch niedriger (46 → 40 dp), Karte und Karten gewinnen die Höhe.
+
 - Version: **0.31.189 / versionCode 270**. Basis v0.31.188.
 - Außentemperatur vom Auto (beide Layouts): ganze Grad ohne Nachkommastelle („4 °C“ statt „4,0 °C“), halbe Grad wie bisher („4,5 °C“). Neue Prüfungen in WeatherForecastTest.
 

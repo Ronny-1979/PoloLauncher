@@ -695,7 +695,7 @@ public final class MainActivity extends Activity {
         }
         middle.addView(pager, lp(0, -1, 1f));
 
-        LinearLayout.LayoutParams bottomLp = lp(-1, dp(46), 0);
+        LinearLayout.LayoutParams bottomLp = lp(-1, dp(40), 0);
         bottomLp.topMargin = dp(10);
         column.addView(buildMbuxBottomBar(), bottomLp);
         host.addView(column, new FrameLayout.LayoutParams(-1, -1));
@@ -961,6 +961,8 @@ public final class MainActivity extends Activity {
         return card;
     }
 
+    private static final int MBUX_BAR_VALUE_SP = 15;
+
     private LinearLayout mbuxCell(String caption, TextView value, TextView extra, int valueSp) {
         LinearLayout cell = new LinearLayout(this);
         cell.setOrientation(LinearLayout.VERTICAL);
@@ -979,10 +981,11 @@ public final class MainActivity extends Activity {
         }
         cell.addView(head, lp(-1, dp(14), 0));
         value.setGravity(Gravity.CENTER);
+        // Alle Werte der Fußleiste in genau einer Größe (keine Auto-Anpassung).
+        value.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
         value.setTextSize(valueSp);
         value.setMaxLines(1);
-        value.setAutoSizeTextTypeUniformWithConfiguration(9, valueSp, 1, TypedValue.COMPLEX_UNIT_SP);
-        cell.addView(value, lp(-1, dp(24), 0));
+        cell.addView(value, lp(-1, dp(20), 0));
         cell.setOnClickListener(v -> showMbuxSheet(true));
         return cell;
     }
@@ -990,7 +993,7 @@ public final class MainActivity extends Activity {
     private void addMbuxDivider(LinearLayout bar) {
         View line = new View(this);
         line.setBackground(MbuxTheme.divider());
-        bar.addView(line, lp(dp(1), dp(26), 0));
+        bar.addView(line, lp(dp(1), dp(22), 0));
     }
 
     private LinearLayout buildMbuxBottomBar() {
@@ -1006,15 +1009,15 @@ public final class MainActivity extends Activity {
         voltage = metricValue("-- V", MbuxTheme.TEXT, 1);
         for (int i = 0; i < fuelValue.length; i++) {
             fuelValue[i] = metricValue("--", GlassSkin.MUTED, 1);
-            bar.addView(mbuxCell(FuelPriceLogic.LABELS[i], fuelValue[i], null, 14), lp(0, -1, 1f));
+            bar.addView(mbuxCell(FuelPriceLogic.LABELS[i], fuelValue[i], null, MBUX_BAR_VALUE_SP), lp(0, -1, 1f));
             addMbuxDivider(bar);
         }
         showFuelPrices();
-        bar.addView(mbuxCell("Tank", fuel, estimatedRange, 16), lp(0, -1, 1f));
+        bar.addView(mbuxCell("Tank", fuel, estimatedRange, MBUX_BAR_VALUE_SP), lp(0, -1, 1f));
         addMbuxDivider(bar);
-        bar.addView(mbuxCell("Ø letzte 100 km", avgConsumptionView, null, 16), lp(0, -1, 1f));
+        bar.addView(mbuxCell("Ø letzte 100 km", avgConsumptionView, null, MBUX_BAR_VALUE_SP), lp(0, -1, 1f));
         addMbuxDivider(bar);
-        bar.addView(mbuxCell("Momentan", consumption, null, 16), lp(0, -1, 1f));
+        bar.addView(mbuxCell("Momentan", consumption, null, MBUX_BAR_VALUE_SP), lp(0, -1, 1f));
         return bar;
     }
 
