@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.184 / versionCode 265**. Basis v0.31.183.
+- MBUX-Stil: Mobilfunk-Balken farbig (rot → grün, leere Balken grau); DAB-Tasten kleiner; Fußleiste jetzt Spritpreise (2 Tankstellen), Tank, Ø 100 km, Momentan. Außentemperatur und Bordnetz sind aus der Leiste raus und liegen im Fahrzeug-Blatt (Tipp auf die Leiste).
+
 - Version: **0.31.183 / versionCode 264**. Basis v0.31.182.
 - MBUX-Stil: Die App-Symbole links stehen jetzt genau 10 dp vom Bildschirmrand und 10 dp von der Karte entfernt, wie der Abstand zwischen den Kacheln (vorher wegen der Leerfläche um das Symbol sichtbar ca. 18–20 dp).
 

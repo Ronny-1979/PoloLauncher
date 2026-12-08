@@ -876,11 +876,11 @@ public final class MainActivity extends Activity {
         dabPlayPause = dabButton("▶", "DAB abspielen oder pausieren", DabControls.TOGGLE);
         dabNext = dabButton("", "Nächster DAB-Sender", DabControls.NEXT);
         dabPlayPause.setTextColor(MbuxTheme.ON_ACCENT);
-        dabPlayPause.setTextSize(20);
-        mbuxRoundButton(dabPrevious, 38, 0x1affffff, controls, 0);
-        mbuxRoundButton(dabPlayPause, 50, MbuxTheme.ACCENT, controls, 22);
-        mbuxRoundButton(dabNext, 38, 0x1affffff, controls, 22);
-        card.addView(controls, lp(-1, dp(54), 0));
+        dabPlayPause.setTextSize(16);
+        mbuxRoundButton(dabPrevious, 32, 0x1affffff, controls, 0);
+        mbuxRoundButton(dabPlayPause, 42, MbuxTheme.ACCENT, controls, 22);
+        mbuxRoundButton(dabNext, 32, 0x1affffff, controls, 22);
+        card.addView(controls, lp(-1, dp(46), 0));
         return card;
     }
 
@@ -987,17 +987,20 @@ public final class MainActivity extends Activity {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setBackground(MbuxTheme.card(this, 24));
         bar.setElevation(dp(10));
-        outside = metricValue("-- °C", MbuxTheme.TEXT, 1);
         fuel = metricValue("-- L", MbuxTheme.TEXT, 1);
         estimatedRange = metricValue("ca. -- km", MbuxTheme.MUTED, 1);
-        voltage = metricValue("-- V", MbuxTheme.TEXT, 1);
         avgConsumptionView = bigValue("-- l", 10, 18, 0.6f);
         consumption = bigValue("-- l", 10, 18, 0.6f);
-        bar.addView(mbuxCell("Außentemperatur", outside, null), lp(0, -1, 1f));
-        addMbuxDivider(bar);
+        // Außentemperatur und Bordnetz liegen im Fahrzeug-Blatt (Tipp auf die Leiste).
+        outside = metricValue("-- °C", MbuxTheme.TEXT, 1);
+        voltage = metricValue("-- V", MbuxTheme.TEXT, 1);
+        for (int i = 0; i < fuelValue.length; i++) {
+            fuelValue[i] = metricValue("--", GlassSkin.MUTED, 1);
+            bar.addView(mbuxCell(FuelPriceLogic.LABELS[i], fuelValue[i], null), lp(0, -1, 1f));
+            addMbuxDivider(bar);
+        }
+        showFuelPrices();
         bar.addView(mbuxCell("Tank", fuel, estimatedRange), lp(0, -1, 1f));
-        addMbuxDivider(bar);
-        bar.addView(mbuxCell("Bordnetz", voltage, null), lp(0, -1, 1f));
         addMbuxDivider(bar);
         bar.addView(mbuxCell("Ø letzte 100 km", avgConsumptionView, null), lp(0, -1, 1f));
         addMbuxDivider(bar);
@@ -1051,15 +1054,12 @@ public final class MainActivity extends Activity {
         rangeLp.topMargin = dp(8);
         card.addView(range, rangeLp);
 
-        LinearLayout prices = row();
-        for (int i = 0; i < fuelValue.length; i++) {
-            fuelValue[i] = metricValue("--", GlassSkin.MUTED, 1);
-            addStatusChip(prices, FuelPriceLogic.LABELS[i], fuelValue[i]);
-        }
-        showFuelPrices();
-        LinearLayout.LayoutParams pricesLp = lp(-1, dp(44), 0);
-        pricesLp.topMargin = dp(8);
-        card.addView(prices, pricesLp);
+        LinearLayout extra = row();
+        addMbuxTile(extra, "AUSSENTEMPERATUR", outside);
+        addMbuxTile(extra, "BORDNETZ", voltage);
+        LinearLayout.LayoutParams extraLp = lp(-1, dp(70), 0);
+        extraLp.topMargin = dp(8);
+        card.addView(extra, extraLp);
 
         TextView can = label("Polo CAN öffnen", 14, MbuxTheme.ON_ACCENT, Typeface.BOLD);
         can.setGravity(Gravity.CENTER);
@@ -2185,7 +2185,10 @@ public final class MainActivity extends Activity {
                 cachedSidebarNetwork = sidebarNetworkStatus();
             }
             setTextIfChanged(sidebarNetwork, cachedSidebarNetwork.carrier);
-            if (sidebarSignal != null) setTextIfChanged(sidebarSignal, cachedSidebarNetwork.signal);
+            if (sidebarSignal != null) {
+                if (mbuxObd != null) applyMbuxSignal(cachedSidebarNetwork.signal);
+                else setTextIfChanged(sidebarSignal, cachedSidebarNetwork.signal);
+            }
             setColorIfChanged(sidebarNetwork, cachedSidebarNetwork.offline()
                     ? GlassSkin.WARNING : GlassSkin.TEXT);
             if (sidebarSignal != null) setColorIfChanged(sidebarSignal, cachedSidebarNetwork.offline()
@@ -2206,6 +2209,26 @@ public final class MainActivity extends Activity {
             setTextIfChanged(mbuxObd, obdOn ? "OBD ●" : "OBD ○");
             setColorIfChanged(mbuxObd, obdOn ? GlassSkin.GREEN : GlassSkin.MUTED);
         }
+    }
+
+    private String mbuxSignalShown = "";
+
+    /** Empfangsbalken im MBUX-Stil einfärben: von Rot (links) nach Grün (rechts), leere Balken grau. */
+    private void applyMbuxSignal(String signal) {
+        if (signal == null || signal.equals(mbuxSignalShown)) return;
+        mbuxSignalShown = signal;
+        final int[] ramp = {0xffff5252, 0xffff9f40, 0xffd4e157, 0xff4ade80};
+        android.text.SpannableString text = new android.text.SpannableString(signal);
+        int bar = 0;
+        for (int i = 0; i < signal.length(); i++) {
+            char ch = signal.charAt(i);
+            if ("▁▂▄▆█".indexOf(ch) < 0) continue;
+            int color = ch == '▁' ? 0x55ffffff : ramp[Math.min(bar, ramp.length - 1)];
+            text.setSpan(new android.text.style.ForegroundColorSpan(color), i, i + 1,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            bar++;
+        }
+        sidebarSignal.setText(text);
     }
 
     private NetworkStatus sidebarNetworkStatus() {
