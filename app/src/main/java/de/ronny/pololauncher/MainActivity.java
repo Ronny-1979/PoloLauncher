@@ -647,7 +647,7 @@ public final class MainActivity extends Activity {
 
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
-        column.setPadding(dp(12), dp(6), dp(12), dp(10));
+        column.setPadding(dp(10), dp(6), dp(10), dp(10));
         column.addView(buildMbuxTopBar(), lp(-1, dp(38), 0));
 
         LinearLayout middle = row();
@@ -656,7 +656,7 @@ public final class MainActivity extends Activity {
         column.addView(middle, middleLp);
 
         LinearLayout dock = buildMbuxDock();
-        LinearLayout.LayoutParams dockLp = lp(dp(52), -1, 0);
+        LinearLayout.LayoutParams dockLp = lp(dp(31), -1, 0);
         dockLp.rightMargin = dp(10);
         middle.addView(dock, dockLp);
 
@@ -801,7 +801,7 @@ public final class MainActivity extends Activity {
         addDockSlot(bar, 4, DockIconView.PLUS, "Freier App-Platz", null, null);
         for (int i = 0; i < bar.getChildCount(); i++) {
             View slot = bar.getChildAt(i);
-            LinearLayout.LayoutParams p = lp(dp(48), dp(48), 0);
+            LinearLayout.LayoutParams p = lp(dp(31), dp(48), 0);
             p.topMargin = dp(6);
             slot.setLayoutParams(p);
         }

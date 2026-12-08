@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.183 / versionCode 264**. Basis v0.31.182.
+- MBUX-Stil: Die App-Symbole links stehen jetzt genau 10 dp vom Bildschirmrand und 10 dp von der Karte entfernt, wie der Abstand zwischen den Kacheln (vorher wegen der Leerfläche um das Symbol sichtbar ca. 18–20 dp).
+
 - Version: **0.31.182 / versionCode 263**. Basis v0.31.181.
 - MBUX-Stil: alle Abstände zwischen Leisten, Karte und Karten einheitlich 10 dp; Wetter-Tage in der Wetter-Karte zweizeilig (Name über Temperatur), damit nichts mehr rechts abgeschnitten wird.
 

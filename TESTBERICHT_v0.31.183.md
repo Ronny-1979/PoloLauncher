@@ -1,5 +1,5 @@
-# Testbericht v0.31.182
+# Testbericht v0.31.183
 
-- MBUX-Stil: einheitliche Abstände 10 dp, Wetter-Tage kompakter.
+- MBUX-Stil: Dock exakt symbolbreit, Abstand links und zur Karte 10 dp.
 - tests/run-tests.sh und tests/compile-check.sh: grün.
 - Nicht geprüft: Aussehen auf dem Radio.
