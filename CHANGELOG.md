@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.187 / versionCode 268**. Basis v0.31.186.
+- MBUX-Stil: Skip-Pfeile in den DAB-Tasten kleiner (Symbol auf 62 %, Tastenfläche gleich); Werte in der Fußleiste kleiner (Spritpreise 14 sp, übrige 16 sp).
+
 - Version: **0.31.186 / versionCode 267**. Basis v0.31.185.
 - Neu (nur Diagnose, ändert kein Verhalten): `LightProbe` schreibt ins Diagnose-Log, welche Android-Einstellungen sich ändern (System, Secure, Global) und wie uiMode/Helligkeit stehen, solange der Launcher sichtbar ist. Zweck: herausfinden, ob das Radio das Licht-Signal (orange Leitung, schaltet das Radio in den Nachtmodus) an Android weitergibt.
 

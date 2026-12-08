@@ -885,6 +885,8 @@ public final class MainActivity extends Activity {
         dabPrevious = dabButton("", "Vorheriger DAB-Sender", DabControls.PREVIOUS);
         dabPlayPause = dabButton("▶", "DAB abspielen oder pausieren", DabControls.TOGGLE);
         dabNext = dabButton("", "Nächster DAB-Sender", DabControls.NEXT);
+        if (dabPrevious instanceof DabSkipButtonView) ((DabSkipButtonView) dabPrevious).setIconScale(0.62f);
+        if (dabNext instanceof DabSkipButtonView) ((DabSkipButtonView) dabNext).setIconScale(0.62f);
         dabPlayPause.setTextColor(MbuxTheme.ON_ACCENT);
         dabPlayPause.setTextSize(16);
         mbuxRoundButton(dabPrevious, 32, 0x1affffff, controls, 0);
@@ -960,7 +962,7 @@ public final class MainActivity extends Activity {
         return card;
     }
 
-    private LinearLayout mbuxCell(String caption, TextView value, TextView extra) {
+    private LinearLayout mbuxCell(String caption, TextView value, TextView extra, int valueSp) {
         LinearLayout cell = new LinearLayout(this);
         cell.setOrientation(LinearLayout.VERTICAL);
         cell.setGravity(Gravity.CENTER);
@@ -978,9 +980,9 @@ public final class MainActivity extends Activity {
         }
         cell.addView(head, lp(-1, dp(14), 0));
         value.setGravity(Gravity.CENTER);
-        value.setTextSize(18);
+        value.setTextSize(valueSp);
         value.setMaxLines(1);
-        value.setAutoSizeTextTypeUniformWithConfiguration(10, 18, 1, TypedValue.COMPLEX_UNIT_SP);
+        value.setAutoSizeTextTypeUniformWithConfiguration(9, valueSp, 1, TypedValue.COMPLEX_UNIT_SP);
         cell.addView(value, lp(-1, dp(24), 0));
         cell.setOnClickListener(v -> showMbuxSheet(true));
         return cell;
@@ -999,21 +1001,21 @@ public final class MainActivity extends Activity {
         bar.setElevation(dp(10));
         fuel = metricValue("-- L", MbuxTheme.TEXT, 1);
         estimatedRange = metricValue("ca. -- km", MbuxTheme.MUTED, 1);
-        avgConsumptionView = bigValue("-- l", 10, 18, 0.6f);
-        consumption = bigValue("-- l", 10, 18, 0.6f);
+        avgConsumptionView = bigValue("-- l", 9, 16, 0.6f);
+        consumption = bigValue("-- l", 9, 16, 0.6f);
         // Bordnetz liegt im Fahrzeug-Blatt (Tipp auf die Leiste), die Außentemperatur oben neben dem Datum.
         voltage = metricValue("-- V", MbuxTheme.TEXT, 1);
         for (int i = 0; i < fuelValue.length; i++) {
             fuelValue[i] = metricValue("--", GlassSkin.MUTED, 1);
-            bar.addView(mbuxCell(FuelPriceLogic.LABELS[i], fuelValue[i], null), lp(0, -1, 1f));
+            bar.addView(mbuxCell(FuelPriceLogic.LABELS[i], fuelValue[i], null, 14), lp(0, -1, 1f));
             addMbuxDivider(bar);
         }
         showFuelPrices();
-        bar.addView(mbuxCell("Tank", fuel, estimatedRange), lp(0, -1, 1f));
+        bar.addView(mbuxCell("Tank", fuel, estimatedRange, 16), lp(0, -1, 1f));
         addMbuxDivider(bar);
-        bar.addView(mbuxCell("Ø letzte 100 km", avgConsumptionView, null), lp(0, -1, 1f));
+        bar.addView(mbuxCell("Ø letzte 100 km", avgConsumptionView, null, 16), lp(0, -1, 1f));
         addMbuxDivider(bar);
-        bar.addView(mbuxCell("Momentan", consumption, null), lp(0, -1, 1f));
+        bar.addView(mbuxCell("Momentan", consumption, null, 16), lp(0, -1, 1f));
         return bar;
     }
 

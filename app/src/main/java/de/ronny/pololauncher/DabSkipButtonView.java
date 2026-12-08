@@ -19,6 +19,7 @@ final class DabSkipButtonView extends TextView {
     static final int NEXT = 1;
 
     private final int direction;
+    private float iconScale = 1f;
     private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     DabSkipButtonView(Context context, int direction) {
@@ -32,10 +33,16 @@ final class DabSkipButtonView extends TextView {
         iconPaint.setStyle(Paint.Style.FILL);
     }
 
+    /** Verkleinert nur das Symbol (1 = wie bisher); die Tastenflaeche bleibt gleich. */
+    void setIconScale(float scale) {
+        iconScale = Math.max(0.3f, Math.min(1f, scale));
+        invalidate();
+    }
+
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
 
-        float d = getResources().getDisplayMetrics().density;
+        float d = getResources().getDisplayMetrics().density * iconScale;
         float cx = getWidth() * 0.5f;
         float cy = getHeight() * 0.5f;
 
