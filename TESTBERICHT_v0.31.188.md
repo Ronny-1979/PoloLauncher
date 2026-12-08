@@ -1,5 +1,5 @@
-# Testbericht v0.31.187
+# Testbericht v0.31.188
 
-- MBUX-Stil: kleinere Skip-Pfeile, kleinere Werte in der Fußleiste.
+- MBUX-Stil: App-Symbole senkrecht mittig.
 - tests/run-tests.sh und tests/compile-check.sh: grün.
 - Nicht geprüft: Aussehen auf dem Radio.

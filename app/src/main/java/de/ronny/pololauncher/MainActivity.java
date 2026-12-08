@@ -797,7 +797,7 @@ public final class MainActivity extends Activity {
     private LinearLayout buildMbuxDock() {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.VERTICAL);
-        bar.setGravity(Gravity.CENTER_HORIZONTAL);
+        bar.setGravity(Gravity.CENTER);
         bar.setPadding(0, dp(6), 0, dp(6));
         // Freistehende Symbole: weder Leisten-Kachel noch Kacheln hinter den einzelnen Plätzen.
         addDockSlot(bar, 0, DockIconView.MAPS, "Google Maps", "com.google.android.apps.maps",
@@ -815,7 +815,6 @@ public final class MainActivity extends Activity {
             p.topMargin = dp(6);
             slot.setLayoutParams(p);
         }
-        bar.addView(new View(this), lp(-1, 0, 1f));
         return bar;
     }
 

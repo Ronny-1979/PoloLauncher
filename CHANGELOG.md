@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.188 / versionCode 269**. Basis v0.31.187.
+- MBUX-Stil: App-Symbole links stehen senkrecht mittig zur Karte.
+
 - Version: **0.31.187 / versionCode 268**. Basis v0.31.186.
 - MBUX-Stil: Skip-Pfeile in den DAB-Tasten kleiner (Symbol auf 62 %, Tastenfläche gleich); Werte in der Fußleiste kleiner (Spritpreise 14 sp, übrige 16 sp).
 
