@@ -847,7 +847,7 @@ public final class MainActivity extends Activity {
 
     /**
      * DAB-Kachel im Cover-Stil: Farbe vom Cover, oben links das Cover mit dem Sendernamen daneben,
-     * direkt darunter Titel und Interpret, unten mittig die Tasten (Pause zwischen Zurück und Weiter).
+     * dazwischen mittig Titel und Interpret, unten mittig die Tasten (Pause zwischen Zurück und Weiter).
      */
     private LinearLayout buildMbuxDabCardCover() {
         LinearLayout card = new LinearLayout(this);
@@ -876,16 +876,15 @@ public final class MainActivity extends Activity {
         head.addView(dabStation, stationLp);
         card.addView(head, lp(-1, dp(72), 0));
 
-        // Titel und Interpret direkt unter dem Cover; der freie Platz bleibt über den Tasten.
+        // Titel und Interpret stehen senkrecht mittig zwischen Cover und Tasten.
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setGravity(Gravity.TOP);
+        texts.setGravity(Gravity.CENTER_VERTICAL);
         dabTitle = label("Noch keine Titeldaten", 24, MbuxTheme.TEXT, Typeface.BOLD);
         dabTitle.setMaxLines(3);
         dabTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         dabTitle.setAutoSizeTextTypeUniformWithConfiguration(13, 24, 1, TypedValue.COMPLEX_UNIT_SP);
         LinearLayout.LayoutParams titleLp = lp(-1, -2, 0);
-        titleLp.topMargin = dp(8);
         texts.addView(dabTitle, titleLp);
         dabArtist = label("Interpret nicht verfügbar", 15, 0xffdde6f5, Typeface.NORMAL);
         dabArtist.setMaxLines(1);
