@@ -37,12 +37,12 @@ final class MbuxTheme {
         return new android.graphics.drawable.ColorDrawable(0xff000000);
     }
 
-    /** Glas-Karte: rgba(16,25,44,.78) mit feinem hellem Rand. */
+    /** Glas-Karte: dunkel mit leichtem Verlauf (oben etwas heller) und deutlicherem Rand, damit sie sich auch bei Tageslicht abhebt. */
     static Drawable card(Context c, int radiusDp) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(0xff05080d);
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xff18212f, 0xff0e141e});
         d.setCornerRadius(dp(c, radiusDp));
-        d.setStroke(dp(c, 1), 0x14ffffff);
+        d.setStroke(dp(c, 1), 0x40ffffff);
         return d;
     }
 
@@ -51,7 +51,7 @@ final class MbuxTheme {
         GradientDrawable d = new GradientDrawable();
         d.setColor(0x00000000);
         d.setCornerRadius(dp(c, radiusDp));
-        d.setStroke(dp(c, 1), 0x14ffffff);
+        d.setStroke(dp(c, 1), 0x40ffffff);
         return d;
     }
 

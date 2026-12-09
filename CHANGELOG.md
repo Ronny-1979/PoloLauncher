@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.193 / versionCode 274**. Basis v0.31.192.
+- MBUX-Stil: Kacheln heben sich besser vom schwarzen Hintergrund ab (leichter Verlauf oben heller, Rand 25 % statt 8 % weiß; auch um die Karte).
+
 - Version: **0.31.192 / versionCode 273**. Basis v0.31.191.
 - MBUX-Stil: Tank-Feld in der Fußleiste mit Überschrift „Tank / Reichweite“ und darunter „33 L / ca. 470 km“ in einer Zeile.
 
