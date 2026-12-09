@@ -963,6 +963,33 @@ public final class MainActivity extends Activity {
 
     private static final int MBUX_BAR_VALUE_SP = 15;
 
+    /** Tank-Feld: Überschrift „Tank / Reichweite“, darunter „33 L / ca. 470 km“ in einer Zeile. */
+    private LinearLayout mbuxTankCell() {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER);
+        TextView name = label("Tank / Reichweite", 10, MbuxTheme.MUTED, Typeface.NORMAL);
+        name.setGravity(Gravity.CENTER);
+        name.setMaxLines(1);
+        cell.addView(name, lp(-1, dp(14), 0));
+        LinearLayout values = row();
+        values.setGravity(Gravity.CENTER);
+        TextView slash = label("/", MBUX_BAR_VALUE_SP, MbuxTheme.MUTED, Typeface.NORMAL);
+        slash.setPadding(dp(6), 0, dp(6), 0);
+        for (TextView v : new TextView[]{fuel, estimatedRange}) {
+            v.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+            v.setTextSize(MBUX_BAR_VALUE_SP);
+            v.setMaxLines(1);
+            v.setGravity(Gravity.CENTER);
+        }
+        values.addView(fuel, lp(-2, -1, 0));
+        values.addView(slash, lp(-2, -1, 0));
+        values.addView(estimatedRange, lp(-2, -1, 0));
+        cell.addView(values, lp(-1, dp(20), 0));
+        cell.setOnClickListener(v -> showMbuxSheet(true));
+        return cell;
+    }
+
     private LinearLayout mbuxCell(String caption, TextView value, TextView extra, int valueSp) {
         LinearLayout cell = new LinearLayout(this);
         cell.setOrientation(LinearLayout.VERTICAL);
@@ -1013,7 +1040,7 @@ public final class MainActivity extends Activity {
             addMbuxDivider(bar);
         }
         showFuelPrices();
-        bar.addView(mbuxCell("Tank", fuel, estimatedRange, MBUX_BAR_VALUE_SP), lp(0, -1, 1f));
+        bar.addView(mbuxTankCell(), lp(0, -1, 1f));
         addMbuxDivider(bar);
         bar.addView(mbuxCell("Ø letzte 100 km", avgConsumptionView, null, MBUX_BAR_VALUE_SP), lp(0, -1, 1f));
         addMbuxDivider(bar);

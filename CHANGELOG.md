@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.192 / versionCode 273**. Basis v0.31.191.
+- MBUX-Stil: Tank-Feld in der Fußleiste mit Überschrift „Tank / Reichweite“ und darunter „33 L / ca. 470 km“ in einer Zeile.
+
 - Version: **0.31.191 / versionCode 272**. Basis v0.31.190.
 - MBUX-Stil: Wetter-Karte niedriger (Höhenanteil 40 → 33 %), DAB-Karte entsprechend höher (60 → 67 %); der Titel hat dort bis zu drei Zeilen (66 dp statt 42 dp).
 
