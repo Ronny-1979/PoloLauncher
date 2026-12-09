@@ -112,8 +112,9 @@ public final class MapSettingsActivity extends Activity {
         addColorMode(colorModes, "Automatisch", MapPreferences.COLOR_AUTO);
         addColorMode(colorModes, "Tag", MapPreferences.COLOR_DAY);
         addColorMode(colorModes, "Nacht", MapPreferences.COLOR_NIGHT);
+        addColorMode(colorModes, "Wie Radio (Licht)", MapPreferences.COLOR_RADIO);
         root.addView(colorModes, new LinearLayout.LayoutParams(-1, dp(52)));
-        root.addView(hint("Automatisch schaltet morgens mit dem Sonnenaufgang auf Tag und abends 30 Minuten vor Sonnenuntergang auf Nacht (GPS-Position). Wirkt auf die Karte."));
+        root.addView(hint("Automatisch schaltet morgens mit dem Sonnenaufgang auf Tag und abends 30 Minuten vor Sonnenuntergang auf Nacht (GPS-Position). „Wie Radio (Licht)“ folgt dem Nachtmodus des Radios: Licht an = Karte Nacht, Licht aus = Karte Tag. Wirkt auf die Karte."));
         refreshColorMode();
 
         section(root, "FAHRTRICHTUNG");
@@ -224,6 +225,7 @@ public final class MapSettingsActivity extends Activity {
         String mode = MapPreferences.colorMode(this);
         String name = MapPreferences.COLOR_DAY.equals(mode) ? "Immer Tag"
                 : MapPreferences.COLOR_NIGHT.equals(mode) ? "Immer Nacht"
+                : MapPreferences.COLOR_RADIO.equals(mode) ? "Wie Radio (Licht)"
                 : "Automatisch nach Sonnenstand";
         activeColorMode.setText("Aktiver Modus: " + name);
         syncRadioSelection(colorModes, mode);

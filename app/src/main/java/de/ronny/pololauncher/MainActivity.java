@@ -2999,6 +2999,14 @@ public final class MainActivity extends Activity {
     private GradientDrawable rounded(int fill, int radius, int stroke, int strokeWidth) {
         GradientDrawable d = new GradientDrawable(); d.setColor(fill); d.setCornerRadius(radius); if (strokeWidth > 0) d.setStroke(strokeWidth, stroke); return d;
     }
+    /** Das Radio schaltet den Android-Nachtmodus mit dem Licht um; die Karte folgt sofort (Modus "Wie Radio"). */
+    @Override public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (mapActivityStarted && MapPreferences.COLOR_RADIO.equals(MapPreferences.colorMode(this))) {
+            applyMapNightMode();
+        }
+    }
+
     private void applyMapNightMode() {
         Location location = latestMapLocation();
         boolean night = resolveMapNightMode(location);
@@ -3008,7 +3016,8 @@ public final class MainActivity extends Activity {
         if (changed) {
             String configured = MapPreferences.colorMode(this);
             String source = MapPreferences.COLOR_AUTO.equals(configured)
-                    ? (location == null ? "Sachsen-Fallback" : "GPS") : "Vorgabe";
+                    ? (location == null ? "Sachsen-Fallback" : "GPS")
+                    : MapPreferences.COLOR_RADIO.equals(configured) ? "Radio/Licht" : "Vorgabe";
             DiagLog.add("Kartenmodus: " + (night ? "Nacht" : "Tag") + " (" + source + ")");
         }
     }
@@ -3017,6 +3026,7 @@ public final class MainActivity extends Activity {
         String mode = MapPreferences.colorMode(this);
         if (MapPreferences.COLOR_DAY.equals(mode)) return false;
         if (MapPreferences.COLOR_NIGHT.equals(mode)) return true;
+        if (MapPreferences.COLOR_RADIO.equals(mode)) return MapPreferences.radioNight(this);
         // Until the first GPS fix, a point in Saxony gives a sensible startup result.
         double latitude = location == null ? 51.2d : location.getLatitude();
         double longitude = location == null ? 13.6d : location.getLongitude();

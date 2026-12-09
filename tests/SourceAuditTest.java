@@ -169,6 +169,7 @@ public final class SourceAuditTest {
         requires(source("Obd2Client"), "Socket.close() hängt", "OBD diagnosis reports a hanging socket close");
         requires(source("MainActivity"), "shiftBelowBanners(compass, shift)", "Compass moves below the banners");
         requires(source("MbuxTheme"), "getBoolean(KEY_MBUX, false)", "MBUX theme is off by default");
+        requires(source("MainActivity"), "MapPreferences.radioNight(this)", "Map can follow the radio night mode (light wire)");
         requires(source("MainActivity"), "if (MbuxTheme.enabled(this)) {", "Classic layout stays the default path");
         requires(source("MainActivity"), "buildMapFrame(false)", "Classic layout uses the unchanged map frame");
         requires(source("MainActivity"), "MbuxTheme.enabled(this) != mbuxBuilt", "Theme switch rebuilds the main page");

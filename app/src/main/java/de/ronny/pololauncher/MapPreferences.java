@@ -7,6 +7,8 @@ final class MapPreferences {
     static final String COLOR_AUTO = "auto";
     static final String COLOR_DAY = "day";
     static final String COLOR_NIGHT = "night";
+    /** Folgt dem Nachtmodus des Radios (schaltet über die orange Lichtleitung). */
+    static final String COLOR_RADIO = "radio";
     static final int MIN_ZOOM = 5;
     static final int MAX_ZOOM = 19;
     /** Prevents the followed vehicle position from ever opening at country scale. */
@@ -199,14 +201,21 @@ final class MapPreferences {
     static String colorMode(Context context) {
         String mode = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
                 .getString(COLOR_MODE, COLOR_AUTO);
-        if (COLOR_DAY.equals(mode) || COLOR_NIGHT.equals(mode)) return mode;
+        if (COLOR_DAY.equals(mode) || COLOR_NIGHT.equals(mode) || COLOR_RADIO.equals(mode)) return mode;
         return COLOR_AUTO;
     }
 
     static void setColorMode(Context context, String mode) {
-        if (!COLOR_DAY.equals(mode) && !COLOR_NIGHT.equals(mode)) mode = COLOR_AUTO;
+        if (!COLOR_DAY.equals(mode) && !COLOR_NIGHT.equals(mode) && !COLOR_RADIO.equals(mode)) mode = COLOR_AUTO;
         context.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit()
                 .putString(COLOR_MODE, mode).apply();
+    }
+
+    /** Nachtmodus des Radios laut Android (uiMode); das Radio schaltet ihn mit dem Licht. */
+    static boolean radioNight(Context context) {
+        int night = context.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        return night == android.content.res.Configuration.UI_MODE_NIGHT_YES;
     }
 
     static boolean headingUp(Context context) {

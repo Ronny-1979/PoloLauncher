@@ -143,6 +143,7 @@ public final class DiagnosticsActivity extends Activity {
         String colorMode = MapPreferences.colorMode(this);
         b.append("Kartenmodus: ").append(MapPreferences.COLOR_DAY.equals(colorMode) ? "IMMER TAG"
                 : MapPreferences.COLOR_NIGHT.equals(colorMode) ? "IMMER NACHT"
+                : MapPreferences.COLOR_RADIO.equals(colorMode) ? "WIE RADIO (LICHT): " + (MapPreferences.radioNight(this) ? "NACHT" : "TAG")
                 : "AUTOMATISCH NACH SONNENSTAND/GPS").append("\n");
         b.append("GPS-Glättung: IMMER AN  Fahrtrichtung oben: ")
                 .append(MapPreferences.headingUp(this) ? "AN" : "AUS").append("\n");
