@@ -1,5 +1,5 @@
-# Testbericht v0.31.196
+# Testbericht v0.31.197
 
-- MBUX-Stil: Ortsname aus der Wetter-Kachel entfernt.
+- MBUX-Stil: Pin kleiner, Pfad-Loch behoben.
 - tests/run-tests.sh und tests/compile-check.sh: grün.
 - Nicht geprüft: Aussehen auf dem Radio.

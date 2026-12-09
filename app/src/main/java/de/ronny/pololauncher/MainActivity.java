@@ -777,21 +777,22 @@ public final class MainActivity extends Activity {
                 float w = getWidth(), h = getHeight();
                 float cx = w / 2f, r = w * 0.42f, cy = r + density;
                 path.reset();
-                path.addCircle(cx, cy, r, android.graphics.Path.Direction.CW);
                 path.moveTo(cx - r * 0.86f, cy + r * 0.5f);
                 path.lineTo(cx, h);
                 path.lineTo(cx + r * 0.86f, cy + r * 0.5f);
                 path.close();
                 paint.setColor(0xffff5a4f);
                 paint.setStyle(android.graphics.Paint.Style.FILL);
+                // Kreis und Spitze getrennt zeichnen: gegenläufige Pfade ließen sonst ein Loch (dunkle Stelle) entstehen.
+                canvas.drawCircle(cx, cy, r, paint);
                 canvas.drawPath(path, paint);
                 paint.setColor(0xffffffff);
                 canvas.drawCircle(cx, cy, r * 0.4f, paint);
             }
         };
         pin.setContentDescription("Standort");
-        LinearLayout.LayoutParams pinLp = lp(dp(15), dp(20), 0);
-        pinLp.rightMargin = dp(6);
+        LinearLayout.LayoutParams pinLp = lp(dp(10), dp(14), 0);
+        pinLp.rightMargin = dp(5);
         place.addView(pin, pinLp);
         place.addView(mbuxTopLocation, lp(-2, -1, 0));
         bar.addView(place, lp(-2, -1, 0));
