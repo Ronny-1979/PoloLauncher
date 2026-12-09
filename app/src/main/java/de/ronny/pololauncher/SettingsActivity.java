@@ -101,7 +101,7 @@ public final class SettingsActivity extends Activity {
         section(root, "AUSSEHEN");
         addSwitch(root, "MBUX-Stil (neues Layout, Standard aus)", MbuxTheme.enabled(this),
                 (button, enabled) -> MbuxTheme.setEnabled(this, enabled));
-        TextView themeNote = text("Wirkt, sobald du zum Launcher zurückkehrst. Das bisherige Aussehen bleibt unverändert und kann jederzeit wieder gewählt werden.",
+        TextView themeNote = text("Wirkt, sobald du zum Launcher zurückkehrst; die Einstellungsseiten übernehmen es beim nächsten Öffnen. Das bisherige Aussehen bleibt unverändert und kann jederzeit wieder gewählt werden.",
                 12, GlassSkin.MUTED, Typeface.NORMAL);
         themeNote.setPadding(dp(4), dp(6), dp(4), dp(10));
         root.addView(themeNote);

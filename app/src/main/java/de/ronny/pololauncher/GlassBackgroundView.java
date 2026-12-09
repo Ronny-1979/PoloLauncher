@@ -102,6 +102,11 @@ final class GlassBackgroundView extends View {
         float w = getWidth();
         float h = getHeight();
         if (w <= 0 || h <= 0) return;
+        // MBUX-Stil: reines Schwarz (OLED) statt Hintergrundbild.
+        if (MbuxTheme.enabled(getContext())) {
+            canvas.drawColor(0xff000000);
+            return;
+        }
 
         if (customBitmap != null && !customBitmap.isRecycled()) {
             drawCenterCrop(canvas, customBitmap, w, h);

@@ -11,6 +11,9 @@ import android.graphics.drawable.RippleDrawable;
 /**
  * CarPlay-inspired glass surfaces.
  *
+ * Mit eingeschaltetem MBUX-Stil liefern alle Flaechen die schlichten Varianten aus MbuxTheme,
+ * damit Einstellungen und Unterseiten zum Hauptbildschirm passen.
+ *
  * Frosted glass is now the permanent rendering mode. The selected wallpaper supplies nearly all
  * colour; each surface adds only a faint dark/clear glaze, edge highlight and cached blurred
  * wallpaper underneath. No legacy non-blur branch remains.
@@ -30,11 +33,13 @@ final class GlassSkin {
     }
 
     static Drawable background(Context c) {
+        if (MbuxTheme.enabled(c)) return MbuxTheme.background(c);
         return new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{0xff081735, 0xff12386d, 0xff0a2653, 0xff020816});
     }
 
     static Drawable panel(Context c, boolean bright) {
+        if (MbuxTheme.enabled(c)) return MbuxTheme.card(c, 22);
         return layered(c, 22,
                 bright
                         ? new int[]{0x0cffffff, 0x08000000, 0x16000000}
@@ -44,24 +49,28 @@ final class GlassSkin {
     }
 
     static Drawable sidebar(Context c) {
+        if (MbuxTheme.enabled(c)) return MbuxTheme.card(c, 24);
         return layered(c, 24,
                 new int[]{0x0affffff, 0x08000000, 0x19000000},
                 0x80ffffff, 0x16ffffff);
     }
 
     static Drawable chip(Context c) {
+        if (MbuxTheme.enabled(c)) return MbuxTheme.card(c, 15);
         return layered(c, 15,
                 new int[]{0x0cffffff, 0x06000000, 0x16000000},
                 0x76ffffff, 0x14ffffff);
     }
 
     static Drawable subtleChip(Context c) {
+        if (MbuxTheme.enabled(c)) return MbuxTheme.tile(c, 13);
         return layered(c, 13,
                 new int[]{0x08ffffff, 0x05000000, 0x12000000},
                 0x60ffffff, 0x10ffffff);
     }
 
     static RippleDrawable touch(Context c, boolean selected) {
+        if (MbuxTheme.enabled(c)) return MbuxTheme.touch(c, selected);
         Drawable base = layered(c, 17,
                 selected
                         ? new int[]{0x18ffffff, 0x09000000, 0x18000000}
@@ -73,6 +82,7 @@ final class GlassSkin {
     }
 
     static Drawable transparentBorder(Context c, int radiusDp) {
+        if (MbuxTheme.enabled(c)) return MbuxTheme.border(c, radiusDp);
         GradientDrawable outer = new GradientDrawable();
         outer.setColor(Color.TRANSPARENT);
         outer.setCornerRadius(dp(c, radiusDp));

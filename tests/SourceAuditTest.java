@@ -173,6 +173,8 @@ public final class SourceAuditTest {
         requires(source("MainActivity"), "if (MbuxTheme.enabled(this)) {", "Classic layout stays the default path");
         requires(source("MainActivity"), "buildMapFrame(false)", "Classic layout uses the unchanged map frame");
         requires(source("MainActivity"), "MbuxTheme.enabled(this) != mbuxBuilt", "Theme switch rebuilds the main page");
+        requires(source("GlassSkin"), "if (MbuxTheme.enabled(c)) return MbuxTheme.card(c, 22);", "Settings pages follow the MBUX theme when it is on");
+        requires(source("GlassBackgroundView"), "MbuxTheme.enabled(getContext())", "Wallpaper view draws plain black in the MBUX theme");
         requires(source("MainActivity"), "shiftBelowBanners(speedLimitSign, shift)", "Speed limit sign moves below the banners");
         requires(source("MainActivity"), "shiftBelowBanners(speedCameraAlert, shift)", "Camera alert moves below the banners");
         requires(source("GermanyOfflinePanel"), "checkClosureAhead(location)", "Closure early warning is fed by raw GPS");

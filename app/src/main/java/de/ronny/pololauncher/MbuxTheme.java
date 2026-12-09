@@ -71,6 +71,16 @@ final class MbuxTheme {
         return d;
     }
 
+    /** Tippbare Flaeche fuer Menues: Karte, gewaehlt mit Akzentrand. */
+    static android.graphics.drawable.RippleDrawable touch(Context c, boolean selected) {
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                selected ? new int[]{0xff10243a, 0xff0b1828} : new int[]{0xff0e141d, 0xff090d14});
+        d.setCornerRadius(dp(c, 17));
+        d.setStroke(dp(c, selected ? 2 : 1), selected ? 0xaa44b0ff : 0x22ffffff);
+        return new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x3644b0ff), d, null);
+    }
+
     static Drawable circle(int color) {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.OVAL);

@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.199 / versionCode 280**. Basis v0.31.198.
+- MBUX-Stil: Einstellungen und alle Unterseiten (Karte, OBD, Reichweite, Offline-Karten, Diagnose, Dialoge) nutzen jetzt Schwarz, MBUX-Karten und Akzentrand. Ohne MBUX-Stil unverändert.
+
 - Version: **0.31.198 / versionCode 279**. Basis v0.31.197.
 - MBUX-Stil: Kachel-Hervorhebung wieder dezenter (Verlauf und Rand), untere Leiste 6 dp weiter vom unteren Bildschirmrand.
 
