@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.205 / versionCode 286**. Basis v0.31.204.
+- DAB-Kachel (Cover-Stil): Titel und Interpret auch waagerecht zentriert.
+
 - Version: **0.31.204 / versionCode 285**. Basis v0.31.203.
 - DAB-Kachel (Cover-Stil): Titel und Interpret stehen senkrecht mittig zwischen Cover und Tasten.
 

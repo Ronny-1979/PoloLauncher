@@ -876,17 +876,19 @@ public final class MainActivity extends Activity {
         head.addView(dabStation, stationLp);
         card.addView(head, lp(-1, dp(72), 0));
 
-        // Titel und Interpret stehen senkrecht mittig zwischen Cover und Tasten.
+        // Titel und Interpret stehen mittig (waagerecht und senkrecht) zwischen Cover und Tasten.
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setGravity(Gravity.CENTER_VERTICAL);
+        texts.setGravity(Gravity.CENTER);
         dabTitle = label("Noch keine Titeldaten", 24, MbuxTheme.TEXT, Typeface.BOLD);
+        dabTitle.setGravity(Gravity.CENTER_HORIZONTAL);
         dabTitle.setMaxLines(3);
         dabTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         dabTitle.setAutoSizeTextTypeUniformWithConfiguration(13, 24, 1, TypedValue.COMPLEX_UNIT_SP);
         LinearLayout.LayoutParams titleLp = lp(-1, -2, 0);
         texts.addView(dabTitle, titleLp);
         dabArtist = label("Interpret nicht verfügbar", 15, 0xffdde6f5, Typeface.NORMAL);
+        dabArtist.setGravity(Gravity.CENTER_HORIZONTAL);
         dabArtist.setMaxLines(1);
         dabArtist.setEllipsize(android.text.TextUtils.TruncateAt.END);
         dabArtist.setAutoSizeTextTypeUniformWithConfiguration(10, 15, 1, TypedValue.COMPLEX_UNIT_SP);
