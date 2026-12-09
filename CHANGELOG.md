@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.195 / versionCode 276**. Basis v0.31.194.
+- MBUX-Stil: farbige Standort-Stecknadel (rot, mit weißem Punkt) vor dem Ortsnamen in der Statuszeile.
+
 - Version: **0.31.194 / versionCode 275**. Basis v0.31.193.
 - Neu: Kartenmodus **„Wie Radio (Licht)“** (Karten-Einstellungen → Farbmodus). Das Radio schaltet über die orange Lichtleitung den Android-Nachtmodus um (Log vom 09.12.: Radio-Meldung 0xFF → uiMode NACHT/TAG binnen 0,2 s). Die Karte folgt diesem Zustand sofort (onConfigurationChanged); Licht an = Nacht, Licht aus = Tag. Standard bleibt „Automatisch“. Diagnose zeigt den Zustand an. Die Licht-Diagnose (LightProbe) bleibt vorerst drin.
 

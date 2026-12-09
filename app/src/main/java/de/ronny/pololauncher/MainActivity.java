@@ -767,7 +767,34 @@ public final class MainActivity extends Activity {
         mbuxTopLocation = label("GPS", 15, MbuxTheme.TEXT, Typeface.BOLD);
         mbuxTopLocation.setMaxLines(1);
         mbuxTopLocation.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        bar.addView(mbuxTopLocation, lp(-2, -1, 0));
+        LinearLayout place = row();
+        place.setGravity(Gravity.CENTER_VERTICAL);
+        final float density = getResources().getDisplayMetrics().density;
+        View pin = new View(this) {
+            private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            private final android.graphics.Path path = new android.graphics.Path();
+            @Override protected void onDraw(android.graphics.Canvas canvas) {
+                float w = getWidth(), h = getHeight();
+                float cx = w / 2f, r = w * 0.42f, cy = r + density;
+                path.reset();
+                path.addCircle(cx, cy, r, android.graphics.Path.Direction.CW);
+                path.moveTo(cx - r * 0.86f, cy + r * 0.5f);
+                path.lineTo(cx, h);
+                path.lineTo(cx + r * 0.86f, cy + r * 0.5f);
+                path.close();
+                paint.setColor(0xffff5a4f);
+                paint.setStyle(android.graphics.Paint.Style.FILL);
+                canvas.drawPath(path, paint);
+                paint.setColor(0xffffffff);
+                canvas.drawCircle(cx, cy, r * 0.4f, paint);
+            }
+        };
+        pin.setContentDescription("Standort");
+        LinearLayout.LayoutParams pinLp = lp(dp(15), dp(20), 0);
+        pinLp.rightMargin = dp(6);
+        place.addView(pin, pinLp);
+        place.addView(mbuxTopLocation, lp(-2, -1, 0));
+        bar.addView(place, lp(-2, -1, 0));
         bar.addView(new View(this), lp(0, 1, 1f));
 
         sidebarGps = mbuxChipText("GPS ○", GlassSkin.MUTED);
