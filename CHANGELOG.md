@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.203 / versionCode 284**. Basis v0.31.202.
+- DAB-Kachel (Cover-Stil) nach Entwurf H: Cover oben links mit Sendername daneben, Titel und Interpret direkt darunter (weiter oben), Tasten mittig mit Pause zwischen Zurück und Weiter.
+
 - Version: **0.31.202 / versionCode 283**. Basis v0.31.201.
 - DAB-Kachel (Cover-Stil): Tasten mittig, Titelfeld höher (bis 3 Zeilen, bis 26 sp).
 

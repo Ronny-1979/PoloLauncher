@@ -845,7 +845,10 @@ public final class MainActivity extends Activity {
         return card;
     }
 
-    /** DAB-Kachel im Cover-Stil: Farbe vom Cover, grosser Titel unten links, Tasten darunter, kein LIVE. */
+    /**
+     * DAB-Kachel im Cover-Stil: Farbe vom Cover, oben links das Cover mit dem Sendernamen daneben,
+     * direkt darunter Titel und Interpret, unten mittig die Tasten (Pause zwischen Zurück und Weiter).
+     */
     private LinearLayout buildMbuxDabCardCover() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -856,26 +859,42 @@ public final class MainActivity extends Activity {
         dabCoverCard = card;
         dabLive = null;
 
-        dabStation = label("DABdream+", 12, MbuxTheme.TEXT, Typeface.BOLD);
-        dabStation.setMaxLines(1);
-        dabStation.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        card.addView(dabStation, lp(-1, dp(20), 0));
-        card.addView(new View(this), lp(-1, 0, 1f));
-
-        // Das Cover selbst wird nicht gezeigt, nur seine Farbe; die View bleibt für die Aktualisierung.
+        LinearLayout head = row();
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        FrameLayout coverFrame = new FrameLayout(this);
+        coverFrame.setBackground(MbuxTheme.coverBackground(this, 14));
         dabArtwork = new RoundedArtworkView(this, dp(14));
+        dabArtwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        dabArtwork.setVisibility(View.INVISIBLE);
+        coverFrame.addView(dabArtwork, new FrameLayout.LayoutParams(-1, -1));
+        head.addView(coverFrame, lp(dp(72), dp(72), 0));
+        dabStation = label("DABdream+", 13, MbuxTheme.TEXT, Typeface.BOLD);
+        dabStation.setMaxLines(3);
+        dabStation.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams stationLp = lp(0, -2, 1f);
+        stationLp.leftMargin = dp(12);
+        head.addView(dabStation, stationLp);
+        card.addView(head, lp(-1, dp(72), 0));
 
-        dabTitle = label("Noch keine Titeldaten", 26, MbuxTheme.TEXT, Typeface.BOLD);
+        // Titel und Interpret direkt unter dem Cover; der freie Platz bleibt über den Tasten.
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setGravity(Gravity.TOP);
+        dabTitle = label("Noch keine Titeldaten", 24, MbuxTheme.TEXT, Typeface.BOLD);
         dabTitle.setMaxLines(3);
-        dabTitle.setGravity(Gravity.BOTTOM);
         dabTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        dabTitle.setAutoSizeTextTypeUniformWithConfiguration(13, 26, 1, TypedValue.COMPLEX_UNIT_SP);
-        card.addView(dabTitle, lp(-1, dp(104), 0));
+        dabTitle.setAutoSizeTextTypeUniformWithConfiguration(13, 24, 1, TypedValue.COMPLEX_UNIT_SP);
+        LinearLayout.LayoutParams titleLp = lp(-1, -2, 0);
+        titleLp.topMargin = dp(8);
+        texts.addView(dabTitle, titleLp);
         dabArtist = label("Interpret nicht verfügbar", 15, 0xffdde6f5, Typeface.NORMAL);
         dabArtist.setMaxLines(1);
         dabArtist.setEllipsize(android.text.TextUtils.TruncateAt.END);
         dabArtist.setAutoSizeTextTypeUniformWithConfiguration(10, 15, 1, TypedValue.COMPLEX_UNIT_SP);
-        card.addView(dabArtist, lp(-1, dp(22), 0));
+        LinearLayout.LayoutParams artistLp = lp(-1, dp(22), 0);
+        artistLp.topMargin = dp(2);
+        texts.addView(dabArtist, artistLp);
+        card.addView(texts, lp(-1, 0, 1f));
 
         LinearLayout controls = row();
         controls.setGravity(Gravity.CENTER);
@@ -886,11 +905,11 @@ public final class MainActivity extends Activity {
         if (dabNext instanceof DabSkipButtonView) ((DabSkipButtonView) dabNext).setIconScale(0.62f);
         dabPlayPause.setTextColor(MbuxTheme.ON_ACCENT);
         dabPlayPause.setTextSize(16);
-        mbuxRoundButton(dabPlayPause, 40, 0xffeaf1ff, controls, 0);
-        mbuxRoundButton(dabPrevious, 32, 0x29ffffff, controls, 12);
-        mbuxRoundButton(dabNext, 32, 0x29ffffff, controls, 12);
-        LinearLayout.LayoutParams controlsLp = lp(-1, dp(40), 0);
-        controlsLp.topMargin = dp(10);
+        mbuxRoundButton(dabPrevious, 36, 0x33ffffff, controls, 0);
+        mbuxRoundButton(dabPlayPause, 46, 0xffeaf1ff, controls, 12);
+        mbuxRoundButton(dabNext, 36, 0x33ffffff, controls, 12);
+        LinearLayout.LayoutParams controlsLp = lp(-1, dp(46), 0);
+        controlsLp.topMargin = dp(6);
         card.addView(controls, controlsLp);
         return card;
     }
