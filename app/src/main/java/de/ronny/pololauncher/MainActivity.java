@@ -415,7 +415,6 @@ public final class MainActivity extends Activity {
     private long mapCreditShownAt;
     private String mapCreditText = "";
     private String loadedGermanySignature = "";
-    private String loadedBackgroundSignature = "";
     private FrameLayout mapSurface;
     private SpeedLimitSignView speedLimitSign;
     private SpeedCameraAlertView speedCameraAlert;
@@ -540,7 +539,6 @@ public final class MainActivity extends Activity {
             dabScreenReceiverRegistered = true;
         } catch (RuntimeException error) { DiagLog.add("DAB-Standby-Empfänger: " + error); }
         DiagLog.add("Hauptseite Activity neu erstellt");
-        loadedBackgroundSignature = BackgroundPreferences.signature(this);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideSystemUi();
@@ -551,98 +549,17 @@ public final class MainActivity extends Activity {
         registerAppChangeListener();
     }
 
-    private void buildUi() {
-        if (MbuxTheme.enabled(this)) {
-            buildUiMbux();
-            return;
-        }
-        LinearLayout dashboard = new LinearLayout(this);
-        dashboard.setOrientation(LinearLayout.VERTICAL);
-        dashboard.setPadding(0, 0, 0, 0);
-        dashboard.setBackgroundColor(Color.TRANSPARENT);
-
-        LinearLayout content = row();
-        content.setGravity(Gravity.CENTER_VERTICAL);
-        dashboard.addView(content, lp(-1, -1, 0));
-
-        LinearLayout centerStack = new LinearLayout(this);
-        centerStack.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams centerLp = lp(0, -1, 0.67f);
-        centerLp.rightMargin = dp(9);
-        content.addView(centerStack, centerLp);
-
-        FrameLayout mapFrame = buildMapFrame(false);
-        centerStack.addView(mapFrame, lp(-1, 0, 1f));
-        addWeatherPanel(centerStack);
-
-        LinearLayout rightStack = new LinearLayout(this);
-        rightStack.setOrientation(LinearLayout.VERTICAL);
-        content.addView(rightStack, lp(0, -1, 0.33f));
-
-        // v0.31.3: Die separate Shortcut-Kachel rechts entfällt. Die echten App-Icons
-        // sitzen jetzt komplett in der schmaleren linken Leiste; dadurch haben Fahrzeug
-        // und DAB deutlich mehr Höhe und wirken näher am CarPlay-Dashboard.
-        LinearLayout vehicleCard = buildVehicleGlassCard();
-        LinearLayout.LayoutParams vehicleLp = lp(-1, 0, 0.32f);
-        rightStack.addView(vehicleCard, vehicleLp);
-
-        LinearLayout fuelCard = buildFuelGlassCard();
-        LinearLayout.LayoutParams fuelLp = lp(-1, 0, 0.08f);
-        fuelLp.topMargin = dp(6);
-        rightStack.addView(fuelCard, fuelLp);
-
-        LinearLayout dabCard = buildDabGlassCard();
-        LinearLayout.LayoutParams dabLp = lp(-1, 0, 0.60f);
-        dabLp.topMargin = dp(8);
-        rightStack.addView(dabCard, dabLp);
-
-        List<AppEntry> launchableApps = loadLaunchableApps();
-        appCatalogSignature = appSignature(launchableApps);
-        final int appsPerPage = 18;
-        int appPageCount = Math.max(1, (launchableApps.size() + appsPerPage - 1) / appsPerPage);
-
-        pager = new PagedLauncherLayout(this);
-        pager.setPageGestureListener(new PagedLauncherLayout.PageGestureListener() {
-            @Override public void onGestureStart() {
-            }
-            @Override public void onPageSwipe() {
-                if (germanyMap != null) germanyMap.restorePageGesture();
-            }
-        });
-        pager.addView(dashboard);
-        for (int page = 0; page < appPageCount; page++) {
-            int from = page * appsPerPage;
-            int to = Math.min(launchableApps.size(), from + appsPerPage);
-            pager.addView(buildAppsPage(new ArrayList<>(launchableApps.subList(from, to)), page));
-        }
-
-        FrameLayout host = new FrameLayout(this);
-        host.addView(new GlassBackgroundView(this), new FrameLayout.LayoutParams(-1, -1));
-
-        LinearLayout shell = row();
-        shell.setPadding(dp(8), dp(8), dp(10), dp(8));
-        LinearLayout sidebar = buildGlassSidebar();
-        LinearLayout.LayoutParams sidebarLp = lp(dp(64), -1, 0);
-        sidebarLp.rightMargin = dp(8);
-        shell.addView(sidebar, sidebarLp);
-        shell.addView(pager, lp(0, -1, 1f));
-        host.addView(shell, new FrameLayout.LayoutParams(-1, -1));
-        setContentView(host);
-    }
-
-    // ===== MBUX-Stil (optionales Theme, Standard aus) =====
-    // Eigenes Layout nach dem Konzeptbild. Es nutzt dieselben Felder und Aktualisierungen wie das
-    // normale Layout; Werte ohne Platz im Bild liegen im Fahrzeug-Blatt (Tipp auf die Fussleiste).
+    // ===== Hauptbildschirm (MBUX-Stil, das einzige Layout) =====
+    // Layout nach dem Konzeptbild. Werte ohne Platz im Bild liegen im Fahrzeug-Blatt
+    // (Tipp auf die Fussleiste).
 
     private LightProbe lightProbe;
-    private boolean mbuxBuilt;
     private TextView mbuxTopLocation;
     private TextView mbuxObd;
     private TextView dabLive;
     private FrameLayout mbuxSheet;
 
-    private void buildUiMbux() {
-        mbuxBuilt = true;
+    private void buildUi() {
         FrameLayout host = new FrameLayout(this);
         host.setBackground(MbuxTheme.background(this));
 
@@ -662,7 +579,7 @@ public final class MainActivity extends Activity {
         middle.addView(dock, dockLp);
 
         LinearLayout dashboard = row();
-        FrameLayout mapFrame = buildMapFrame(true);
+        FrameLayout mapFrame = buildMapFrame();
         LinearLayout.LayoutParams mapLp = lp(0, -1, 0.71f);
         mapLp.rightMargin = dp(10);
         dashboard.addView(mapFrame, mapLp);
@@ -1157,19 +1074,19 @@ public final class MainActivity extends Activity {
         row.addView(tile, p);
     }
 
-    /** Karten-Rahmen samt Bannern, Kompass, Tempolimit und Blitzer; {@code mbux} nur für Radius, Rahmen und Schatten. */
-    private FrameLayout buildMapFrame(final boolean mbux) {
+    /** Karten-Rahmen samt Bannern, Kompass, Tempolimit und Blitzer. */
+    private FrameLayout buildMapFrame() {
         FrameLayout mapFrame = new FrameLayout(this);
-        mapFrame.setBackground(mbux ? MbuxTheme.card(this, 28) : GlassSkin.panel(this, true));
+        mapFrame.setBackground(MbuxTheme.card(this, 28));
         mapFrame.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
         mapFrame.setClipToOutline(true);
-        mapFrame.setElevation(dp(mbux ? 10 : 7));
+        mapFrame.setElevation(dp(10));
 
         mapSurface = new FrameLayout(this);
         mapSurface.setClipToOutline(true);
         mapSurface.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override public void getOutline(View view, android.graphics.Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(mbux ? 28 : 22));
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(28));
             }
         });
         mapFrame.addView(mapSurface, new FrameLayout.LayoutParams(-1, -1));
@@ -1240,7 +1157,7 @@ public final class MainActivity extends Activity {
         }
 
         View mapBorder = new View(this);
-        mapBorder.setBackground(mbux ? MbuxTheme.border(this, 28) : GlassSkin.transparentBorder(this, 22));
+        mapBorder.setBackground(MbuxTheme.border(this, 28));
         mapFrame.addView(mapBorder, new FrameLayout.LayoutParams(-1, -1));
 
         speedLimitSign = new SpeedLimitSignView(this);
@@ -1346,99 +1263,6 @@ public final class MainActivity extends Activity {
         mapFrame.addView(mapInfo, infoLp);
         updateMapConnection();
         return mapFrame;
-    }
-
-    private LinearLayout buildGlassSidebar() {
-        LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.VERTICAL);
-        bar.setGravity(Gravity.CENTER_HORIZONTAL);
-        bar.setPadding(dp(4), dp(6), dp(4), dp(6));
-        bar.setBackground(GlassSkin.sidebar(this));
-        bar.setElevation(dp(8));
-
-        // v0.31.3: Uhr wie bei CarPlay ohne orange Hinterlegung. Der Mobilfunkbereich
-        // bekommt zwei Zeilen, damit Anbieter deutlich größer als Netztyp/Empfang ist.
-        sidebarClock = label("--:--", 16, GlassSkin.TEXT, Typeface.BOLD);
-        sidebarClock.setGravity(Gravity.CENTER);
-        sidebarClock.setBackgroundColor(Color.TRANSPARENT);
-        bar.addView(sidebarClock, lp(-1, dp(25), 0));
-
-        sidebarDate = label("--.--.--", 9, GlassSkin.MUTED, Typeface.BOLD);
-        sidebarDate.setGravity(Gravity.CENTER);
-        sidebarDate.setMaxLines(1);
-        sidebarDate.setAutoSizeTextTypeUniformWithConfiguration(6, 9, 1, TypedValue.COMPLEX_UNIT_SP);
-        LinearLayout.LayoutParams dateLp = lp(-1, dp(13), 0);
-        dateLp.topMargin = 0;
-        bar.addView(sidebarDate, dateLp);
-
-        sidebarWeekday = label("Wochentag", 9, GlassSkin.MUTED, Typeface.BOLD);
-        sidebarWeekday.setGravity(Gravity.CENTER);
-        sidebarWeekday.setMaxLines(1);
-        sidebarWeekday.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        sidebarWeekday.setAutoSizeTextTypeUniformWithConfiguration(
-                6, 9, 1, TypedValue.COMPLEX_UNIT_SP);
-        bar.addView(sidebarWeekday, lp(-1, dp(13), 0));
-
-        sidebarNetwork = label("Netz", 10, GlassSkin.TEXT, Typeface.BOLD);
-        sidebarNetwork.setGravity(Gravity.CENTER);
-        sidebarNetwork.setMaxLines(1);
-        sidebarNetwork.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        sidebarNetwork.setAutoSizeTextTypeUniformWithConfiguration(7, 11, 1, TypedValue.COMPLEX_UNIT_SP);
-        LinearLayout.LayoutParams carrierLp = lp(-1, dp(18), 0);
-        carrierLp.topMargin = dp(4);
-        bar.addView(sidebarNetwork, carrierLp);
-
-        sidebarSignal = label("▂▄▆█ 5G", 8, GlassSkin.MUTED, Typeface.BOLD);
-        sidebarSignal.setGravity(Gravity.CENTER);
-        sidebarSignal.setMaxLines(1);
-        sidebarSignal.setAutoSizeTextTypeUniformWithConfiguration(6, 9, 1, TypedValue.COMPLEX_UNIT_SP);
-        bar.addView(sidebarSignal, lp(-1, dp(15), 0));
-
-        sidebarGps = label("GPS --", 8, GlassSkin.MUTED, Typeface.BOLD);
-        sidebarGps.setGravity(Gravity.CENTER);
-        sidebarGps.setMaxLines(1);
-        sidebarGps.setAutoSizeTextTypeUniformWithConfiguration(
-                6, 8, 1, TypedValue.COMPLEX_UNIT_SP);
-        LinearLayout.LayoutParams gpsLp = lp(-1, dp(17), 0);
-        gpsLp.topMargin = dp(2);
-        bar.addView(sidebarGps, gpsLp);
-
-        View spacer = new View(this);
-        bar.addView(spacer, lp(-1, 0, 1f));
-        addDockSlot(bar, 0, DockIconView.MAPS, "Google Maps", "com.google.android.apps.maps",
-                () -> AppLauncher.launchMaps(this));
-        addDockSlot(bar, 1, DockIconView.DAB, "DABdream+", AppLauncher.findDabPackage(this),
-                () -> AppLauncher.launchDab(this));
-        addDockSlot(bar, 2, DockIconView.CARPLAY, "CarPlay", AppLauncher.findCarPlayPackage(this),
-                () -> AppLauncher.launchCarPlay(this));
-        addDockSlot(bar, 3, DockIconView.YOUTUBE, "YouTube", "com.google.android.youtube",
-                () -> AppLauncher.launchFirst(this, "YouTube", "com.google.android.youtube"));
-        addDockSlot(bar, 4, DockIconView.PLUS, "Freier App-Platz", null, null);
-
-        // Launcher-Einstellungen bleiben dauerhaft unten in der linken Leiste sichtbar.
-        // Absichtlich ohne Paket-Icon: So wird immer unser eigenes Zahnrad angezeigt
-        // und nicht das Android-Systemeinstellungen-Icon geladen oder ausgeblendet.
-        View lower = new View(this);
-        bar.addView(lower, lp(-1, 0, 1f));
-        addSidebarButton(bar, DockIconView.SETTINGS, "Launcher-Einstellungen", null,
-                () -> startActivity(new Intent(this, SettingsActivity.class)));
-        addSidebarButton(bar, DockIconView.APPS, "Alle Apps", null, () -> {
-            if (pager != null) pager.setCurrentPage(1, true);
-        });
-        return bar;
-    }
-
-    private void addSidebarButton(LinearLayout bar, int fallbackIcon, String description,
-                                  String packageName, Runnable action) {
-        FrameLayout button = new FrameLayout(this);
-        button.setContentDescription(description);
-        button.setBackgroundColor(Color.TRANSPARENT);
-        button.setElevation(0f);
-        addOriginalAppIcon(button, fallbackIcon, packageName, dp(31));
-        button.setOnClickListener(v -> action.run());
-        LinearLayout.LayoutParams p = lp(dp(45), dp(45), 0);
-        p.topMargin = dp(5);
-        bar.addView(button, p);
     }
 
     /**
@@ -1631,61 +1455,7 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private LinearLayout buildVehicleGlassCard() {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(9), dp(8), dp(9), dp(7));
-        card.setBackground(GlassSkin.panel(this, false));
-        card.setElevation(dp(7));
-        card.setOnClickListener(v -> AppLauncher.launchFirst(this, "Polo CAN", "de.ronny.polocan", "de.ronny.polocan.debug"));
-
-        // Kopfzeile: Tank, Balken, Reichweite - rechts klein Bordnetz und Außentemperatur.
-        fuel = metricValue("-- L", GlassSkin.TEXT, 1);
-        estimatedRange = metricValue("ca. -- km", GlassSkin.TEXT, 1);
-        voltage = metricValue("-- V", GlassSkin.TEXT, 1);
-        outside = metricValue("-- °C", GlassSkin.TEXT, 1);
-        LinearLayout header = row();
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(2), 0, dp(2), dp(3));
-        addVehicleRangeRow(header);
-        addVehicleSmallReading(header, "⚡", "Bordnetz", voltage, 0.20f);
-        addVehicleSmallReading(header, "🌡", "Außen", outside, 0.20f);
-        card.addView(header, lp(-1, 0, 1f));
-
-        // Vier große Werte: Tempo und Drehzahl am größten, darunter Aktuell und Ø 100 KM.
-        speed = bigValue("-- km/h", 10, 30, 0.4f);
-        rpm = bigValue("-- U/min", 10, 30, 0.4f);
-        consumption = bigValue("-- l", 9, 24, 0.75f);
-        avgConsumptionView = bigValue("-- l", 9, 24, 0.75f);
-        LinearLayout upper = row();
-        addVehicleTile(upper, "TEMPO", speed, true);
-        addVehicleTile(upper, "DREHZAHL", rpm, true);
-        card.addView(upper, lp(-1, 0, 1.75f));
-        LinearLayout lower = row();
-        addVehicleTile(lower, "AKTUELL", consumption, false);
-        addVehicleTile(lower, "Ø 100 KM", avgConsumptionView, false);
-        card.addView(lower, lp(-1, 0, 1.5f));
-
-        return card;
-    }
-
     /** Eigene Glaskachel unter der Fahrzeugkachel: E10 der beiden Tankstellen (Gurt/Wasser warnen auf der Karte). */
-    private LinearLayout buildFuelGlassCard() {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(8), dp(4), dp(8), dp(4));
-        card.setBackground(GlassSkin.panel(this, false));
-        card.setElevation(dp(7));
-        LinearLayout status = row();
-        for (int i = 0; i < fuelValue.length; i++) {
-            fuelValue[i] = metricValue("--", GlassSkin.MUTED, 1);
-            addStatusChip(status, FuelPriceLogic.LABELS[i], fuelValue[i]);
-        }
-        card.addView(status, lp(-1, 0, 1f));
-        card.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        showFuelPrices();
-        return card;
-    }
 
     private TextView bigValue(String text, int minSp, int maxSp, float unitScale) {
         UnitValueView v = new UnitValueView(this, unitScale);
@@ -1698,168 +1468,6 @@ public final class MainActivity extends Activity {
         v.setTextSize(maxSp);
         v.setAutoSizeTextTypeUniformWithConfiguration(minSp, maxSp, 1, TypedValue.COMPLEX_UNIT_SP);
         return v;
-    }
-
-    private void addVehicleTile(LinearLayout row, String caption, TextView value, boolean primary) {
-        LinearLayout tile = new LinearLayout(this);
-        tile.setOrientation(LinearLayout.VERTICAL);
-        tile.setGravity(Gravity.CENTER);
-        tile.setPadding(dp(7), dp(2), dp(6), dp(2));
-        tile.setBackground(primary ? GlassSkin.chip(this) : GlassSkin.subtleChip(this));
-        TextView heading = label(caption, 7, GlassSkin.ACCENT, Typeface.BOLD);
-        heading.setGravity(Gravity.CENTER);
-        heading.setMaxLines(1);
-        value.setGravity(Gravity.CENTER);
-        tile.addView(heading, lp(-1, dp(11), 0));
-        tile.addView(value, lp(-1, 0, 1f));
-        LinearLayout.LayoutParams p = lp(0, -1, 1f);
-        p.setMargins(dp(2), dp(2), dp(2), dp(2));
-        row.addView(tile, p);
-    }
-
-    private void addVehicleSmallReading(LinearLayout parent, String symbol, String caption,
-                                        TextView value, float weight) {
-        LinearLayout box = row();
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setContentDescription(caption);
-        TextView icon = label(symbol, 10, GlassSkin.TEXT, Typeface.BOLD);
-        icon.setGravity(Gravity.CENTER);
-        box.addView(icon, lp(dp(14), -1, 0));
-        value.setTextSize(11);
-        value.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        value.setMaxLines(1);
-        value.setAutoSizeTextTypeUniformWithConfiguration(6, 11, 1, TypedValue.COMPLEX_UNIT_SP);
-        box.addView(value, lp(0, -1, 1f));
-        LinearLayout.LayoutParams p = lp(0, -1, weight);
-        p.leftMargin = dp(3);
-        parent.addView(box, p);
-    }
-
-    private void addVehicleRangeRow(LinearLayout line) {
-        TextView icon = label("⛽", 12, GlassSkin.TEXT, Typeface.NORMAL);
-        icon.setGravity(Gravity.CENTER);
-        line.addView(icon, lp(dp(15), -1, 0));
-
-        fuel.setTextSize(12);
-        fuel.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        fuel.setMaxLines(1);
-        fuel.setAutoSizeTextTypeUniformWithConfiguration(7, 12, 1, TypedValue.COMPLEX_UNIT_SP);
-        LinearLayout.LayoutParams fuelLp = lp(0, -1, .13f);
-        fuelLp.rightMargin = dp(3);
-        line.addView(fuel, fuelLp);
-
-        rangeBar = new RangeBarView(this);
-        LinearLayout.LayoutParams barLp = lp(0, dp(10), .20f);
-        barLp.leftMargin = dp(1);
-        barLp.rightMargin = dp(4);
-        line.addView(rangeBar, barLp);
-
-        estimatedRange.setTextSize(11);
-        estimatedRange.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        estimatedRange.setMaxLines(1);
-        estimatedRange.setAutoSizeTextTypeUniformWithConfiguration(7, 12, 1, TypedValue.COMPLEX_UNIT_SP);
-        line.addView(estimatedRange, lp(0, -1, .27f));
-    }
-
-    private void addStatusChip(LinearLayout row, String caption, TextView value) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.HORIZONTAL);
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setPadding(dp(8), 0, dp(8), 0);
-        box.setBackground(GlassSkin.subtleChip(this));
-        TextView heading = label(caption + "  ·  ", 13, GlassSkin.MUTED, Typeface.BOLD);
-        heading.setMaxLines(1);
-        value.setTextSize(13);
-        value.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
-        value.setAutoSizeTextTypeUniformWithConfiguration(8, 13, 1, TypedValue.COMPLEX_UNIT_SP);
-        box.addView(heading);
-        box.addView(value, lp(0, -1, 1f));
-        LinearLayout.LayoutParams p = lp(0, -1, 1f);
-        p.setMargins(dp(2), 0, dp(2), 0);
-        row.addView(box, p);
-    }
-
-    private LinearLayout buildDabGlassCard() {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(10), dp(8), dp(10), dp(8));
-        card.setBackground(GlassSkin.panel(this, true));
-        card.setElevation(dp(7));
-        card.setOnClickListener(v -> AppLauncher.launchDab(this));
-
-        dabStation = label("DABdream+", 17, GlassSkin.TEXT, Typeface.BOLD);
-        dabStation.setGravity(Gravity.CENTER);
-        dabStation.setMaxLines(1);
-        dabStation.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        dabStation.setAutoSizeTextTypeUniformWithConfiguration(
-                10, 17, 1, TypedValue.COMPLEX_UNIT_SP);
-        card.addView(dabStation, lp(-1, dp(28), 0));
-
-        FrameLayout artworkFrame = new FrameLayout(this);
-        artworkFrame.setPadding(dp(4), dp(4), dp(4), dp(4));
-        artworkFrame.setBackground(GlassSkin.chip(this));
-
-        dabArtwork = new RoundedArtworkView(this, dp(11));
-        dabArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        dabArtwork.setAdjustViewBounds(true);
-        dabArtwork.setVisibility(View.INVISIBLE);
-        artworkFrame.addView(dabArtwork,
-                new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
-
-        // Etwas kleiner als zuvor, damit die Bedientasten garantiert innerhalb der Kachel bleiben.
-        LinearLayout.LayoutParams artLp = lp(dp(98), dp(98), 0);
-        artLp.gravity = Gravity.CENTER_HORIZONTAL;
-        artLp.topMargin = dp(3);
-        artLp.bottomMargin = dp(5);
-        card.addView(artworkFrame, artLp);
-
-        dabTitle = label("Noch keine Titeldaten", 16, GlassSkin.TEXT, Typeface.BOLD);
-        dabTitle.setGravity(Gravity.CENTER);
-        dabTitle.setMaxLines(2);
-        dabTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        dabTitle.setAutoSizeTextTypeUniformWithConfiguration(
-                10, 16, 1, TypedValue.COMPLEX_UNIT_SP);
-        LinearLayout.LayoutParams titleLp = lp(-1, dp(42), 0);
-        titleLp.leftMargin = dp(5);
-        titleLp.rightMargin = dp(5);
-        card.addView(dabTitle, titleLp);
-
-        dabArtist = label("Interpret nicht verfügbar", 13, GlassSkin.MUTED, Typeface.NORMAL);
-        dabArtist.setGravity(Gravity.CENTER);
-        dabArtist.setMaxLines(2);
-        dabArtist.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        dabArtist.setAutoSizeTextTypeUniformWithConfiguration(
-                8, 13, 1, TypedValue.COMPLEX_UNIT_SP);
-        LinearLayout.LayoutParams artistLp = lp(-1, dp(32), 0);
-        artistLp.leftMargin = dp(8);
-        artistLp.rightMargin = dp(8);
-        card.addView(dabArtist, artistLp);
-
-        View mediaSpacer = new View(this);
-        card.addView(mediaSpacer, lp(-1, 0, 1f));
-
-        LinearLayout controls = row();
-        controls.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams controlsLp = lp(-1, dp(44), 0);
-        controlsLp.topMargin = dp(2);
-
-        dabPrevious = dabButton("", "Vorheriger DAB-Sender", DabControls.PREVIOUS);
-        dabPlayPause = dabButton("▶", "DAB abspielen oder pausieren", DabControls.TOGGLE);
-        dabNext = dabButton("", "Nächster DAB-Sender", DabControls.NEXT);
-
-        LinearLayout.LayoutParams p1 = lp(dp(42), dp(42), 0);
-        p1.rightMargin = dp(8);
-        LinearLayout.LayoutParams p2 = lp(dp(42), dp(42), 0);
-        p2.leftMargin = dp(8);
-        p2.rightMargin = dp(8);
-        LinearLayout.LayoutParams p3 = lp(dp(42), dp(42), 0);
-        p3.leftMargin = dp(8);
-
-        controls.addView(dabPrevious, p1);
-        controls.addView(dabPlayPause, p2);
-        controls.addView(dabNext, p3);
-        card.addView(controls, controlsLp);
-        return card;
     }
 
     private void registerAppChangeListener() {
@@ -2021,7 +1629,6 @@ public final class MainActivity extends Activity {
             window.setLayout(dp(640), Math.min(dp(500), getResources().getDisplayMetrics().heightPixels - dp(40)));
         }
     }
-
 
     /** A launchable app with its label, resolved exactly once (label lookups are costly Binder/resource work). */
     private static final class AppEntry {
@@ -2608,145 +2215,6 @@ public final class MainActivity extends Activity {
     // Each heading and value belongs to the same equally weighted column.
     // There is deliberately no column background, border or divider.
 
-    private void addWeatherPanel(LinearLayout centerStack) {
-        LinearLayout card = row();
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(10), dp(6), dp(9), dp(6));
-        card.setBackground(GlassSkin.panel(this, false));
-        card.setElevation(dp(7));
-
-        LinearLayout current = new LinearLayout(this);
-        current.setOrientation(LinearLayout.VERTICAL);
-        current.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL);
-        // Ortsname exakt im selben Stil und auf derselben Textzeile wie „Sonnenaufgang“.
-        weatherLocationName = label("GPS", 11, GlassSkin.ACCENT, Typeface.BOLD);
-        weatherLocationName.setGravity(Gravity.CENTER);
-        weatherLocationName.setMaxLines(1);
-        weatherLocationName.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        weatherLocationName.setAutoSizeTextTypeUniformWithConfiguration(8, 11, 1, TypedValue.COMPLEX_UNIT_SP);
-        current.addView(weatherLocationName, lp(-1, dp(18), 0));
-
-        LinearLayout currentValues = row();
-        currentValues.setGravity(Gravity.CENTER);
-        weatherCurrentIcon = weatherIcon(2);
-        LinearLayout.LayoutParams currentIconLp = lp(dp(42), -1, 0);
-        currentIconLp.rightMargin = dp(6);
-        currentValues.addView(weatherCurrentIcon, currentIconLp);
-
-        LinearLayout temperatureStack = new LinearLayout(this);
-        temperatureStack.setOrientation(LinearLayout.VERTICAL);
-        temperatureStack.setGravity(Gravity.CENTER_VERTICAL);
-        weatherCurrentTemperature = label("-- °C", 22, GlassSkin.TEXT, Typeface.BOLD);
-        weatherCurrentTemperature.setGravity(Gravity.CENTER);
-        weatherCurrentTemperature.setAutoSizeTextTypeUniformWithConfiguration(13, 22, 1, TypedValue.COMPLEX_UNIT_SP);
-        temperatureStack.addView(weatherCurrentTemperature, lp(-2, 0, 1f));
-        weatherHighLow = label("↑ --°   ↓ --°", 9, GlassSkin.MUTED, Typeface.BOLD);
-        weatherHighLow.setGravity(Gravity.CENTER);
-        weatherHighLow.setMaxLines(1);
-        weatherHighLow.setAutoSizeTextTypeUniformWithConfiguration(6, 9, 1, TypedValue.COMPLEX_UNIT_SP);
-        temperatureStack.addView(weatherHighLow, lp(-2, dp(14), 0));
-        currentValues.addView(temperatureStack, lp(-2, -1, 0));
-        current.addView(currentValues, lp(-2, 0, 1f));
-
-        weatherCurrentDescription = label("Wetter wird geladen · ☂ -- %", 9, GlassSkin.MUTED, Typeface.NORMAL);
-        weatherCurrentDescription.setGravity(Gravity.CENTER);
-        weatherCurrentDescription.setMaxLines(1);
-        weatherCurrentDescription.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        weatherCurrentDescription.setAutoSizeTextTypeUniformWithConfiguration(6, 9, 1, TypedValue.COMPLEX_UNIT_SP);
-        current.addView(weatherCurrentDescription, lp(-1, dp(16), 0));
-        card.addView(current, lp(0, -1, 1.15f));
-
-        // Aktuelles Wetter und Sonne gehören zum selben Tag, daher bewusst ohne Trennlinie.
-        LinearLayout solar = new LinearLayout(this);
-        solar.setOrientation(LinearLayout.VERTICAL);
-        solar.setGravity(Gravity.CENTER_HORIZONTAL);
-        solar.setPadding(dp(4), 0, dp(4), 0);
-
-        // Sonnenaufgang beginnt auf derselben oberen Linie wie der Ortsname.
-        // Sonnenuntergang endet unten auf Höhe der aktuellen Wetterbeschreibung.
-        TextView riseLabel = label("Sonnenaufgang", 11, GlassSkin.ACCENT, Typeface.BOLD);
-        riseLabel.setGravity(Gravity.CENTER);
-        riseLabel.setMaxLines(1);
-        riseLabel.setAutoSizeTextTypeUniformWithConfiguration(8, 11, 1, TypedValue.COMPLEX_UNIT_SP);
-        solar.addView(riseLabel, lp(-1, dp(18), 0));
-        weatherSunrise = label("--:-- Uhr", 13, GlassSkin.TEXT, Typeface.BOLD);
-        weatherSunrise.setGravity(Gravity.CENTER);
-        weatherSunrise.setMaxLines(1);
-        weatherSunrise.setAutoSizeTextTypeUniformWithConfiguration(10, 13, 1, TypedValue.COMPLEX_UNIT_SP);
-        solar.addView(weatherSunrise, lp(-1, dp(20), 0));
-
-        View sunSpacer = new View(this);
-        solar.addView(sunSpacer, lp(-1, 0, 1f));
-
-        TextView setLabel = label("Sonnenuntergang", 11, GlassSkin.ACCENT, Typeface.BOLD);
-        setLabel.setGravity(Gravity.CENTER);
-        setLabel.setMaxLines(1);
-        setLabel.setAutoSizeTextTypeUniformWithConfiguration(8, 11, 1, TypedValue.COMPLEX_UNIT_SP);
-        solar.addView(setLabel, lp(-1, dp(18), 0));
-        weatherSunset = label("--:-- Uhr", 13, GlassSkin.TEXT, Typeface.BOLD);
-        weatherSunset.setGravity(Gravity.CENTER);
-        weatherSunset.setMaxLines(1);
-        weatherSunset.setAutoSizeTextTypeUniformWithConfiguration(10, 13, 1, TypedValue.COMPLEX_UNIT_SP);
-        solar.addView(weatherSunset, lp(-1, dp(20), 0));
-        card.addView(solar, lp(0, -1, 1.08f));
-
-        addWeatherDivider(card);
-        addWeatherForecastColumn(card, 0);
-        addWeatherDivider(card);
-        addWeatherForecastColumn(card, 1);
-        addWeatherDivider(card);
-        addWeatherForecastColumn(card, 2);
-
-        LinearLayout.LayoutParams weatherCardLp = lp(-1, dp(94), 0);
-        weatherCardLp.topMargin = dp(6);
-        centerStack.addView(card, weatherCardLp);
-
-        displayedWeather = WeatherStore.load(this);
-        if (displayedWeather != null) updateWeatherPanel(displayedWeather);
-        displayedLocality = LocalityStore.load(this);
-        updateLocalityName(displayedLocality);
-    }
-
-    private void addWeatherForecastColumn(LinearLayout card, int index) {
-        LinearLayout day = new LinearLayout(this);
-        day.setOrientation(LinearLayout.VERTICAL);
-        day.setGravity(Gravity.CENTER);
-
-        weatherDayName[index] = label("--", 9, GlassSkin.ACCENT, Typeface.BOLD);
-        weatherDayName[index].setGravity(Gravity.CENTER);
-        weatherDayName[index].setMaxLines(1);
-        weatherDayName[index].setAutoSizeTextTypeUniformWithConfiguration(7, 9, 1, TypedValue.COMPLEX_UNIT_SP);
-        day.addView(weatherDayName[index], lp(-1, dp(16), 0));
-
-        weatherDayIcon[index] = weatherIcon(3);
-        LinearLayout.LayoutParams iconLp = lp(dp(28), 0, 1f);
-        iconLp.topMargin = dp(1);
-        iconLp.bottomMargin = dp(1);
-        day.addView(weatherDayIcon[index], iconLp);
-
-        weatherDayDescription[index] = label("Wetter", 7, GlassSkin.MUTED, Typeface.NORMAL);
-        weatherDayDescription[index].setGravity(Gravity.CENTER);
-        weatherDayDescription[index].setMaxLines(1);
-        weatherDayDescription[index].setEllipsize(android.text.TextUtils.TruncateAt.END);
-        weatherDayDescription[index].setAutoSizeTextTypeUniformWithConfiguration(5, 7, 1, TypedValue.COMPLEX_UNIT_SP);
-        day.addView(weatherDayDescription[index], lp(-1, dp(12), 0));
-
-        weatherDayTemperature[index] = label("↑ --°  ↓ --°", 10, GlassSkin.TEXT, Typeface.BOLD);
-        weatherDayTemperature[index].setGravity(Gravity.CENTER);
-        weatherDayTemperature[index].setMaxLines(1);
-        weatherDayTemperature[index].setAutoSizeTextTypeUniformWithConfiguration(7, 10, 1, TypedValue.COMPLEX_UNIT_SP);
-        day.addView(weatherDayTemperature[index], lp(-1, dp(17), 0));
-        card.addView(day, lp(0, -1, .68f));
-    }
-
-    private void addWeatherDivider(LinearLayout card) {
-        View divider = new View(this);
-        divider.setBackgroundColor(0x887fc9ff);
-        LinearLayout.LayoutParams dividerLp = lp(dp(1), -1, 0);
-        dividerLp.setMargins(dp(5), dp(8), dp(5), dp(8));
-        card.addView(divider, dividerLp);
-    }
-
     private void updateLocalityName(Locality locality) {
         if (weatherLocationName == null) return;
         setTextIfChanged(weatherLocationName, locality != null && locality.usable()
@@ -3106,18 +2574,6 @@ public final class MainActivity extends Activity {
         super.onResume();
         // Foreground fallback for head units that suppress automatic background service recreation.
         GermanyOfflineStore.autoResumePending(this);
-        String currentBackgroundSignature = BackgroundPreferences.signature(this);
-        if (!loadedBackgroundSignature.equals(currentBackgroundSignature) && !isFinishing()) {
-            GlassBlurCache.invalidate();
-            DiagLog.add("Hauptseite neu: Hintergrund geändert");
-            recreate();
-            return;
-        }
-        if (MbuxTheme.enabled(this) != mbuxBuilt && !isFinishing()) {
-            DiagLog.add("Hauptseite neu: Aussehen geändert");
-            recreate();
-            return;
-        }
         hideSystemUi();
         if (wakeMapRebuildPending) {
             handler.removeCallbacks(rebuildMapAfterWake);

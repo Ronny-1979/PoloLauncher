@@ -18,26 +18,14 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.lang.ref.WeakReference;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.RejectedExecutionException;
 
 public final class SettingsActivity extends Activity {
-    private static final int REQUEST_BACKGROUND_IMAGE = 73;
     private TextView homeStatus;
     private TextView mediaStatus;
-    private TextView backgroundStatus;
     private TextView gpsStatus;
     private TextView notificationStatus;
     private TextView carPlayUsageStatus;
     private String page = "";
-    private boolean backgroundChangeInFlight;
-    private final ExecutorService backgroundIo = Executors.newSingleThreadExecutor(r -> {
-        Thread thread = new Thread(r, "settings-background-io");
-        thread.setDaemon(true);
-        return thread;
-    });
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -50,7 +38,7 @@ public final class SettingsActivity extends Activity {
         if ("Tank & Verbrauch".equals(selected) || "OBD-Verbindung".equals(selected))
             selected = "Tank, Verbrauch & OBD";
         page = selected;
-        homeStatus = mediaStatus = gpsStatus = notificationStatus = backgroundStatus = carPlayUsageStatus = null;
+        homeStatus = mediaStatus = gpsStatus = notificationStatus = carPlayUsageStatus = null;
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(Color.TRANSPARENT);
         LinearLayout root = new LinearLayout(this);
@@ -63,7 +51,7 @@ public final class SettingsActivity extends Activity {
         if (page.isEmpty()) {
             addCategory(root, "Karte & GPS", "Kartenstil · Zoom · Fahrtrichtung · Offline-Karten");
             addCategory(root, "Tank, Verbrauch & OBD", "Reichweite · Reserve · Adapter");
-            addCategory(root, "Darstellung & Medien", "Hintergrund · DABdream+ · Medienzugriff · Autostart");
+            addCategory(root, "Darstellung & Medien", "DABdream+ · Medienzugriff · Autostart");
             addCategory(root, "System & Diagnose", "Standard-Launcher · Berechtigungen · Logs · Version");
         } else if (page.equals("Karte & GPS")) {
         gpsStatus = addStatusButton(root, this::requestGpsPermission);
@@ -82,30 +70,6 @@ public final class SettingsActivity extends Activity {
         fuelNote.setPadding(dp(4), dp(6), dp(4), dp(10));
         root.addView(fuelNote);
         } else if (page.equals("Darstellung & Medien")) {
-        section(root, "HINTERGRUND");
-        backgroundStatus = text("", 13, GlassSkin.MUTED, Typeface.BOLD);
-        backgroundStatus.setGravity(Gravity.CENTER_VERTICAL);
-        backgroundStatus.setPadding(dp(14), 0, dp(14), 0);
-        backgroundStatus.setBackground(GlassSkin.panel(this, false));
-        LinearLayout.LayoutParams bgStatusParams = new LinearLayout.LayoutParams(-1, dp(42));
-        bgStatusParams.topMargin = dp(5);
-        root.addView(backgroundStatus, bgStatusParams);
-        addButton(root, "Eigenes Hintergrundbild auswählen", this::selectBackgroundImage);
-        addButton(root, "Standard-Hintergrund verwenden", this::useDefaultBackground);
-        TextView bgNote = text("Du kannst ein Bild auswählen, das auf dem Radio gespeichert ist. "
-                + "Der originale blaue Glass-Hintergrund bleibt immer verfügbar. Ein ausgewähltes Bild wird in den Launcher kopiert und bleibt auch nach Neustarts erhalten.",
-                12, GlassSkin.MUTED, Typeface.NORMAL);
-        bgNote.setPadding(dp(4), dp(6), dp(4), dp(10));
-        root.addView(bgNote);
-
-        section(root, "AUSSEHEN");
-        addSwitch(root, "MBUX-Stil (neues Layout, Standard aus)", MbuxTheme.enabled(this),
-                (button, enabled) -> MbuxTheme.setEnabled(this, enabled));
-        TextView themeNote = text("Wirkt, sobald du zum Launcher zurückkehrst; die Einstellungsseiten übernehmen es beim nächsten Öffnen. Das bisherige Aussehen bleibt unverändert und kann jederzeit wieder gewählt werden.",
-                12, GlassSkin.MUTED, Typeface.NORMAL);
-        themeNote.setPadding(dp(4), dp(6), dp(4), dp(10));
-        root.addView(themeNote);
-
         section(root, "CARPLAY");
         addSwitch(root, "Nach automatischer CarPlay-Verbindung zum Launcher zurück",
                 CarPlayAutoReturn.enabled(this), (button, enabled) -> {
@@ -178,7 +142,7 @@ public final class SettingsActivity extends Activity {
                 this::navigateBack);
         refreshStatus();
         FrameLayout host = new FrameLayout(this);
-        host.addView(new GlassBackgroundView(this), new FrameLayout.LayoutParams(-1, -1));
+        host.setBackground(MbuxTheme.background(this));
         host.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
         setContentView(host);
     }
@@ -232,11 +196,6 @@ public final class SettingsActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        if (backgroundChangeInFlight) {
-            Toast.makeText(this, "Hintergrund wird noch gespeichert – bitte kurz warten",
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
         navigateBack();
     }
 
@@ -259,11 +218,6 @@ public final class SettingsActivity extends Activity {
         boolean home = isDefaultHome();
         updateStatus(homeStatus, "Standard-Launcher", home,
                 home ? "✓ Aktiv" : "⚠ Nicht als Standard festgelegt");
-        if (backgroundStatus != null) {
-            boolean custom = BackgroundPreferences.hasCustom(this);
-            backgroundStatus.setText(custom ? "Hintergrund · Eigenes Bild" : "Hintergrund · Standard Glass");
-            backgroundStatus.setTextColor(custom ? GlassSkin.ACCENT : GlassSkin.MUTED);
-        }
         boolean usage = CarPlayAutoReturn.hasUsageAccess(this);
         updateStatus(carPlayUsageStatus, "CarPlay-Automatik – Nutzungszugriff", usage,
                 usage ? "✓ Erlaubt" : "⚠ Einmal erlauben");
@@ -374,95 +328,6 @@ public final class SettingsActivity extends Activity {
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.ACCESS_COARSE_LOCATION}, 41);
         } else Toast.makeText(this, "GPS-Zugriff ist bereits erlaubt", Toast.LENGTH_SHORT).show();
-    }
-
-    private void selectBackgroundImage() {
-        if (backgroundChangeInFlight) {
-            Toast.makeText(this, "Hintergrund wird gerade verarbeitet", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        pick.addCategory(Intent.CATEGORY_OPENABLE);
-        pick.setType("image/*");
-        pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try {
-            startActivityForResult(pick, REQUEST_BACKGROUND_IMAGE);
-        } catch (Throwable error) {
-            Toast.makeText(this, "Bildauswahl konnte nicht geöffnet werden", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void useDefaultBackground() {
-        if (backgroundChangeInFlight) {
-            Toast.makeText(this, "Hintergrund wird gerade verarbeitet", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        backgroundChangeInFlight = true;
-        final android.content.Context app = getApplicationContext();
-        final WeakReference<SettingsActivity> owner = new WeakReference<>(this);
-        try {
-            backgroundIo.execute(() -> {
-                Throwable failure = null;
-                try { BackgroundPreferences.useDefault(app); }
-                catch (Throwable error) { failure = error; }
-                final Throwable result = failure;
-                SettingsActivity activity = owner.get();
-                if (activity == null) return;
-                activity.runOnUiThread(() -> activity.finishBackgroundChange(
-                        result, "Standard-Hintergrund aktiviert"));
-            });
-        } catch (RejectedExecutionException busy) {
-            backgroundChangeInFlight = false;
-            Toast.makeText(this, "Hintergrundverarbeitung ist nicht verfügbar",
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != REQUEST_BACKGROUND_IMAGE || resultCode != RESULT_OK || data == null) return;
-        Uri uri = data.getData();
-        if (uri == null || backgroundChangeInFlight) return;
-
-        backgroundChangeInFlight = true;
-        final android.content.Context app = getApplicationContext();
-        final WeakReference<SettingsActivity> owner = new WeakReference<>(this);
-        try {
-            backgroundIo.execute(() -> {
-                Throwable failure = null;
-                try { BackgroundPreferences.importFromUri(app, uri); }
-                catch (Throwable error) { failure = error; }
-                final Throwable result = failure;
-                SettingsActivity activity = owner.get();
-                if (activity == null) return;
-                activity.runOnUiThread(() -> activity.finishBackgroundChange(result,
-                        "Hintergrund gespeichert – bleibt auch nach Neustart erhalten"));
-            });
-        } catch (RejectedExecutionException busy) {
-            backgroundChangeInFlight = false;
-            Toast.makeText(this, "Hintergrundverarbeitung ist nicht verfügbar",
-                    Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void finishBackgroundChange(Throwable failure, String successMessage) {
-        backgroundChangeInFlight = false;
-        if (isFinishing() || isDestroyed()) return;
-        if (failure == null) {
-            Toast.makeText(this, successMessage, Toast.LENGTH_LONG).show();
-            recreate();
-            return;
-        }
-        DiagLog.add("Hintergrund konnte nicht gespeichert werden: "
-                + failure.getClass().getSimpleName());
-        Toast.makeText(this, "Hintergrundbild konnte nicht dauerhaft gespeichert werden",
-                Toast.LENGTH_LONG).show();
-    }
-
-    @Override protected void onDestroy() {
-        // Let a transaction that already started finish its atomic temp/backup swap.
-        backgroundIo.shutdown();
-        super.onDestroy();
     }
 
     private void addSwitch(LinearLayout root, String title, boolean checked,

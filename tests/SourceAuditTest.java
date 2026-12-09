@@ -168,13 +168,12 @@ public final class SourceAuditTest {
         requires(source("Obd2Client"), "reviveInPlace(sinceData)", "A silent OBD adapter is reset in place before reconnecting");
         requires(source("Obd2Client"), "Socket.close() hängt", "OBD diagnosis reports a hanging socket close");
         requires(source("MainActivity"), "shiftBelowBanners(compass, shift)", "Compass moves below the banners");
-        requires(source("MbuxTheme"), "getBoolean(KEY_MBUX, false)", "MBUX theme is off by default");
         requires(source("MainActivity"), "MapPreferences.radioNight(this)", "Map can follow the radio night mode (light wire)");
-        requires(source("MainActivity"), "if (MbuxTheme.enabled(this)) {", "Classic layout stays the default path");
-        requires(source("MainActivity"), "buildMapFrame(false)", "Classic layout uses the unchanged map frame");
-        requires(source("MainActivity"), "MbuxTheme.enabled(this) != mbuxBuilt", "Theme switch rebuilds the main page");
-        requires(source("GlassSkin"), "if (MbuxTheme.enabled(c)) return MbuxTheme.card(c, 22);", "Settings pages follow the MBUX theme when it is on");
-        requires(source("GlassBackgroundView"), "MbuxTheme.enabled(getContext())", "Wallpaper view draws plain black in the MBUX theme");
+        requires(source("MainActivity"), "private void buildUi() {\n        FrameLayout host = new FrameLayout(this);\n        host.setBackground(MbuxTheme.background(this));", "The main page has exactly one layout (MBUX style)");
+        forbids(source("MainActivity"), "buildGlassSidebar", "The old glass layout is gone");
+        forbids(source("MainActivity"), "BackgroundPreferences", "The wallpaper setting is gone");
+        forbids(source("SettingsActivity"), "MbuxTheme.setEnabled", "There is no theme switch any more");
+        requires(source("GlassSkin"), "return MbuxTheme.card(c, 22);", "Settings pages use the MBUX surfaces");
         requires(source("MainActivity"), "shiftBelowBanners(speedLimitSign, shift)", "Speed limit sign moves below the banners");
         requires(source("MainActivity"), "shiftBelowBanners(speedCameraAlert, shift)", "Camera alert moves below the banners");
         requires(source("GermanyOfflinePanel"), "checkClosureAhead(location)", "Closure early warning is fed by raw GPS");
@@ -291,12 +290,6 @@ public final class SourceAuditTest {
                 "Engine state is only inferred from the confirmed paired Mode3 warning state");
         forbids(source("SystemCanReceiver"), "\"doorrR\"",
                 "Lower-cased broadcast heuristic contains no unreachable mixed-case rear-right key");
-        requires(source("GlassBackgroundView"), "ImageSampling.forCenterCrop",
-                "Full wallpaper decode is memory bounded");
-        requires(source("GlassBlurCache"), "ImageSampling.forCenterCrop",
-                "Blur-source decode is memory bounded");
-        forbids(settings, "FLAG_GRANT_PERSISTABLE_URI_PERMISSION",
-                "Background picker does not request a permission it no longer persists");
         requires(manifest, "android.permission.READ_BASIC_PHONE_STATE",
                 "Android 13 network type has the basic phone-state permission");
         requires(manifest, "android.permission.PACKAGE_USAGE_STATS",
@@ -313,13 +306,6 @@ public final class SourceAuditTest {
                 "Intentional CarPlay launches suppress automatic return");
         requires(source("SettingsActivity"), "Nach automatischer CarPlay-Verbindung zum Launcher zurück",
                 "CarPlay auto-return has an explicit user switch");
-        requires(source("GlassBlurCache"), "if (cached != null && !cached.isRecycled()",
-                "Glass draw path returns the cached blur before resolving the wallpaper file");
-        String blurGet = source("GlassBlurCache").substring(
-                source("GlassBlurCache").indexOf("static synchronized Bitmap get"),
-                source("GlassBlurCache").indexOf("static synchronized void invalidate"));
-        check(blurGet.indexOf("return cached") < blurGet.indexOf("BackgroundPreferences.customFile"),
-                "Cached glass draw performs no wallpaper preference/filesystem lookup");
         String localityFetch = main.substring(main.indexOf("private void maybeRefreshLocality()"),
                 main.indexOf("private void applyLocalityResult"));
         forbids(localityFetch, "LocalityStore.save",
@@ -509,12 +495,8 @@ public final class SourceAuditTest {
                 "Asynchronous Germany renderer failure activates the fallback path");
         requires(source("MainActivity"), "new SpeedCameraAlertView(this)",
                 "Map contains a dedicated camera warning overlay");
-        requires(source("SettingsActivity"), "settings-background-io",
-                "Wallpaper file transactions run on a dedicated worker");
         check(source("SettingsActivity").split("void onBackPressed\\(\\)", -1).length - 1 == 1,
                 "SettingsActivity defines onBackPressed exactly once");
-        forbids(source("SettingsActivity"), "BackgroundPreferences.importFromUri(this, uri)",
-                "Wallpaper import never performs large copy/fsync on the UI thread");
         requires(source("DiagnosticsActivity"), "diagnosis-export",
                 "SAF diagnosis export runs on a dedicated worker");
         requires(source("SystemCanReceiver"), "MAX_TOP_LEVEL_EXTRAS = 64",
@@ -529,8 +511,6 @@ public final class SourceAuditTest {
                 "Serial frame resynchronization is iterative, not recursive");
         requires(source("HctCanbusBinderRuntime"), "if (accepted) handleCallbackFrame(raw)",
                 "Binder callback decoding runs outside the global HCT monitor");
-        requires(source("GlassBlurCache"), "Drop only our reference",
-                "Background cache invalidation never recycles a bitmap still held by a drawable");
         requires(source("OfflineMapsActivity"), "Auf Updates prüfen",
                 "Ready Germany package is updated only after an explicit user check");
         requires(source("OfflineMapsActivity"), "GermanyOfflineStore.startUpdate",
@@ -652,16 +632,10 @@ public final class SourceAuditTest {
         }
         requires(source("GlassSkin"), "static android.app.AlertDialog.Builder dialog(Context c)",
                 "Glass UI owns the dark dialog factory");
-        requires(source("FrostedGlassDrawable"), "outline.setRoundRect(bounds, radius)",
-                "Glass drawable exposes rounded outline");
         forbids(main, "info.loadIcon(pm)); } catch", "App icons are not loaded on the UI thread");
         requires(main, "iconLoader.execute(", "App icons load on a background thread");
         forbids(source("SettingsActivity"), "startActivity(new Intent(\"android.settings", "Settings screens start through the safe launcher");
         requires(source("VehiclePreferences"), "door_fl_fault", "Front-left door contact is a user setting");
-        String backgrounds = source("BackgroundPreferences");
-        requires(backgrounds, "target.renameTo(backup)", "Wallpaper import keeps the previous valid file as backup");
-        requires(backgrounds, "backup.renameTo(target)", "Failed wallpaper activation restores the previous file");
-        requires(backgrounds, "backup.renameTo(fallback)", "Interrupted wallpaper import recovers on next launch");
         // build / release hygiene
         String gradle = Files.readString(Path.of("app/build.gradle"));
         if ((weatherClient.contains("BuildConfig.VERSION_NAME")

@@ -1,36 +1,19 @@
 package de.ronny.pololauncher;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 
 /**
- * Optionales Aussehen "MBUX-Stil" (dunkles Glas, grosse Rundungen, eine Akzentfarbe).
- * Eigene Gestaltung nach dem Konzeptbild, kein Material von Mercedes-Benz. Standardmaessig aus;
- * ohne eingeschaltetes Theme wird nichts davon benutzt.
+ * Aussehen "MBUX-Stil" (dunkles Glas, grosse Rundungen, eine Akzentfarbe), das einzige Aussehen
+ * des Launchers. Eigene Gestaltung nach dem Konzeptbild, kein Material von Mercedes-Benz.
  */
 final class MbuxTheme {
     static final int ACCENT = 0xff44b0ff;
     static final int TEXT = 0xffeaf1ff;
     static final int MUTED = 0xff9fb0cf;
     static final int ON_ACCENT = 0xff04101f;
-    private static final String PREFS = "launcher_theme";
-    private static final String KEY_MBUX = "mbux";
-
     private MbuxTheme() {}
-
-    static boolean enabled(Context c) {
-        return prefs(c).getBoolean(KEY_MBUX, false);
-    }
-
-    static void setEnabled(Context c, boolean value) {
-        prefs(c).edit().putBoolean(KEY_MBUX, value).apply();
-    }
-
-    private static SharedPreferences prefs(Context c) {
-        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    }
 
     /** Hintergrund: reines Schwarz (OLED), die Karten heben sich selbst ab. */
     static Drawable background(Context c) {
