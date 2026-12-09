@@ -931,11 +931,9 @@ public final class MainActivity extends Activity {
 
         LinearLayout head = row();
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(label("Wetter · ", 11, MbuxTheme.MUTED, Typeface.BOLD), lp(-2, -1, 0));
+        head.addView(label("Wetter", 11, MbuxTheme.MUTED, Typeface.BOLD), lp(-2, -1, 0));
+        // Ortsname steht oben in der Statuszeile; das Feld bleibt nur für den Updater ungenutzt (nicht eingebaut).
         weatherLocationName = label("GPS", 11, MbuxTheme.MUTED, Typeface.BOLD);
-        weatherLocationName.setMaxLines(1);
-        weatherLocationName.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        head.addView(weatherLocationName, lp(0, -1, 1f));
         card.addView(head, lp(-1, dp(16), 0));
 
         LinearLayout now = row();

@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.196 / versionCode 277**. Basis v0.31.195.
+- MBUX-Stil: Wetter-Kachel zeigt nur noch „Wetter“, der Ortsname steht oben in der Statuszeile.
+
 - Version: **0.31.195 / versionCode 276**. Basis v0.31.194.
 - MBUX-Stil: farbige Standort-Stecknadel (rot, mit weißem Punkt) vor dem Ortsnamen in der Statuszeile.
 
