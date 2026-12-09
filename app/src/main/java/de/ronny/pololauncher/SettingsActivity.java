@@ -70,6 +70,14 @@ public final class SettingsActivity extends Activity {
         fuelNote.setPadding(dp(4), dp(6), dp(4), dp(10));
         root.addView(fuelNote);
         } else if (page.equals("Darstellung & Medien")) {
+        section(root, "DAB-KACHEL");
+        addSwitch(root, "Cover-Stil (Farbe vom Cover, großer Titel)", MbuxTheme.dabCoverStyle(this),
+                (button, enabled) -> MbuxTheme.setDabCoverStyle(this, enabled));
+        TextView dabStyleNote = text("Aus = bisherige DAB-Kachel mit Cover und LIVE-Anzeige. Wirkt, sobald du zum Launcher zurückkehrst.",
+                12, GlassSkin.MUTED, Typeface.NORMAL);
+        dabStyleNote.setPadding(dp(4), dp(6), dp(4), dp(10));
+        root.addView(dabStyleNote);
+
         section(root, "CARPLAY");
         addSwitch(root, "Nach automatischer CarPlay-Verbindung zum Launcher zurück",
                 CarPlayAutoReturn.enabled(this), (button, enabled) -> {

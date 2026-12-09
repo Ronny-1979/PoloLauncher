@@ -772,7 +772,12 @@ public final class MainActivity extends Activity {
         return button;
     }
 
+    private boolean dabCoverBuilt;
+    private LinearLayout dabCoverCard;
+
     private LinearLayout buildMbuxDabCard() {
+        dabCoverBuilt = MbuxTheme.dabCoverStyle(this);
+        if (dabCoverBuilt) return buildMbuxDabCardCover();
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(14), dp(10), dp(14), dp(8));
@@ -840,6 +845,73 @@ public final class MainActivity extends Activity {
         return card;
     }
 
+    /** DAB-Kachel im Cover-Stil: Farbe vom Cover, grosser Titel unten links, Tasten darunter, kein LIVE. */
+    private LinearLayout buildMbuxDabCardCover() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(16), dp(12), dp(16), dp(12));
+        card.setBackground(MbuxTheme.card(this, 28));
+        card.setElevation(dp(10));
+        card.setOnClickListener(v -> AppLauncher.launchDab(this));
+        dabCoverCard = card;
+        dabLive = null;
+
+        dabStation = label("DABdream+", 12, MbuxTheme.TEXT, Typeface.BOLD);
+        dabStation.setMaxLines(1);
+        dabStation.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        card.addView(dabStation, lp(-1, dp(20), 0));
+        card.addView(new View(this), lp(-1, 0, 1f));
+
+        // Das Cover selbst wird nicht gezeigt, nur seine Farbe; die View bleibt für die Aktualisierung.
+        dabArtwork = new RoundedArtworkView(this, dp(14));
+
+        dabTitle = label("Noch keine Titeldaten", 24, MbuxTheme.TEXT, Typeface.BOLD);
+        dabTitle.setMaxLines(2);
+        dabTitle.setGravity(Gravity.BOTTOM);
+        dabTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        dabTitle.setAutoSizeTextTypeUniformWithConfiguration(13, 24, 1, TypedValue.COMPLEX_UNIT_SP);
+        card.addView(dabTitle, lp(-1, dp(64), 0));
+        dabArtist = label("Interpret nicht verfügbar", 15, 0xffdde6f5, Typeface.NORMAL);
+        dabArtist.setMaxLines(1);
+        dabArtist.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        dabArtist.setAutoSizeTextTypeUniformWithConfiguration(10, 15, 1, TypedValue.COMPLEX_UNIT_SP);
+        card.addView(dabArtist, lp(-1, dp(22), 0));
+
+        LinearLayout controls = row();
+        controls.setGravity(Gravity.CENTER_VERTICAL);
+        dabPrevious = dabButton("", "Vorheriger DAB-Sender", DabControls.PREVIOUS);
+        dabPlayPause = dabButton("▶", "DAB abspielen oder pausieren", DabControls.TOGGLE);
+        dabNext = dabButton("", "Nächster DAB-Sender", DabControls.NEXT);
+        if (dabPrevious instanceof DabSkipButtonView) ((DabSkipButtonView) dabPrevious).setIconScale(0.62f);
+        if (dabNext instanceof DabSkipButtonView) ((DabSkipButtonView) dabNext).setIconScale(0.62f);
+        dabPlayPause.setTextColor(MbuxTheme.ON_ACCENT);
+        dabPlayPause.setTextSize(16);
+        mbuxRoundButton(dabPlayPause, 40, 0xffeaf1ff, controls, 0);
+        mbuxRoundButton(dabPrevious, 32, 0x29ffffff, controls, 12);
+        mbuxRoundButton(dabNext, 32, 0x29ffffff, controls, 12);
+        LinearLayout.LayoutParams controlsLp = lp(-1, dp(40), 0);
+        controlsLp.topMargin = dp(10);
+        card.addView(controls, controlsLp);
+        return card;
+    }
+
+    /** Hintergrundfarbe der Cover-Kachel aus der Durchschnittsfarbe des aktuellen Covers. */
+    private void applyDabCoverTint(Bitmap artwork) {
+        if (dabCoverCard == null) return;
+        if (artwork == null || artwork.isRecycled()) {
+            dabCoverCard.setBackground(MbuxTheme.card(this, 28));
+            return;
+        }
+        try {
+            Bitmap one = Bitmap.createScaledBitmap(artwork, 1, 1, true);
+            int pixel = one.getPixel(0, 0);
+            if (one != artwork) one.recycle();
+            dabCoverCard.setBackground(MbuxTheme.coverTint(this, pixel, 28));
+        } catch (RuntimeException ignored) {
+            dabCoverCard.setBackground(MbuxTheme.card(this, 28));
+        }
+    }
+
     private LinearLayout buildMbuxWeatherCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -847,12 +919,9 @@ public final class MainActivity extends Activity {
         card.setBackground(MbuxTheme.card(this, 28));
         card.setElevation(dp(10));
 
-        LinearLayout head = row();
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(label("Wetter", 11, MbuxTheme.MUTED, Typeface.BOLD), lp(-2, -1, 0));
-        // Ortsname steht oben in der Statuszeile; das Feld bleibt nur für den Updater ungenutzt (nicht eingebaut).
+        // Keine Überschrift; der Ortsname steht oben in der Statuszeile. Das Feld bleibt nur für den
+        // Updater ungenutzt (nicht eingebaut).
         weatherLocationName = label("GPS", 11, MbuxTheme.MUTED, Typeface.BOLD);
-        card.addView(head, lp(-1, dp(16), 0));
 
         LinearLayout now = row();
         now.setGravity(Gravity.CENTER_VERTICAL);
@@ -1834,6 +1903,7 @@ public final class MainActivity extends Activity {
                 lastDabArtwork = artwork;
                 dabArtwork.setImageBitmap(artwork);
                 dabArtwork.setVisibility(artwork == null ? View.INVISIBLE : View.VISIBLE);
+                applyDabCoverTint(artwork);
             }
             if (activityVisible) handler.postDelayed(this, 500L);
         }
@@ -2574,6 +2644,11 @@ public final class MainActivity extends Activity {
         super.onResume();
         // Foreground fallback for head units that suppress automatic background service recreation.
         GermanyOfflineStore.autoResumePending(this);
+        if (MbuxTheme.dabCoverStyle(this) != dabCoverBuilt && !isFinishing()) {
+            DiagLog.add("Hauptseite neu: DAB-Kachel-Stil geändert");
+            recreate();
+            return;
+        }
         hideSystemUi();
         if (wakeMapRebuildPending) {
             handler.removeCallbacks(rebuildMapAfterWake);
