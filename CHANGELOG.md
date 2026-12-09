@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.202 / versionCode 283**. Basis v0.31.201.
+- DAB-Kachel (Cover-Stil): Tasten mittig, Titelfeld höher (bis 3 Zeilen, bis 26 sp).
+
 - Version: **0.31.201 / versionCode 282**. Basis v0.31.200.
 - Neue Einstellung „DAB-KACHEL: Cover-Stil“ (Standard aus, Einstellungen › Darstellung & Medien): Farbe der Kachel aus dem Cover, Titel groß unten links, Tasten darunter, keine LIVE-Anzeige. Aus = bisherige DAB-Kachel.
 - Wetter-Kachel ohne Überschrift „Wetter“ (mehr Platz).

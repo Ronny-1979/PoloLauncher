@@ -16,8 +16,8 @@ android {
         ndk {
             abiFilters 'arm64-v8a', 'armeabi-v7a'
         }
-        versionCode 282
-        versionName '0.31.201'
+        versionCode 283
+        versionName '0.31.202'
     }
 
     buildFeatures {

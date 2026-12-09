@@ -865,12 +865,12 @@ public final class MainActivity extends Activity {
         // Das Cover selbst wird nicht gezeigt, nur seine Farbe; die View bleibt für die Aktualisierung.
         dabArtwork = new RoundedArtworkView(this, dp(14));
 
-        dabTitle = label("Noch keine Titeldaten", 24, MbuxTheme.TEXT, Typeface.BOLD);
-        dabTitle.setMaxLines(2);
+        dabTitle = label("Noch keine Titeldaten", 26, MbuxTheme.TEXT, Typeface.BOLD);
+        dabTitle.setMaxLines(3);
         dabTitle.setGravity(Gravity.BOTTOM);
         dabTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        dabTitle.setAutoSizeTextTypeUniformWithConfiguration(13, 24, 1, TypedValue.COMPLEX_UNIT_SP);
-        card.addView(dabTitle, lp(-1, dp(64), 0));
+        dabTitle.setAutoSizeTextTypeUniformWithConfiguration(13, 26, 1, TypedValue.COMPLEX_UNIT_SP);
+        card.addView(dabTitle, lp(-1, dp(104), 0));
         dabArtist = label("Interpret nicht verfügbar", 15, 0xffdde6f5, Typeface.NORMAL);
         dabArtist.setMaxLines(1);
         dabArtist.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -878,7 +878,7 @@ public final class MainActivity extends Activity {
         card.addView(dabArtist, lp(-1, dp(22), 0));
 
         LinearLayout controls = row();
-        controls.setGravity(Gravity.CENTER_VERTICAL);
+        controls.setGravity(Gravity.CENTER);
         dabPrevious = dabButton("", "Vorheriger DAB-Sender", DabControls.PREVIOUS);
         dabPlayPause = dabButton("▶", "DAB abspielen oder pausieren", DabControls.TOGGLE);
         dabNext = dabButton("", "Nächster DAB-Sender", DabControls.NEXT);
