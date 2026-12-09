@@ -648,7 +648,7 @@ public final class MainActivity extends Activity {
 
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
-        column.setPadding(dp(10), dp(6), dp(10), dp(10));
+        column.setPadding(dp(10), dp(6), dp(10), dp(16));
         column.addView(buildMbuxTopBar(), lp(-1, dp(38), 0));
 
         LinearLayout middle = row();

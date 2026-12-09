@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.198 / versionCode 279**. Basis v0.31.197.
+- MBUX-Stil: Kachel-Hervorhebung wieder dezenter (Verlauf und Rand), untere Leiste 6 dp weiter vom unteren Bildschirmrand.
+
 - Version: **0.31.197 / versionCode 278**. Basis v0.31.196.
 - MBUX-Stil: Standort-Stecknadel kleiner (10×14 dp) und Darstellungsfehler (dunkle Stelle im Pin) behoben.
 
