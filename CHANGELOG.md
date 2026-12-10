@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.209 / versionCode 290**. Basis v0.31.208.
+- DAB-Kachel (Cover-Stil): Senderlogo wird ganz gezeigt (FIT_CENTER) statt quadratisch beschnitten; breite Logos wie Ballermann Radio sind nicht mehr abgeschnitten.
+
 - Version: **0.31.208 / versionCode 289**. Basis v0.31.207.
 - DAB-Kachel (Cover-Stil): Titel (bis 34 sp) und Interpret (etwa 60 % davon, 10–22 sp) füllen den freien Platz; kurze Texte werden groß, lange schrumpfen weiter, nie Umbruch mitten im Wort.
 

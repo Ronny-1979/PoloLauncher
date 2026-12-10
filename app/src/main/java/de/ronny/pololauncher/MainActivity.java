@@ -862,9 +862,9 @@ public final class MainActivity extends Activity {
         LinearLayout head = row();
         head.setGravity(Gravity.CENTER_VERTICAL);
         FrameLayout coverFrame = new FrameLayout(this);
-        coverFrame.setBackground(MbuxTheme.coverBackground(this, 14));
+        // Logo ganz zeigen (nicht beschneiden), auch wenn es breiter als hoch ist; Rundung nur am Bild selbst.
         dabArtwork = new RoundedArtworkView(this, dp(14));
-        dabArtwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        dabArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
         dabArtwork.setVisibility(View.INVISIBLE);
         coverFrame.addView(dabArtwork, new FrameLayout.LayoutParams(-1, -1));
         head.addView(coverFrame, lp(dp(64), dp(64), 0));

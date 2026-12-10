@@ -176,6 +176,7 @@ public final class SourceAuditTest {
         requires(source("GlassSkin"), "return MbuxTheme.card(c, 22);", "Settings pages use the MBUX surfaces");
         requires(source("MbuxTheme"), "getBoolean(KEY_DAB_COVER, false)", "The cover-style DAB tile is off by default");
         requires(source("MainActivity"), "MbuxTheme.dominantColor(artwork)", "Cover tint uses the dominant colour, not the plain average");
+        requires(source("MainActivity"), "dabArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);", "Cover-style tile shows the whole logo instead of cropping it");
         requires(source("MainActivity"), "fitDabTexts();", "Title and artist grow to fill the free space of the cover-style DAB tile");
         requires(source("MainActivity"), "fitDabStationName();", "Long one-word station names shrink instead of breaking inside the word");
         requires(source("MainActivity"), "MbuxTheme.dabCoverStyle(this) != dabCoverBuilt", "Switching the DAB tile style rebuilds the main page");
