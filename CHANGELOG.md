@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **0.31.211 / versionCode 292**. Basis v0.31.210.
+- Fix: Das Senderlogo in der DAB-Kachel blendet nicht mehr zwischendurch aus und wieder ein, wenn derselbe Sender dasselbe Bild erneut meldet; der Farbwechsel läuft nur noch bei geänderter Farbe.
+
 - Version: **0.31.210 / versionCode 291**. Basis v0.31.209.
 - Neu: Effekte (Einstellungen › Darstellung & Medien › EFFEKTE, Standard an, sofort abschaltbar): weicher Farbwechsel der DAB-Kachel, Text/Cover blenden beim Wechsel ein, wanderndes Licht und Lichtstreifen auf der DAB-Kachel (Cover-Stil), Puls am Play-Knopf bei Wiedergabe, Tasten geben beim Drücken nach, dunkle Ränder an der Karte. Animationen laufen nur, solange der Launcher sichtbar ist.
 

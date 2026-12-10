@@ -776,6 +776,7 @@ public final class MainActivity extends Activity {
     private boolean dabCoverBuilt;
     private FrameLayout dabCoverCard;
     private android.graphics.drawable.Drawable dabBgCurrent;
+    private int dabTintColor = Integer.MIN_VALUE;
     private FxLightView dabLight;
     private android.animation.ValueAnimator dabPulse;
     private View mapVignette;
@@ -946,6 +947,8 @@ public final class MainActivity extends Activity {
                 color = 0;
             }
         }
+        if (color == dabTintColor && dabBgCurrent != null) return;
+        dabTintColor = color;
         android.graphics.drawable.Drawable next = color == 0
                 ? MbuxTheme.card(this, 28) : MbuxTheme.coverTint(this, color, 28);
         android.graphics.drawable.Drawable previous = dabBgCurrent;
@@ -2095,10 +2098,17 @@ public final class MainActivity extends Activity {
             applyFxState();
             Bitmap artwork = MediaInfo.artwork();
             if (lastDabArtwork != artwork) {
-                boolean firstArtwork = lastDabArtwork == null;
+                Bitmap previousArtwork = lastDabArtwork;
+                boolean firstArtwork = previousArtwork == null;
+                // Gleiches Bild als neues Objekt (Sender liefert dasselbe Logo erneut): kein Ausblenden.
+                boolean sameImage = previousArtwork != null && artwork != null
+                        && !previousArtwork.isRecycled() && !artwork.isRecycled()
+                        && previousArtwork.getWidth() == artwork.getWidth()
+                        && previousArtwork.getHeight() == artwork.getHeight()
+                        && previousArtwork.sameAs(artwork);
                 lastDabArtwork = artwork;
                 dabArtwork.setImageBitmap(artwork);
-                if (dabCoverBuilt && !firstArtwork && artwork != null && MbuxTheme.fxEnabled(MainActivity.this)) {
+                if (dabCoverBuilt && !firstArtwork && !sameImage && artwork != null && MbuxTheme.fxEnabled(MainActivity.this)) {
                     Fx.fadeIn(dabArtwork, dp(4));
                 }
                 dabArtwork.setVisibility(artwork == null ? View.INVISIBLE : View.VISIBLE);
