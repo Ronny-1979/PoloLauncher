@@ -586,8 +586,8 @@ public final class MainActivity extends Activity {
 
         LinearLayout right = new LinearLayout(this);
         right.setOrientation(LinearLayout.VERTICAL);
-        right.addView(buildMbuxDabCard(), lp(-1, 0, 0.67f));
-        LinearLayout.LayoutParams weatherLp = lp(-1, 0, 0.33f);
+        right.addView(buildMbuxDabCard(), lp(-1, 0, 0.74f));
+        LinearLayout.LayoutParams weatherLp = lp(-1, 0, 0.26f);
         weatherLp.topMargin = dp(10);
         right.addView(buildMbuxWeatherCard(), weatherLp);
         dashboard.addView(right, lp(0, -1, 0.29f));
@@ -867,14 +867,14 @@ public final class MainActivity extends Activity {
         dabArtwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
         dabArtwork.setVisibility(View.INVISIBLE);
         coverFrame.addView(dabArtwork, new FrameLayout.LayoutParams(-1, -1));
-        head.addView(coverFrame, lp(dp(72), dp(72), 0));
+        head.addView(coverFrame, lp(dp(64), dp(64), 0));
         dabStation = label("DABdream+", 13, MbuxTheme.TEXT, Typeface.BOLD);
         dabStation.setMaxLines(3);
         dabStation.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams stationLp = lp(0, -2, 1f);
         stationLp.leftMargin = dp(12);
         head.addView(dabStation, stationLp);
-        card.addView(head, lp(-1, dp(72), 0));
+        card.addView(head, lp(-1, dp(64), 0));
 
         // Titel und Interpret stehen mittig (waagerecht und senkrecht) zwischen Cover und Tasten.
         LinearLayout texts = new LinearLayout(this);

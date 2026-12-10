@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.206 / versionCode 287**. Basis v0.31.205.
+- DAB-Kachel höher (Anteil 0.74 statt 0.67), Wetter-Kachel niedriger (0.26 statt 0.33); Cover im Cover-Stil 64 statt 72 dp, damit Titel und Interpret komplett passen.
+
 - Version: **0.31.205 / versionCode 286**. Basis v0.31.204.
 - DAB-Kachel (Cover-Stil): Titel und Interpret auch waagerecht zentriert.
 
