@@ -907,7 +907,7 @@ public final class MainActivity extends Activity {
         texts.addView(dabTitle, titleLp);
         dabArtist = label("Interpret nicht verfügbar", 15, 0xffdde6f5, Typeface.NORMAL);
         dabArtist.setGravity(Gravity.CENTER_HORIZONTAL);
-        dabArtist.setMaxLines(1);
+        dabArtist.setMaxLines(3);
         dabArtist.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams artistLp = lp(-1, -2, 0);
         artistLp.topMargin = dp(6);
@@ -1033,9 +1033,19 @@ public final class MainActivity extends Activity {
                     .obtain(title, 0, title.length(), paint, width)
                     .setMaxLines(3).setEllipsize(android.text.TextUtils.TruncateAt.END).build();
             boolean cut = layout.getLineCount() >= 3 && layout.getEllipsisCount(layout.getLineCount() - 1) > 0;
-            float artistHeight = hasArtist
-                    ? gap + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, asp, dm) * 1.3f : 0f;
-            if ((!cut && layout.getHeight() + artistHeight <= height) || sp <= 13f) {
+            float artistHeight = 0f;
+            boolean artistCut = false;
+            if (hasArtist) {
+                android.text.TextPaint artistPaint = new android.text.TextPaint(dabArtist.getPaint());
+                artistPaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, asp, dm));
+                android.text.StaticLayout artistLayout = android.text.StaticLayout.Builder
+                        .obtain(artist, 0, artist.length(), artistPaint, width)
+                        .setMaxLines(3).setEllipsize(android.text.TextUtils.TruncateAt.END).build();
+                artistCut = artistLayout.getLineCount() >= 3
+                        && artistLayout.getEllipsisCount(artistLayout.getLineCount() - 1) > 0;
+                artistHeight = gap + artistLayout.getHeight();
+            }
+            if (((!cut && !artistCut) && layout.getHeight() + artistHeight <= height) || sp <= 13f) {
                 titleSp = sp;
                 artistSp = asp;
                 break;

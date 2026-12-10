@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **0.31.212 / versionCode 293**. Basis v0.31.211.
+- Fix DAB-Kachel (Cover-Stil): lange Interpreten werden bis zu drei Zeilen umgebrochen statt mit „…" abgeschnitten; die Schriftgrößen-Anpassung misst den Interpreten mit.
+
 - Version: **0.31.211 / versionCode 292**. Basis v0.31.210.
 - Fix: Das Senderlogo in der DAB-Kachel blendet nicht mehr zwischendurch aus und wieder ein, wenn derselbe Sender dasselbe Bild erneut meldet; der Farbwechsel läuft nur noch bei geänderter Farbe.
 
