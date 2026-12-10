@@ -35,6 +35,43 @@ final class MbuxTheme {
     }
 
     /**
+     * Vorherrschende Farbe eines Covers: Das Bild wird auf 24x24 verkleinert, Schwarz, Weiss, Grau und
+     * durchsichtige Stellen zaehlen nicht. Unter den uebrigen Pixeln gewinnt der Farbton-Bereich
+     * (12 Stufen) mit dem meisten Gewicht (Saettigung x Helligkeit). So faerbt sich auch ein
+     * tuerkises Logo auf schwarzem Grund tuerkis. Ergebnis 0 = keine brauchbare Farbe.
+     */
+    static int dominantColor(android.graphics.Bitmap image) {
+        android.graphics.Bitmap small = android.graphics.Bitmap.createScaledBitmap(image, 24, 24, true);
+        int[] px = new int[24 * 24];
+        small.getPixels(px, 0, 24, 0, 0, 24, 24);
+        if (small != image) small.recycle();
+        double[] weight = new double[12];
+        double[] red = new double[12];
+        double[] green = new double[12];
+        double[] blue = new double[12];
+        int[] count = new int[12];
+        float[] hsv = new float[3];
+        for (int p : px) {
+            if ((p >>> 24) < 128) continue;
+            Color.colorToHSV(p, hsv);
+            if (hsv[1] < 0.25f || hsv[2] < 0.2f) continue;
+            int bucket = ((int) (hsv[0] / 30f)) % 12;
+            double w = hsv[1] * hsv[2];
+            weight[bucket] += w;
+            red[bucket] += Color.red(p) * w;
+            green[bucket] += Color.green(p) * w;
+            blue[bucket] += Color.blue(p) * w;
+            count[bucket]++;
+        }
+        int best = 0;
+        for (int i = 1; i < 12; i++) if (weight[i] > weight[best]) best = i;
+        // Mindestens etwa 4 % der Flaeche, sonst ist es nur ein Farbtupfer (zum Beispiel ein kleiner Schriftzug).
+        if (count[best] < 24 || weight[best] <= 0) return 0;
+        return Color.rgb((int) (red[best] / weight[best]), (int) (green[best] / weight[best]),
+                (int) (blue[best] / weight[best]));
+    }
+
+    /**
      * Kachel mit Farbe vom Cover: aus der Durchschnittsfarbe wird ein dunkler Verlauf, darueber eine
      * Abdunklung nach unten, damit weisse Schrift lesbar bleibt. Fast graue Cover (kaum Farbe)
      * behalten die normale Karte.

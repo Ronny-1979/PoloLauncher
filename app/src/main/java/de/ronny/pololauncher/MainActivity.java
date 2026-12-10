@@ -915,20 +915,73 @@ public final class MainActivity extends Activity {
         return card;
     }
 
-    /** Hintergrundfarbe der Cover-Kachel aus der Durchschnittsfarbe des aktuellen Covers. */
+    /** Hintergrundfarbe der Cover-Kachel aus der vorherrschenden Farbe des aktuellen Covers. */
     private void applyDabCoverTint(Bitmap artwork) {
         if (dabCoverCard == null) return;
-        if (artwork == null || artwork.isRecycled()) {
-            dabCoverCard.setBackground(MbuxTheme.card(this, 28));
-            return;
+        int color = 0;
+        if (artwork != null && !artwork.isRecycled()) {
+            try {
+                color = MbuxTheme.dominantColor(artwork);
+            } catch (RuntimeException ignored) {
+                color = 0;
+            }
         }
-        try {
-            Bitmap one = Bitmap.createScaledBitmap(artwork, 1, 1, true);
-            int pixel = one.getPixel(0, 0);
-            if (one != artwork) one.recycle();
-            dabCoverCard.setBackground(MbuxTheme.coverTint(this, pixel, 28));
-        } catch (RuntimeException ignored) {
-            dabCoverCard.setBackground(MbuxTheme.card(this, 28));
+        dabCoverCard.setBackground(color == 0
+                ? MbuxTheme.card(this, 28) : MbuxTheme.coverTint(this, color, 28));
+    }
+
+    private static boolean noTrackText(String title) {
+        String t = title == null ? "" : title.trim();
+        return t.isEmpty() || t.equalsIgnoreCase("DABdream+") || t.equalsIgnoreCase("DABdream")
+                || t.equals("Noch keine Titeldaten");
+    }
+
+    private static String plain(String value) {
+        return value == null ? "" : value.toLowerCase(java.util.Locale.ROOT).replaceAll("\\s+", " ").trim();
+    }
+
+    /**
+     * Manche Sender liefern keine Titeldaten: Dann steht der Sendername im Interpret-Feld und die
+     * gemerkte Station ist noch die vom vorherigen Sender. Für den Cover-Stil wird das so geordnet:
+     * Sendername oben neben dem Cover, in der Mitte der Titel (oder "Keine Titeldaten").
+     * Rückgabe: {Sender, Titel, Interpret}.
+     */
+    private static String[] dabDisplayTexts() {
+        String station = MediaInfo.station();
+        String title = MediaInfo.title();
+        String artist = MediaInfo.artist();
+        boolean artistKnown = artist != null && !artist.trim().isEmpty()
+                && !artist.equals("Interpret nicht verfügbar");
+        if (artistKnown && noTrackText(title)) {
+            return new String[]{artist, "Keine Titeldaten", ""};
+        }
+        if (artistKnown && !plain(title).equals(plain(artist)) && plain(title).contains(plain(artist))) {
+            return new String[]{artist, title, ""};
+        }
+        return new String[]{station, title, artist};
+    }
+
+    private float dabStationSp = 13f;
+
+    /** Sendername verkleinern, bis das längste Wort in die Zeile passt (kein Abschneiden mitten im Wort). */
+    private void fitDabStationName() {
+        TextView v = dabStation;
+        CharSequence text = v == null ? null : v.getText();
+        if (text == null || text.length() == 0) return;
+        int width = v.getWidth() - v.getPaddingLeft() - v.getPaddingRight();
+        if (width <= 0) return;
+        String longest = "";
+        for (String word : text.toString().split("[\\s]+")) if (word.length() > longest.length()) longest = word;
+        android.graphics.Paint paint = new android.graphics.Paint(v.getPaint());
+        float sp = 13f;
+        while (sp > 8f) {
+            paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, getResources().getDisplayMetrics()));
+            if (paint.measureText(longest) <= width) break;
+            sp -= 0.5f;
+        }
+        if (sp != dabStationSp) {
+            dabStationSp = sp;
+            v.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         }
     }
 
@@ -1915,9 +1968,17 @@ public final class MainActivity extends Activity {
             dabWatcher.poll();
             dabControlsStatus = dabWatcher.status();
             updateDabButtons();
-            setTextIfChanged(dabStation, MediaInfo.station());
-            setTextIfChanged(dabTitle, MediaInfo.title());
-            setTextIfChanged(dabArtist, MediaInfo.artist());
+            if (dabCoverBuilt) {
+                String[] texts = dabDisplayTexts();
+                setTextIfChanged(dabStation, texts[0]);
+                setTextIfChanged(dabTitle, texts[1]);
+                setTextIfChanged(dabArtist, texts[2]);
+                fitDabStationName();
+            } else {
+                setTextIfChanged(dabStation, MediaInfo.station());
+                setTextIfChanged(dabTitle, MediaInfo.title());
+                setTextIfChanged(dabArtist, MediaInfo.artist());
+            }
             Bitmap artwork = MediaInfo.artwork();
             if (lastDabArtwork != artwork) {
                 lastDabArtwork = artwork;

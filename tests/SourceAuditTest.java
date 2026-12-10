@@ -175,6 +175,8 @@ public final class SourceAuditTest {
         forbids(source("SettingsActivity"), "MbuxTheme.setEnabled", "There is no theme switch any more");
         requires(source("GlassSkin"), "return MbuxTheme.card(c, 22);", "Settings pages use the MBUX surfaces");
         requires(source("MbuxTheme"), "getBoolean(KEY_DAB_COVER, false)", "The cover-style DAB tile is off by default");
+        requires(source("MainActivity"), "MbuxTheme.dominantColor(artwork)", "Cover tint uses the dominant colour, not the plain average");
+        requires(source("MainActivity"), "fitDabStationName();", "Long one-word station names shrink instead of breaking inside the word");
         requires(source("MainActivity"), "MbuxTheme.dabCoverStyle(this) != dabCoverBuilt", "Switching the DAB tile style rebuilds the main page");
         requires(source("MainActivity"), "shiftBelowBanners(speedLimitSign, shift)", "Speed limit sign moves below the banners");
         requires(source("MainActivity"), "shiftBelowBanners(speedCameraAlert, shift)", "Camera alert moves below the banners");

@@ -1,6 +1,11 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.207 / versionCode 288**. Basis v0.31.206.
+- DAB-Kachel (Cover-Stil): Hintergrundfarbe jetzt aus der vorherrschenden Farbe des Covers (Schwarz, Weiß, Grau und durchsichtige Stellen zählen nicht), dadurch auch bei Logos auf schwarzem Grund.
+- Sendername schrumpft, bis das längste Wort in die Zeile passt (kein „SCHLAGERPARADIE / S“ mehr).
+- Sender ohne Titeldaten: Steht der Sendername im Interpret-Feld (Titel „DABdream+“ oder Titel enthält den Namen), wird er oben neben dem Cover gezeigt statt des zuletzt gemerkten Senders; in der Mitte „Keine Titeldaten“.
+
 - Version: **0.31.206 / versionCode 287**. Basis v0.31.205.
 - DAB-Kachel höher (Anteil 0.74 statt 0.67), Wetter-Kachel niedriger (0.26 statt 0.33); Cover im Cover-Stil 64 statt 72 dp, damit Titel und Interpret komplett passen.
 
