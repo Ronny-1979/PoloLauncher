@@ -1,6 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
 
+- Version: **0.31.208 / versionCode 289**. Basis v0.31.207.
+- DAB-Kachel (Cover-Stil): Titel (bis 34 sp) und Interpret (etwa 60 % davon, 10–22 sp) füllen den freien Platz; kurze Texte werden groß, lange schrumpfen weiter, nie Umbruch mitten im Wort.
+
 - Version: **0.31.207 / versionCode 288**. Basis v0.31.206.
 - DAB-Kachel (Cover-Stil): Hintergrundfarbe jetzt aus der vorherrschenden Farbe des Covers (Schwarz, Weiß, Grau und durchsichtige Stellen zählen nicht), dadurch auch bei Logos auf schwarzem Grund.
 - Sendername schrumpft, bis das längste Wort in die Zeile passt (kein „SCHLAGERPARADIE / S“ mehr).

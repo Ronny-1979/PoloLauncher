@@ -884,17 +884,16 @@ public final class MainActivity extends Activity {
         dabTitle.setGravity(Gravity.CENTER_HORIZONTAL);
         dabTitle.setMaxLines(3);
         dabTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        dabTitle.setAutoSizeTextTypeUniformWithConfiguration(13, 24, 1, TypedValue.COMPLEX_UNIT_SP);
         LinearLayout.LayoutParams titleLp = lp(-1, -2, 0);
         texts.addView(dabTitle, titleLp);
         dabArtist = label("Interpret nicht verfügbar", 15, 0xffdde6f5, Typeface.NORMAL);
         dabArtist.setGravity(Gravity.CENTER_HORIZONTAL);
         dabArtist.setMaxLines(1);
         dabArtist.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        dabArtist.setAutoSizeTextTypeUniformWithConfiguration(10, 15, 1, TypedValue.COMPLEX_UNIT_SP);
-        LinearLayout.LayoutParams artistLp = lp(-1, dp(22), 0);
-        artistLp.topMargin = dp(2);
+        LinearLayout.LayoutParams artistLp = lp(-1, -2, 0);
+        artistLp.topMargin = dp(6);
         texts.addView(dabArtist, artistLp);
+        dabTextsBox = texts;
         card.addView(texts, lp(-1, 0, 1f));
 
         LinearLayout controls = row();
@@ -959,6 +958,56 @@ public final class MainActivity extends Activity {
             return new String[]{artist, title, ""};
         }
         return new String[]{station, title, artist};
+    }
+
+    private LinearLayout dabTextsBox;
+    private String dabFitKey = "";
+
+    /**
+     * Titel und Interpret so groß wie möglich: Titel bis 34 sp (höchstens 3 Zeilen, kein Umbruch
+     * mitten im Wort), Interpret etwa 60 % davon (10 bis 22 sp). Kurze Texte werden groß, lange
+     * schrumpfen, bis alles in den Platz zwischen Cover und Tasten passt.
+     */
+    private void fitDabTexts() {
+        LinearLayout box = dabTextsBox;
+        if (box == null || dabTitle == null || dabArtist == null) return;
+        int width = box.getWidth();
+        int height = box.getHeight();
+        if (width <= 0 || height <= 0) return;
+        String title = dabTitle.getText().toString();
+        String artist = dabArtist.getText().toString();
+        String key = title + "|" + artist + "|" + width + "x" + height;
+        if (key.equals(dabFitKey)) return;
+        dabFitKey = key;
+        boolean hasArtist = !artist.isEmpty();
+        dabArtist.setVisibility(hasArtist ? View.VISIBLE : View.GONE);
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        float gap = dp(6);
+        float titleSp = 13f;
+        float artistSp = 10f;
+        for (float sp = 34f; sp >= 13f; sp -= 1f) {
+            float asp = Math.max(10f, Math.min(22f, sp * 0.62f));
+            android.text.TextPaint paint = new android.text.TextPaint(dabTitle.getPaint());
+            paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, dm));
+            boolean wordFits = true;
+            for (String word : title.split("\\s+")) {
+                if (paint.measureText(word) > width) { wordFits = false; break; }
+            }
+            if (!wordFits && sp > 13f) continue;
+            android.text.StaticLayout layout = android.text.StaticLayout.Builder
+                    .obtain(title, 0, title.length(), paint, width)
+                    .setMaxLines(3).setEllipsize(android.text.TextUtils.TruncateAt.END).build();
+            boolean cut = layout.getLineCount() >= 3 && layout.getEllipsisCount(layout.getLineCount() - 1) > 0;
+            float artistHeight = hasArtist
+                    ? gap + TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, asp, dm) * 1.3f : 0f;
+            if ((!cut && layout.getHeight() + artistHeight <= height) || sp <= 13f) {
+                titleSp = sp;
+                artistSp = asp;
+                break;
+            }
+        }
+        dabTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, titleSp);
+        dabArtist.setTextSize(TypedValue.COMPLEX_UNIT_SP, artistSp);
     }
 
     private float dabStationSp = 13f;
@@ -1974,6 +2023,7 @@ public final class MainActivity extends Activity {
                 setTextIfChanged(dabTitle, texts[1]);
                 setTextIfChanged(dabArtist, texts[2]);
                 fitDabStationName();
+                fitDabTexts();
             } else {
                 setTextIfChanged(dabStation, MediaInfo.station());
                 setTextIfChanged(dabTitle, MediaInfo.title());
