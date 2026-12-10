@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **0.31.213 / versionCode 294**. Basis v0.31.212.
+- DAB-Kachel (Cover-Stil): Titel höchstens 3 Zeilen, Interpret höchstens 2 Zeilen; passt es nicht, wird die Schrift verkleinert. Keine Trennung mitten im Wort (Silbentrennung aus, jedes Wort muss ganz in die Zeile passen).
+
 - Version: **0.31.212 / versionCode 293**. Basis v0.31.211.
 - Fix DAB-Kachel (Cover-Stil): lange Interpreten werden bis zu drei Zeilen umgebrochen statt mit „…" abgeschnitten; die Schriftgrößen-Anpassung misst den Interpreten mit.
 

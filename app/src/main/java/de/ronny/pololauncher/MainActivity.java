@@ -902,12 +902,14 @@ public final class MainActivity extends Activity {
         dabTitle = label("Noch keine Titeldaten", 24, MbuxTheme.TEXT, Typeface.BOLD);
         dabTitle.setGravity(Gravity.CENTER_HORIZONTAL);
         dabTitle.setMaxLines(3);
+        dabTitle.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         dabTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams titleLp = lp(-1, -2, 0);
         texts.addView(dabTitle, titleLp);
         dabArtist = label("Interpret nicht verfügbar", 15, 0xffdde6f5, Typeface.NORMAL);
         dabArtist.setGravity(Gravity.CENTER_HORIZONTAL);
-        dabArtist.setMaxLines(3);
+        dabArtist.setMaxLines(2);
+        dabArtist.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         dabArtist.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams artistLp = lp(-1, -2, 0);
         artistLp.topMargin = dp(6);
@@ -1031,18 +1033,20 @@ public final class MainActivity extends Activity {
             if (!wordFits && sp > 13f) continue;
             android.text.StaticLayout layout = android.text.StaticLayout.Builder
                     .obtain(title, 0, title.length(), paint, width)
-                    .setMaxLines(3).setEllipsize(android.text.TextUtils.TruncateAt.END).build();
-            boolean cut = layout.getLineCount() >= 3 && layout.getEllipsisCount(layout.getLineCount() - 1) > 0;
+                    .setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE).build();
+            boolean cut = layout.getLineCount() > 3;
             float artistHeight = 0f;
             boolean artistCut = false;
             if (hasArtist) {
                 android.text.TextPaint artistPaint = new android.text.TextPaint(dabArtist.getPaint());
                 artistPaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, asp, dm));
+                for (String word : artist.split("\\s+")) {
+                    if (artistPaint.measureText(word) > width) { artistCut = true; break; }
+                }
                 android.text.StaticLayout artistLayout = android.text.StaticLayout.Builder
                         .obtain(artist, 0, artist.length(), artistPaint, width)
-                        .setMaxLines(3).setEllipsize(android.text.TextUtils.TruncateAt.END).build();
-                artistCut = artistLayout.getLineCount() >= 3
-                        && artistLayout.getEllipsisCount(artistLayout.getLineCount() - 1) > 0;
+                        .setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE).build();
+                if (artistLayout.getLineCount() > 2) artistCut = true;
                 artistHeight = gap + artistLayout.getHeight();
             }
             if (((!cut && !artistCut) && layout.getHeight() + artistHeight <= height) || sp <= 13f) {
