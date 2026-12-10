@@ -175,6 +175,11 @@ public final class SourceAuditTest {
         forbids(source("SettingsActivity"), "MbuxTheme.setEnabled", "There is no theme switch any more");
         requires(source("GlassSkin"), "return MbuxTheme.card(c, 22);", "Settings pages use the MBUX surfaces");
         requires(source("MbuxTheme"), "getBoolean(KEY_DAB_COVER, false)", "The cover-style DAB tile is off by default");
+        requires(source("MbuxTheme"), "getBoolean(KEY_FX, true)", "Effects are on by default so they can be tried");
+        requires(source("SettingsActivity"), "MbuxTheme.setFxEnabled", "Effects have a settings switch");
+        requires(source("MainActivity"), "Fx.press(dabPlayPause)", "DAB buttons react to touch");
+        requires(source("MainActivity"), "dabLight.setRunning(on)", "Light animation is started and stopped with the app state");
+        requires(source("MainActivity"), "mapActivityResumed = false;\n        applyFxState();", "Effects stop in onPause");
         requires(source("MainActivity"), "MbuxTheme.dominantColor(artwork)", "Cover tint uses the dominant colour, not the plain average");
         requires(source("MainActivity"), "dabArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);", "Cover-style tile shows the whole logo instead of cropping it");
         requires(source("MainActivity"), "fitDabTexts();", "Title and artist grow to fill the free space of the cover-style DAB tile");

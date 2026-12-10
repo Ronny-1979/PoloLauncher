@@ -70,6 +70,15 @@ public final class SettingsActivity extends Activity {
         fuelNote.setPadding(dp(4), dp(6), dp(4), dp(10));
         root.addView(fuelNote);
         } else if (page.equals("Darstellung & Medien")) {
+        section(root, "EFFEKTE");
+        addSwitch(root, "Effekte (weiche Übergänge, Licht, Puls)", MbuxTheme.fxEnabled(this),
+                (button, enabled) -> MbuxTheme.setFxEnabled(this, enabled));
+        TextView fxNote = text("Farbwechsel und Texte blenden weich über, Licht wandert über die DAB-Kachel, "
+                + "Tasten geben beim Drücken nach, die Karte hat dunkle Ränder. Bei Ruckeln ausschalten; wirkt sofort.",
+                12, GlassSkin.MUTED, Typeface.NORMAL);
+        fxNote.setPadding(dp(4), dp(6), dp(4), dp(10));
+        root.addView(fxNote);
+
         section(root, "DAB-KACHEL");
         addSwitch(root, "Cover-Stil (Farbe vom Cover, großer Titel)", MbuxTheme.dabCoverStyle(this),
                 (button, enabled) -> MbuxTheme.setDabCoverStyle(this, enabled));

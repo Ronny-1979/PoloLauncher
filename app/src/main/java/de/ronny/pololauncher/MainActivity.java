@@ -733,6 +733,7 @@ public final class MainActivity extends Activity {
         settings.setContentDescription("Launcher-Einstellungen");
         addOriginalAppIcon(settings, DockIconView.SETTINGS, null, dp(26));
         settings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        Fx.press(settings);
         LinearLayout.LayoutParams settingsLp = lp(dp(36), dp(36), 0);
         settingsLp.leftMargin = dp(8);
         bar.addView(settings, settingsLp);
@@ -773,9 +774,14 @@ public final class MainActivity extends Activity {
     }
 
     private boolean dabCoverBuilt;
-    private LinearLayout dabCoverCard;
+    private FrameLayout dabCoverCard;
+    private android.graphics.drawable.Drawable dabBgCurrent;
+    private FxLightView dabLight;
+    private android.animation.ValueAnimator dabPulse;
+    private View mapVignette;
+    private boolean fxRunning;
 
-    private LinearLayout buildMbuxDabCard() {
+    private android.view.ViewGroup buildMbuxDabCard() {
         dabCoverBuilt = MbuxTheme.dabCoverStyle(this);
         if (dabCoverBuilt) return buildMbuxDabCardCover();
         LinearLayout card = new LinearLayout(this);
@@ -841,6 +847,9 @@ public final class MainActivity extends Activity {
         mbuxRoundButton(dabPrevious, 32, 0x1affffff, controls, 0);
         mbuxRoundButton(dabPlayPause, 42, MbuxTheme.ACCENT, controls, 22);
         mbuxRoundButton(dabNext, 32, 0x1affffff, controls, 22);
+        Fx.press(dabPrevious);
+        Fx.press(dabPlayPause);
+        Fx.press(dabNext);
         card.addView(controls, lp(-1, dp(46), 0));
         return card;
     }
@@ -849,14 +858,23 @@ public final class MainActivity extends Activity {
      * DAB-Kachel im Cover-Stil: Farbe vom Cover, oben links das Cover mit dem Sendernamen daneben,
      * dazwischen mittig Titel und Interpret, unten mittig die Tasten (Pause zwischen Zurück und Weiter).
      */
-    private LinearLayout buildMbuxDabCardCover() {
+    private FrameLayout buildMbuxDabCardCover() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(16), dp(12), dp(16), dp(12));
-        card.setBackground(MbuxTheme.card(this, 28));
-        card.setElevation(dp(10));
-        card.setOnClickListener(v -> AppLauncher.launchDab(this));
-        dabCoverCard = card;
+        // Rahmen mit Hintergrund, Licht darunter, Inhalt darüber.
+        FrameLayout frame = new FrameLayout(this);
+        dabBgCurrent = MbuxTheme.card(this, 28);
+        frame.setBackground(dabBgCurrent);
+        frame.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+        frame.setClipToOutline(true);
+        frame.setElevation(dp(10));
+        frame.setOnClickListener(v -> AppLauncher.launchDab(this));
+        dabCoverCard = frame;
+        dabLight = new FxLightView(this);
+        dabLight.setVisibility(View.INVISIBLE);
+        frame.addView(dabLight, new FrameLayout.LayoutParams(-1, -1));
+        frame.addView(card, new FrameLayout.LayoutParams(-1, -1));
         dabLive = null;
 
         LinearLayout head = row();
@@ -911,7 +929,10 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams controlsLp = lp(-1, dp(46), 0);
         controlsLp.topMargin = dp(6);
         card.addView(controls, controlsLp);
-        return card;
+        Fx.press(dabPrevious);
+        Fx.press(dabPlayPause);
+        Fx.press(dabNext);
+        return frame;
     }
 
     /** Hintergrundfarbe der Cover-Kachel aus der vorherrschenden Farbe des aktuellen Covers. */
@@ -925,8 +946,19 @@ public final class MainActivity extends Activity {
                 color = 0;
             }
         }
-        dabCoverCard.setBackground(color == 0
-                ? MbuxTheme.card(this, 28) : MbuxTheme.coverTint(this, color, 28));
+        android.graphics.drawable.Drawable next = color == 0
+                ? MbuxTheme.card(this, 28) : MbuxTheme.coverTint(this, color, 28);
+        android.graphics.drawable.Drawable previous = dabBgCurrent;
+        dabBgCurrent = next;
+        if (previous != null && MbuxTheme.fxEnabled(this)) {
+            // Weicher Farbwechsel: nur zwischen dem letzten und dem neuen Hintergrund, nie verschachtelt.
+            android.graphics.drawable.TransitionDrawable fade =
+                    new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{previous, next});
+            dabCoverCard.setBackground(fade);
+            fade.startTransition(900);
+        } else {
+            dabCoverCard.setBackground(next);
+        }
     }
 
     private static boolean noTrackText(String title) {
@@ -1008,6 +1040,33 @@ public final class MainActivity extends Activity {
         }
         dabTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, titleSp);
         dabArtist.setTextSize(TypedValue.COMPLEX_UNIT_SP, artistSp);
+    }
+
+    /** Text ändern; im Cover-Stil mit Effekten blendet geänderter Text weich ein. */
+    private void setTextFx(TextView view, String text) {
+        if (view == null || text == null) return;
+        CharSequence current = view.getText();
+        if (current != null && current.toString().equals(text)) return;
+        boolean animate = current != null && current.length() > 0 && MbuxTheme.fxEnabled(this);
+        view.setText(text);
+        if (animate) Fx.fadeIn(view, dp(8));
+    }
+
+    /** Startet oder stoppt Licht, Puls und Kartenrand je nach Einstellung, Sichtbarkeit und Wiedergabe. */
+    private void applyFxState() {
+        boolean on = mapActivityResumed && MbuxTheme.fxEnabled(this);
+        if (mapVignette != null) mapVignette.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (dabLight != null) dabLight.setRunning(on);
+        boolean pulse = on && dabCoverBuilt && dabPlayPause != null && MediaInfo.playing();
+        if (pulse && dabPulse == null) {
+            dabPulse = Fx.pulse(dabPlayPause, dp(2), dp(12));
+            dabPulse.start();
+        } else if (!pulse && dabPulse != null) {
+            dabPulse.cancel();
+            dabPulse = null;
+            if (dabPlayPause != null) dabPlayPause.setElevation(dp(0));
+        }
+        fxRunning = on;
     }
 
     private float dabStationSp = 13f;
@@ -1347,6 +1406,9 @@ public final class MainActivity extends Activity {
             mapSurface.addView(noMap, new FrameLayout.LayoutParams(-1, -1));
         }
 
+        mapVignette = new FxVignetteView(this);
+        mapFrame.addView(mapVignette, new FrameLayout.LayoutParams(-1, -1));
+
         View mapBorder = new View(this);
         mapBorder.setBackground(MbuxTheme.border(this, 28));
         mapFrame.addView(mapBorder, new FrameLayout.LayoutParams(-1, -1));
@@ -1484,6 +1546,7 @@ public final class MainActivity extends Activity {
             showDockPicker(button, index, fallbackIcon, description, defaultPackage);
             return true;
         });
+        Fx.press(button);
         LinearLayout.LayoutParams p = lp(dp(45), dp(45), 0);
         p.topMargin = dp(5);
         bar.addView(button, p);
@@ -2019,9 +2082,9 @@ public final class MainActivity extends Activity {
             updateDabButtons();
             if (dabCoverBuilt) {
                 String[] texts = dabDisplayTexts();
-                setTextIfChanged(dabStation, texts[0]);
-                setTextIfChanged(dabTitle, texts[1]);
-                setTextIfChanged(dabArtist, texts[2]);
+                setTextFx(dabStation, texts[0]);
+                setTextFx(dabTitle, texts[1]);
+                setTextFx(dabArtist, texts[2]);
                 fitDabStationName();
                 fitDabTexts();
             } else {
@@ -2029,10 +2092,15 @@ public final class MainActivity extends Activity {
                 setTextIfChanged(dabTitle, MediaInfo.title());
                 setTextIfChanged(dabArtist, MediaInfo.artist());
             }
+            applyFxState();
             Bitmap artwork = MediaInfo.artwork();
             if (lastDabArtwork != artwork) {
+                boolean firstArtwork = lastDabArtwork == null;
                 lastDabArtwork = artwork;
                 dabArtwork.setImageBitmap(artwork);
+                if (dabCoverBuilt && !firstArtwork && artwork != null && MbuxTheme.fxEnabled(MainActivity.this)) {
+                    Fx.fadeIn(dabArtwork, dp(4));
+                }
                 dabArtwork.setVisibility(artwork == null ? View.INVISIBLE : View.VISIBLE);
                 applyDabCoverTint(artwork);
             }
@@ -2813,6 +2881,8 @@ public final class MainActivity extends Activity {
         handler.postDelayed(mapUpdateWatch, MapUpdateSchedule.SETTLE_MS);
     }
     @Override protected void onPause() {
+        mapActivityResumed = false;
+        applyFxState();
         if (lightProbe != null) lightProbe.stop();
         stopMapUpdateWatch();
         handler.removeCallbacks(startDabAutomatically);

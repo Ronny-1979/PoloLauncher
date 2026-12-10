@@ -30,6 +30,17 @@ final class MbuxTheme {
         prefs(c).edit().putBoolean(KEY_DAB_COVER, value).apply();
     }
 
+    private static final String KEY_FX = "effects";
+
+    /** Weiche Animationen und Licht (Standard an; in den Einstellungen abschaltbar). */
+    static boolean fxEnabled(Context c) {
+        return prefs(c).getBoolean(KEY_FX, true);
+    }
+
+    static void setFxEnabled(Context c, boolean value) {
+        prefs(c).edit().putBoolean(KEY_FX, value).apply();
+    }
+
     private static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
