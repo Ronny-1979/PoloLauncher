@@ -1,5 +1,7 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **0.31.214 / versionCode 295**. Basis v0.31.213, inhaltlich identisch. Der Build von v0.31.213 scheiterte in GitHub Actions nur am Maven-Download (HTTP 429 Too Many Requests); diese Version startet den Build neu.
+
 - Version: **0.31.213 / versionCode 294**. Basis v0.31.212.
 - DAB-Kachel (Cover-Stil): Titel höchstens 3 Zeilen, Interpret höchstens 2 Zeilen; passt es nicht, wird die Schrift verkleinert. Keine Trennung mitten im Wort (Silbentrennung aus, jedes Wort muss ganz in die Zeile passen).
 
