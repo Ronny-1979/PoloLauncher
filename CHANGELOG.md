@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **0.31.223 / versionCode 304**. Basis v0.31.222.
+- Wetterkachel: Trenner der Beschreibungszeile wieder wie vorher; geändert bleibt nur, dass die Zeile bei Platzmangel kleiner wird statt „…" zu zeigen.
+
 - Version: **0.31.222 / versionCode 303**. Basis v0.31.221.
 - Wetterkachel: Schriftfarbe der Beschreibungszeile wieder wie vorher (grau); die automatische Verkleinerung gegen das Abschneiden bleibt.
 
