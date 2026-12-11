@@ -19,6 +19,7 @@ final class DabLevelView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint wavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint specPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint colorSpecPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final Path path = new Path();
     private final AudioLevelTap tap = new AudioLevelTap();
@@ -53,6 +54,8 @@ final class DabLevelView extends View {
         float top = h - density * 8f - h * 0.2f;
         specPaint.setShader(new LinearGradient(0f, h - density * 8f, 0f, top,
                 0x40ffffff, 0xe0ffffff, Shader.TileMode.CLAMP));
+        colorSpecPaint.setShader(new LinearGradient(0f, h - density * 8f, 0f, top,
+                new int[]{0xff6bd36b, 0xffffd24a, 0xffff4a4a}, new float[]{0f, 0.6f, 1f}, Shader.TileMode.CLAMP));
     }
 
     void setRunning(boolean value) {
@@ -79,7 +82,7 @@ final class DabLevelView extends View {
         float dt = now - lastDraw;
         lastDraw = now;
         boolean real = tap.sawSignal();
-        if (mode == LevelMeter.MODE_SPECTRUM) {
+        if (mode == LevelMeter.MODE_SPECTRUM || mode == LevelMeter.MODE_SPECTRUM_COLOR) {
             float[] live = tap.bands();
             for (int i = 0; i < bandShown.length; i++) {
                 float target = real ? (i < live.length ? live[i] : 0f) : LevelMeter.simulated(now, i);
@@ -136,7 +139,8 @@ final class DabLevelView extends View {
             float bh = Math.max(density * 3f, bandShown[i] * maxH);
             float left = side + i * (barW + gap);
             rect.set(left, base - bh, left + barW, base);
-            canvas.drawRoundRect(rect, density * 2f, density * 2f, specPaint);
+            canvas.drawRoundRect(rect, density * 2f, density * 2f,
+                    mode == LevelMeter.MODE_SPECTRUM_COLOR ? colorSpecPaint : specPaint);
         }
     }
 

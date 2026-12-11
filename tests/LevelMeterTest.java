@@ -60,7 +60,7 @@ public final class LevelMeterTest {
         check(LevelMeter.bandsFromFft(fft, 0, 2f).length == 0, "zero bands");
         float[] lowOnly = LevelMeter.bandsFromFft(oneBin(2), 18, 2f);
         check(lowOnly[0] + lowOnly[1] + lowOnly[2] > 0f && lowOnly[17] == 0f, "low bin lands in low bands only");
-        check(LevelMeter.MODE_LABELS.length == 4, "four modes");
+        check(LevelMeter.MODE_LABELS.length == 5 && LevelMeter.MODE_SPECTRUM_COLOR == 4, "five modes incl. off");
         for (long t = 0; t < 60000; t += 37) {
             for (int c = 0; c < 2; c++) {
                 float s = LevelMeter.simulated(t, c);

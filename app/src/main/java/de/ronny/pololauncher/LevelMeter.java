@@ -5,8 +5,8 @@ final class LevelMeter {
     private LevelMeter() {}
 
     /** Darstellungen der Pegelanzeige (0 = aus). */
-    static final String[] MODE_LABELS = {"Aus", "LED-Balken links und rechts", "Spektrum unten", "Wellenform hinter dem Titel"};
-    static final int MODE_OFF = 0, MODE_BARS = 1, MODE_SPECTRUM = 2, MODE_WAVE = 3;
+    static final String[] MODE_LABELS = {"Aus", "LED-Balken links und rechts", "Spektrum unten", "Wellenform hinter dem Titel", "Spektrum farbig (grün, gelb, rot)"};
+    static final int MODE_OFF = 0, MODE_BARS = 1, MODE_SPECTRUM = 2, MODE_WAVE = 3, MODE_SPECTRUM_COLOR = 4;
     static final int SPECTRUM_BANDS = 18;
 
     /**

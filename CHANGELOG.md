@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.0.8 / versionCode 313**. Basis v1.0.7.
+- Pegelanzeige: vierte Darstellung „Spektrum farbig": dieselben 18 Bänder wie das Spektrum, aber mit Farbverlauf grün, gelb, rot von unten nach oben (wie die LED-Balken). Auswahl unter Pegelanzeige in den DAB-KACHEL-Einstellungen.
+
 - Version: **1.0.7 / versionCode 312**. Basis v1.0.6.
 - Pegelanzeige (LED-Balken): die Balken beginnen jetzt erst unterhalb von Logo und Sendername (feste Oberkante 86 dp statt 22 % der Kachelhöhe); die obersten, ausgeschalteten Segmente laufen nicht mehr neben dem Logo.
 
