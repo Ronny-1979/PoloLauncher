@@ -16,7 +16,7 @@ import android.view.View;
  */
 final class DabLevelView extends View {
     private static final int SEGMENTS = 14;
-    private static final int FAINT_ALPHA = 70;
+    private static final int FAINT_ALPHA = 90;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint wavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint specPaint = new Paint(Paint.ANTI_ALIAS_FLAG);

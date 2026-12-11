@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.1.2 / versionCode 320**. Basis v1.1.1.
+- DAB-Kachel: Auch die Play-Taste ist jetzt halbtransparent (60 % statt deckend); bei Spektrum und Spektrum farbig scheint es unter allen drei Tasten leicht durch.
+
 - Version: **1.1.1 / versionCode 319**. Basis v1.1.0.
 - Wetterkachel: Bewölkt, Nebel und Schnee haben bei Nacht eigene dunkle Verläufe (vorher zeigte „Bewölkt" auch nachts den hellen Tagesverlauf); die Wetterzeile bleibt nachts grau wie gewohnt.
 - Wetterkachel: Verläufe für Sonne, Sonne mit Wolken, Bewölkt, Nebel und Schnee am Tag deutlich dunkler (weiße Schrift vorher nur 1,6:1 bis 2,3:1, jetzt mindestens 4,5:1 am Verlaufsende); Wolken, Nebel und Sonnenglanz schwächer. Die Wetterzeile (z. B. „Bewölkt · ☂ 0 %") ist auf diesen helleren Verläufen weiß statt grau; auf Regen, Gewitter und nachts bleibt sie grau wie bisher.

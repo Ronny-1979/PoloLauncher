@@ -934,7 +934,7 @@ public final class MainActivity extends Activity {
         dabPlayPause.setTextColor(MbuxTheme.ON_ACCENT);
         dabPlayPause.setTextSize(16);
         mbuxRoundButton(dabPrevious, 36, 0x33ffffff, controls, 0);
-        mbuxRoundButton(dabPlayPause, 46, 0xffeaf1ff, controls, 12);
+        mbuxRoundButton(dabPlayPause, 46, 0x99eaf1ff, controls, 12);
         mbuxRoundButton(dabNext, 36, 0x33ffffff, controls, 12);
         LinearLayout.LayoutParams controlsLp = lp(-1, dp(46), 0);
         controlsLp.topMargin = dp(6);
@@ -942,7 +942,7 @@ public final class MainActivity extends Activity {
         Fx.press(dabPrevious);
         Fx.press(dabPlayPause);
         Fx.press(dabNext);
-        if (dabLevel != null) dabLevel.setCutouts(dabPrevious, dabNext);
+        if (dabLevel != null) dabLevel.setCutouts(dabPrevious, dabPlayPause, dabNext);
         return frame;
     }
 
