@@ -1,5 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.1.0 / versionCode 318**. Basis v1.0.12.
+- Einstellungen neu gegliedert, fünf Seiten: Karte & GPS · Tank & Fahrzeug (Tank, OBD, Fahrt-Zusammenfassung, Tankstellen, Tür-Kontakt) · Effekte & Aussehen (Cover-Stil, Pegelanzeige, Pegel-Empfindlichkeit, Abend-Dimmung) · Medien & CarPlay (DABdream-Start, Medienzugriff, CarPlay-Rückkehr) · System & Diagnose.
+- Kurze Beschriftungen, die langen Beschreibungstexte in den Einstellungen sind weg (nur Quellenangaben Tankerkönig und Straßensperrungen bleiben). Frühere Seitennamen werden weiter erkannt.
+
 - Version: **1.0.12 / versionCode 317**. Basis v1.0.11.
 - Wetterkachel: fallender Regen und Schnee sind wieder im Hintergrund (Stand wie vor v1.0.0). Die Karte zeigt weiterhin ihren eigenen Regen, Schnee und Dunst.
 

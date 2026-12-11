@@ -75,7 +75,7 @@ public final class MapSettingsActivity extends Activity {
         });
         root.addView(heightBar, barParams(45));
         heightText.setText(heightLabel(MapPreferences.buildingHeight(this)));
-        root.addView(hint("Neigung: 0° = Karte von oben, 45° ist der Standard. Gebäudehöhe: Die Offline-Daten kennen keine echten Höhen, alle Gebäude werden gleich hoch gezeichnet (0 = flach). Gebäude erscheinen ab Zoom 14. Änderungen gelten, sobald du zur Hauptseite zurückkehrst."));
+        root.addView(hint("0° = von oben, 45° ist der Standard. Gebäude erscheinen ab Zoom 14."));
         addButton(root, "3D-Werte auf Standard zurücksetzen", () -> {
             MapPreferences.setTilt(this, MapPreferences.DEFAULT_TILT);
             MapPreferences.setBuildingHeight(this, MapPreferences.DEFAULT_BUILDING_HEIGHT);
@@ -103,7 +103,6 @@ public final class MapSettingsActivity extends Activity {
             if (checked != null) MapPreferences.setMarkerStyle(this, String.valueOf(checked.getTag()));
         });
         root.addView(markers, new LinearLayout.LayoutParams(-1, -2));
-        root.addView(hint("Wie dein Auto auf der Karte markiert wird: der blaue Standard-Punkt, ein Halloween-Kürbis oder der Schlitten vom Weihnachtsmann (dreht sich mit der Fahrtrichtung). Wirkt, sobald du zur Hauptseite zurückkehrst."));
 
         section(root, "KARTENMODUS");
         activeColorMode = text("", 16, GlassSkin.GREEN, true);
@@ -115,14 +114,14 @@ public final class MapSettingsActivity extends Activity {
         addColorMode(colorModes, "Nacht", MapPreferences.COLOR_NIGHT);
         addColorMode(colorModes, "Wie Radio (Licht)", MapPreferences.COLOR_RADIO);
         root.addView(colorModes, new LinearLayout.LayoutParams(-1, dp(52)));
-        root.addView(hint("Automatisch schaltet morgens mit dem Sonnenaufgang auf Tag und abends 30 Minuten vor Sonnenuntergang auf Nacht (GPS-Position). Zusätzlich gilt Nacht, sobald das Radio-Licht an ist: So kannst du bei sehr dunklem Wetter tagsüber von Hand auf Nacht schalten. „Wie Radio (Licht)“ folgt dem Nachtmodus des Radios: Licht an = Karte Nacht, Licht aus = Karte Tag. Wirkt auf die Karte."));
+        root.addView(hint("Automatisch: Nacht nach Sonnenstand oder bei Radio-Licht an."));
         refreshColorMode();
 
         section(root, "FAHRTRICHTUNG");
         Switch heading = toggle("Fahrtrichtung oben", MapPreferences.headingUp(this));
         heading.setOnCheckedChangeListener((button, enabled) -> MapPreferences.setHeadingUp(this, enabled));
         root.addView(heading, new LinearLayout.LayoutParams(-1, dp(56)));
-        root.addView(hint("Wirkt auf die Karte. Ohne brauchbaren GPS-Kurs bleibt Norden oben."));
+        root.addView(hint("Ohne GPS-Kurs bleibt Norden oben."));
 
         section(root, "VERKEHRSWARNUNGEN");
         speedCameraAlerts = toggle("Feste Blitzer aus Offline-Karte anzeigen",
@@ -146,15 +145,12 @@ public final class MapSettingsActivity extends Activity {
         Switch closureWarn = toggle("Vorwarnung vor Sperrungen (Banner oben)", MapPreferences.closureWarning(this));
         closureWarn.setOnCheckedChangeListener((button, enabled) -> MapPreferences.setClosureWarning(this, enabled));
         root.addView(closureWarn, new LinearLayout.LayoutParams(-1, dp(56)));
-        root.addView(hint("Die Vorwarnung erscheint etwa 35 Sekunden vor einer Sperrung in Fahrtrichtung (ab ca. 5 km/h), einmal pro Sperrung, rot bei Vollsperrung, orange bei Einschränkung. Die App kennt keine Route; gewarnt wird nur, was geradeaus vor dir liegt."));
         closureHint = hint(closureHintText());
         root.addView(closureHint);
-        root.addView(hint("Vollsperrungen erscheinen rot, halbseitige Sperrungen, Sperrungen für LKW und einzelne Richtungen orange. Antippen einer Linie auf der Karte zeigt Grund, Zeitraum und Umleitung. Die Daten gelten nur für Sachsen (Bundes-, Staats-, Kreis- und teils Gemeindestraßen, ohne Tagesbaustellen) und werden bei Internet alle paar Stunden aktualisiert. Ohne Internet bleiben die zuletzt geladenen Daten. Gemeldet wird, was die Behörden eintragen; es kann verspätet oder unvollständig sein. Quelle: " + RoadClosures.SOURCE_NAME + " (CC BY 4.0)."));
+        root.addView(hint("Nur Sachsen. Quelle: " + RoadClosures.SOURCE_NAME + " (CC BY 4.0)."));
 
         section(root, "ZOOM");
-        root.addView(hint("Der Zoom richtet sich automatisch nach dem Ort: Innerorts und Außerorts werden an der GPS-Position erkannt (mit Vorausschau, schnellem Ortseingang und geglättetem Herauszoomen). Bis das Gebiet erkannt ist, gilt Zoom 16."));
 
-        root.addView(hint("Das Umschalten an der Ortsgrenze ist immer aktiv: Beim Einfahren schaltet der Zoom schnell auf Innerorts, beim tatsächlichen Verlassen zügig wieder auf Außerorts."));
 
         settlementZoomText = text("Innerorts: " + MapPreferences.settlementZoom(this), 18, GlassSkin.ACCENT, true);
         root.addView(settlementZoomText, new LinearLayout.LayoutParams(-1, dp(34)));
@@ -201,7 +197,6 @@ public final class MapSettingsActivity extends Activity {
                 GermanyOfflineStore.ready(this) ? GlassSkin.GREEN : 0xffffa06b, true);
         root.addView(offlineStatus, new LinearLayout.LayoutParams(-1, dp(38)));
         addButton(root, "Offline-Karten verwalten", () -> startActivity(new Intent(this, OfflineMapsActivity.class)));
-        root.addView(hint("Die Offline-Karten enthalten für jede gewählte Region die Basiskarte, die Straßen zum Einrasten des Standortpunkts sowie Tempolimits und feste Blitzer. Symbole für Orte (Gaststätten, Tankstellen …) erscheinen ab Zoom 14."));
 
         addButton(root, "Zurück", this::finish);
         setContentView(scroll);
@@ -239,8 +234,8 @@ public final class MapSettingsActivity extends Activity {
 
     private String speedCameraHintText() {
         if (!GermanyOfflineStore.ready(this))
-            return "Standardmäßig aus. Benötigt installierte Offline-Karten; ohne Offline-Daten werden keine Blitzer angezeigt.";
-        return "Nutzt feste OSM-Blitzer aus den installierten Offline-Karten. Ein bestätigter Treffer erscheint oben links mit Entfernung und wird im Diagnose-Log protokolliert. Daten können fehlen oder veraltet sein; Rechtslage beachten.";
+            return "Benötigt installierte Offline-Karten.";
+        return "Feste Blitzer aus den Offline-Karten. Daten können fehlen.";
     }
 
     private String offlineStatusText() {

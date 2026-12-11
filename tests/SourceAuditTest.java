@@ -128,7 +128,7 @@ public final class SourceAuditTest {
         // ---- 4. structural guards
         String main = source("MainActivity");
         String settings = source("SettingsActivity");
-        for (String category : new String[]{"Karte & GPS", "Tank, Verbrauch & OBD", "Darstellung & Medien", "System & Diagnose"})
+        for (String category : new String[]{"Karte & GPS", "Tank & Fahrzeug", "Effekte & Aussehen", "Medien & CarPlay", "System & Diagnose"})
             requires(settings, "addCategory(root, \"" + category + "\"", "Settings category " + category);
         for (String target : new String[]{"MapSettingsActivity", "RangeSettingsActivity",
                 "Obd2SettingsActivity", "DiagnosticsActivity"})
@@ -269,7 +269,7 @@ public final class SourceAuditTest {
                 "Range estimator always receives combined CAN plus OBD model");
         requires(rangeMenu, "Berechnung: CAN + OBD2", "Settings report the fixed combined model");
         String compactSettings = source("SettingsActivity");
-        requires(compactSettings, "Tank, Verbrauch & OBD", "Tank and OBD settings are grouped once");
+        requires(compactSettings, "Tank & Fahrzeug", "Tank and OBD settings are grouped once");
         forbids(compactSettings, "addCategory(root, \"OBD-Verbindung\"", "Duplicate OBD category is removed");
         forbids(compactSettings, "new Intent(this, OfflineMapsActivity.class)",
                 "Offline map management is linked only from map settings");
@@ -329,7 +329,7 @@ public final class SourceAuditTest {
                 "Main page rearms DAB after proprietary quick-start wake");
         requires(source("AppLauncher"), "CarPlayAutoReturn.markManualLaunch",
                 "Intentional CarPlay launches suppress automatic return");
-        requires(source("SettingsActivity"), "Nach automatischer CarPlay-Verbindung zum Launcher zurück",
+        requires(source("SettingsActivity"), "CarPlay: nach Verbindung zurück zum Launcher",
                 "CarPlay auto-return has an explicit user switch");
         String localityFetch = main.substring(main.indexOf("private void maybeRefreshLocality()"),
                 main.indexOf("private void applyLocalityResult"));

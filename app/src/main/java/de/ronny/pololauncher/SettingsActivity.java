@@ -35,8 +35,10 @@ public final class SettingsActivity extends Activity {
     }
 
     private void showPage(String selected) {
-        if ("Tank & Verbrauch".equals(selected) || "OBD-Verbindung".equals(selected))
-            selected = "Tank, Verbrauch & OBD";
+        // Frühere Seitennamen (gespeicherter Zustand) auf die neuen Seiten abbilden.
+        if ("Tank & Verbrauch".equals(selected) || "OBD-Verbindung".equals(selected) || "Tank, Verbrauch & OBD".equals(selected))
+            selected = "Tank & Fahrzeug";
+        else if ("Darstellung & Medien".equals(selected)) selected = "Effekte & Aussehen";
         page = selected;
         homeStatus = mediaStatus = gpsStatus = notificationStatus = carPlayUsageStatus = null;
         ScrollView scroll = new ScrollView(this);
@@ -49,121 +51,79 @@ public final class SettingsActivity extends Activity {
         root.addView(text(page.isEmpty() ? "EINSTELLUNGEN" : page, 25, GlassSkin.TEXT, Typeface.BOLD),
                 new LinearLayout.LayoutParams(-1, dp(40)));
         if (page.isEmpty()) {
-            addCategory(root, "Karte & GPS", "Kartenstil · Zoom · Fahrtrichtung · Offline-Karten");
-            addCategory(root, "Tank, Verbrauch & OBD", "Reichweite · Reserve · Adapter");
-            addCategory(root, "Darstellung & Medien", "DABdream+ · Medienzugriff · Autostart");
-            addCategory(root, "System & Diagnose", "Standard-Launcher · Berechtigungen · Logs · Version");
+            addCategory(root, "Karte & GPS");
+            addCategory(root, "Tank & Fahrzeug");
+            addCategory(root, "Effekte & Aussehen");
+            addCategory(root, "Medien & CarPlay");
+            addCategory(root, "System & Diagnose");
         } else if (page.equals("Karte & GPS")) {
-        gpsStatus = addStatusButton(root, this::requestGpsPermission);
-        addButton(root, "Kartenstil, Zoom und Fahrtrichtung",
-                () -> startActivity(new Intent(this, MapSettingsActivity.class)));
-        } else if (page.equals("Tank, Verbrauch & OBD")) {
-        addButton(root, "Tank und Reichweite", () -> startActivity(new Intent(this, RangeSettingsActivity.class)));
-        addButton(root, "OBD2-Adapter und Verbrauch", () -> startActivity(new Intent(this, Obd2SettingsActivity.class)));
-        addButton(root, "Tankstellen-Preise (Tankerkönig-Schlüssel)", this::editFuelKey);
-        addButton(root, "Tankstellen: Aktualisierung alle " + FuelPriceStore.intervalMinutes(this) + " Minuten",
-                this::chooseFuelInterval);
-        section(root, "FAHRT-ZUSAMMENFASSUNG");
-        addSwitch(root, "Nach der Fahrt Strecke, Dauer, Verbrauch und Tempo zeigen", TripStore.enabled(this),
-                (button, enabled) -> TripStore.setEnabled(this, enabled));
-        TextView tripNote = text("Sobald der Motor aus ist, erscheint beim nächsten Blick auf den Launcher eine kleine "
-                + "Karte für eine Minute (nur für Fahrten ab 500 m).", 12, GlassSkin.MUTED, Typeface.NORMAL);
-        tripNote.setPadding(dp(4), dp(6), dp(4), dp(10));
-        root.addView(tripNote);
-        TextView fuelNote = text("Zeigt E10 der Marktkauf-Tankstelle Oschatz und der HEM in Dahlen auf der Fahrzeugkachel. "
-                + "Dafür wird ein kostenloser API-Schlüssel von creativecommons.tankerkoenig.de benötigt. "
-                + "Preise: Tankerkönig / Markttransparenzstelle für Kraftstoffe (CC BY 4.0).",
-                12, GlassSkin.MUTED, Typeface.NORMAL);
-        fuelNote.setPadding(dp(4), dp(6), dp(4), dp(10));
-        root.addView(fuelNote);
-        } else if (page.equals("Darstellung & Medien")) {
-        section(root, "AUSSEHEN");
-        addSwitch(root, "Abend-Dimmung (wärmer und dunkler nach Sonnenuntergang)", MbuxTheme.eveningDim(this),
-                (button, enabled) -> MbuxTheme.setEveningDim(this, enabled));
-
-        section(root, "DAB-KACHEL");
-        addButton(root, "Pegelanzeige: " + LevelMeter.MODE_LABELS[MbuxTheme.levelMode(this)], this::chooseLevelMode);
-        addButton(root, "Pegelanzeige: Empfindlichkeit " + LevelMeter.STEP_LABELS[MbuxTheme.levelStep(this)],
-                this::chooseLevelStep);
-        TextView levelNote = text("Nur im Cover-Stil. Mit der Berechtigung \"Audio aufnehmen\" liest die App nur den Pegel der Ausgabe mit (kein Mikrofon, "
-                + "nichts wird gespeichert). Kommt vom Radio kein Signal an, bleibt die Anzeige leer.",
-                12, GlassSkin.MUTED, Typeface.NORMAL);
-        levelNote.setPadding(dp(4), dp(6), dp(4), dp(10));
-        root.addView(levelNote);
-        addSwitch(root, "Cover-Stil (Farbe vom Cover, großer Titel)", MbuxTheme.dabCoverStyle(this),
-                (button, enabled) -> MbuxTheme.setDabCoverStyle(this, enabled));
-        TextView dabStyleNote = text("Aus = bisherige DAB-Kachel mit Cover und LIVE-Anzeige. Wirkt, sobald du zum Launcher zurückkehrst.",
-                12, GlassSkin.MUTED, Typeface.NORMAL);
-        dabStyleNote.setPadding(dp(4), dp(6), dp(4), dp(10));
-        root.addView(dabStyleNote);
-
-        section(root, "CARPLAY");
-        addSwitch(root, "Nach automatischer CarPlay-Verbindung zum Launcher zurück",
-                CarPlayAutoReturn.enabled(this), (button, enabled) -> {
-                    CarPlayAutoReturn.setEnabled(this, enabled);
-                    if (enabled) {
-                        RangeTrackingService.ensureStarted(this);
-                        if (!CarPlayAutoReturn.hasUsageAccess(this)) {
-                            Toast.makeText(this,
-                                    "Bitte einmal Nutzungszugriff für Polo Launcher erlauben",
-                                    Toast.LENGTH_LONG).show();
-                            openUsageAccessSettings();
+            gpsStatus = addStatusButton(root, this::requestGpsPermission);
+            addButton(root, "Kartenstil, Zoom und Fahrtrichtung",
+                    () -> startActivity(new Intent(this, MapSettingsActivity.class)));
+        } else if (page.equals("Tank & Fahrzeug")) {
+            section(root, "TANK UND VERBRAUCH");
+            addButton(root, "Tank und Reichweite", () -> startActivity(new Intent(this, RangeSettingsActivity.class)));
+            addButton(root, "OBD2-Adapter und Verbrauch", () -> startActivity(new Intent(this, Obd2SettingsActivity.class)));
+            addSwitch(root, "Fahrt-Zusammenfassung nach dem Abstellen", TripStore.enabled(this),
+                    (button, enabled) -> TripStore.setEnabled(this, enabled));
+            section(root, "TANKSTELLEN");
+            addButton(root, "API-Schlüssel (Tankerkönig)", this::editFuelKey);
+            addButton(root, "Aktualisierung alle " + FuelPriceStore.intervalMinutes(this) + " Minuten",
+                    this::chooseFuelInterval);
+            TextView fuelNote = text("Preise: Tankerkönig / MTS-K (CC BY 4.0)", 12, GlassSkin.MUTED, Typeface.NORMAL);
+            fuelNote.setPadding(dp(4), dp(4), dp(4), dp(6));
+            root.addView(fuelNote);
+            section(root, "FAHRZEUG");
+            addSwitch(root, "Tür vorn links: Kontakt defekt",
+                    VehiclePreferences.doorFlFault(this), (button, enabled) -> VehiclePreferences.setDoorFlFault(this, enabled));
+        } else if (page.equals("Effekte & Aussehen")) {
+            section(root, "DAB-KACHEL");
+            addSwitch(root, "Cover-Stil", MbuxTheme.dabCoverStyle(this),
+                    (button, enabled) -> MbuxTheme.setDabCoverStyle(this, enabled));
+            addButton(root, "Pegelanzeige: " + LevelMeter.MODE_LABELS[MbuxTheme.levelMode(this)], this::chooseLevelMode);
+            addButton(root, "Pegel-Empfindlichkeit: " + LevelMeter.STEP_LABELS[MbuxTheme.levelStep(this)],
+                    this::chooseLevelStep);
+            section(root, "ANZEIGE");
+            addSwitch(root, "Abend-Dimmung", MbuxTheme.eveningDim(this),
+                    (button, enabled) -> MbuxTheme.setEveningDim(this, enabled));
+        } else if (page.equals("Medien & CarPlay")) {
+            section(root, "DABDREAM+");
+            addSwitch(root, "DABdream beim Start öffnen",
+                    getSharedPreferences("cockpit_media", MODE_PRIVATE).getBoolean("dab_start_and_return", false),
+                    (button, enabled) -> getSharedPreferences("cockpit_media", MODE_PRIVATE).edit()
+                            .putBoolean("dab_start_and_return", enabled).apply());
+            mediaStatus = addStatusButton(root, this::openNotificationAccessSettings);
+            section(root, "CARPLAY");
+            addSwitch(root, "CarPlay: nach Verbindung zurück zum Launcher",
+                    CarPlayAutoReturn.enabled(this), (button, enabled) -> {
+                        CarPlayAutoReturn.setEnabled(this, enabled);
+                        if (enabled) {
+                            RangeTrackingService.ensureStarted(this);
+                            if (!CarPlayAutoReturn.hasUsageAccess(this)) {
+                                Toast.makeText(this,
+                                        "Bitte einmal Nutzungszugriff für Polo Launcher erlauben",
+                                        Toast.LENGTH_LONG).show();
+                                openUsageAccessSettings();
+                            }
                         }
-                    }
-                    refreshStatus();
-                });
-        TextView carPlayNote = text(
-                "Wenn CarPlay sich selbst in den Vordergrund öffnet, wartet Polo Launcher 5 Sekunden "
-                        + "auf den Verbindungsaufbau und holt danach einmal den Launcher zurück. "
-                        + "Öffnest du CarPlay selbst über das Symbol oder Alle Apps, bleibt CarPlay im Vordergrund.",
-                12, GlassSkin.MUTED, Typeface.NORMAL);
-        carPlayNote.setPadding(dp(4), dp(6), dp(4), dp(4));
-        root.addView(carPlayNote);
-        carPlayUsageStatus = addStatusButton(root, this::openUsageAccessSettings);
-
-        section(root, "DABDREAM+ UND MEDIEN");
-        android.widget.Switch dabStartup = new android.widget.Switch(this);
-        dabStartup.setText("DABdream beim Launcher-Start öffnen und zurückkehren");
-        dabStartup.setTextSize(15);
-        dabStartup.setTextColor(GlassSkin.TEXT);
-        dabStartup.setPadding(dp(14), dp(8), dp(14), dp(8));
-        dabStartup.setBackground(GlassSkin.panel(this, false));
-        dabStartup.setChecked(getSharedPreferences("cockpit_media", MODE_PRIVATE)
-                .getBoolean("dab_start_and_return", false));
-        dabStartup.setOnCheckedChangeListener((button, enabled) ->
-                getSharedPreferences("cockpit_media", MODE_PRIVATE).edit()
-                        .putBoolean("dab_start_and_return", enabled).apply());
-        LinearLayout.LayoutParams dabParams = new LinearLayout.LayoutParams(-1, -2);
-        dabParams.topMargin = dp(6);
-        root.addView(dabStartup, dabParams);
-        TextView dabNote = text("Startet DABdream nach bestätigtem Internet einmal und kehrt nach 3 Sekunden zurück. "
-                + "Den eigenen Autostart in DABdream dafür deaktivieren.", 12, GlassSkin.MUTED, Typeface.NORMAL);
-        dabNote.setPadding(dp(4), dp(6), dp(4), dp(6));
-        root.addView(dabNote);
-        mediaStatus = addStatusButton(root,
-                this::openNotificationAccessSettings);
+                        refreshStatus();
+                    });
+            carPlayUsageStatus = addStatusButton(root, this::openUsageAccessSettings);
         } else if (page.equals("System & Diagnose")) {
-        section(root, "BERECHTIGUNGEN UND SYSTEM");
-        homeStatus = addStatusButton(root, this::requestHomeRole);
-        if (Build.VERSION.SDK_INT >= 33)
-            notificationStatus = addStatusButton(root, this::requestNotificationPermission);
-        addButton(root, "Android-Einstellungen", () -> AppLauncher.openAndroidSettings(this));
-        section(root, "FAHRZEUG UND DIAGNOSE");
-        addSwitch(root, "Tür vorn links: Kontakt defekt (Warnung ausblenden)",
-                VehiclePreferences.doorFlFault(this), (button, enabled) -> VehiclePreferences.setDoorFlFault(this, enabled));
-        section(root, "HILFE UND INFO");
-        addButton(root, "Polo-Launcher-Diagnose", () -> startActivity(new Intent(this, DiagnosticsActivity.class)));
-        TextView version = text("Polo Launcher · Version " + appVersion(), 15, GlassSkin.ACCENT, Typeface.BOLD);
-        version.setGravity(Gravity.CENTER_VERTICAL);
-        version.setPadding(dp(16), 0, dp(16), 0);
-        version.setBackground(GlassSkin.panel(this, false));
-        LinearLayout.LayoutParams versionParams = new LinearLayout.LayoutParams(-1, dp(46));
-        versionParams.topMargin = dp(5);
-        root.addView(version, versionParams);
-        TextView note = text("Launcher3 bitte installiert lassen, bis alle Funktionen auf dem Radio geprüft sind.",
-                13, GlassSkin.MUTED, Typeface.NORMAL);
-        note.setPadding(0, dp(9), 0, 0);
-        root.addView(note);
+            section(root, "BERECHTIGUNGEN");
+            homeStatus = addStatusButton(root, this::requestHomeRole);
+            if (Build.VERSION.SDK_INT >= 33)
+                notificationStatus = addStatusButton(root, this::requestNotificationPermission);
+            addButton(root, "Android-Einstellungen", () -> AppLauncher.openAndroidSettings(this));
+            section(root, "INFO");
+            addButton(root, "Polo-Launcher-Diagnose", () -> startActivity(new Intent(this, DiagnosticsActivity.class)));
+            TextView version = text("Version " + appVersion(), 15, GlassSkin.ACCENT, Typeface.BOLD);
+            version.setGravity(Gravity.CENTER_VERTICAL);
+            version.setPadding(dp(16), 0, dp(16), 0);
+            version.setBackground(GlassSkin.panel(this, false));
+            LinearLayout.LayoutParams versionParams = new LinearLayout.LayoutParams(-1, dp(46));
+            versionParams.topMargin = dp(5);
+            root.addView(version, versionParams);
         }
         addButton(root, page.isEmpty() ? "Zurück zum Launcher" : "Zurück zu den Einstellungen",
                 this::navigateBack);
@@ -174,18 +134,15 @@ public final class SettingsActivity extends Activity {
         setContentView(host);
     }
 
-    private void addCategory(LinearLayout root, String title, String description) {
-        TextView card = addButton(root, title + "  ›\n" + description, () -> showPage(title));
-        card.setTextSize(14);
-        card.setPadding(dp(14), dp(6), dp(14), dp(6));
+    private void addCategory(LinearLayout root, String title) {
+        TextView card = addButton(root, title + "  ›", () -> showPage(title));
+        card.setTextSize(16);
         card.setMinHeight(dp(54));
-        card.setLayoutParams(new LinearLayout.LayoutParams(card.getLayoutParams().width, -2));
-        ((LinearLayout.LayoutParams) card.getLayoutParams()).topMargin = dp(5);
     }
 
     private void chooseLevelMode() {
         GlassSkin.dialog(this)
-                .setTitle("Pegelanzeige an der DAB-Kachel")
+                .setTitle("Pegelanzeige")
                 .setSingleChoiceItems(LevelMeter.MODE_LABELS, MbuxTheme.levelMode(this), (d, which) -> {
                     MbuxTheme.setLevelMode(this, which);
                     if (which != LevelMeter.MODE_OFF
@@ -200,7 +157,7 @@ public final class SettingsActivity extends Activity {
 
     private void chooseLevelStep() {
         GlassSkin.dialog(this)
-                .setTitle("Empfindlichkeit der Pegelanzeige")
+                .setTitle("Pegel-Empfindlichkeit")
                 .setSingleChoiceItems(LevelMeter.STEP_LABELS, MbuxTheme.levelStep(this), (d, which) -> {
                     MbuxTheme.setLevelStep(this, which);
                     d.dismiss();
