@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **0.31.222 / versionCode 303**. Basis v0.31.221.
+- Wetterkachel: Schriftfarbe der Beschreibungszeile wieder wie vorher (grau); die automatische Verkleinerung gegen das Abschneiden bleibt.
+
 - Version: **0.31.221 / versionCode 302**. Basis v0.31.220.
 - Wetterkachel: Die Zeile „Regenschauer · ☂ 100 %" wird nicht mehr mit „…" abgeschnitten, sondern bei Platzmangel automatisch kleiner (8 bis 11 sp); kürzerer Trenner; Schrift hell statt grau auf dem Wetter-Hintergrund.
 

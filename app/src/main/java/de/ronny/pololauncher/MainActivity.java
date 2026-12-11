@@ -2746,7 +2746,7 @@ public final class MainActivity extends Activity {
                 : "☂ -- %";
         setTextIfChanged(weatherCurrentDescription,
                 WeatherForecast.description(displayedWeather.currentCode) + " · " + rain);
-        setColorIfChanged(weatherCurrentDescription, 0xfff2f6ff);
+        setColorIfChanged(weatherCurrentDescription, GlassSkin.MUTED);
         if (!weatherStatusNote.isEmpty()) {
             weatherCurrentDescription.setContentDescription("Wetterdaten: " + weatherStatusNote);
         } else {
