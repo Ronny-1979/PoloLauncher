@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.0.5 / versionCode 310**. Basis v1.0.4.
+- Tankstellen-Anzeige: Kommt von einer bereits abgefragten Tankstelle kein Preis mehr, steht dort „geschlossen" statt „--". „--" bleibt nur, solange noch nie abgefragt wurde; „Key fehlt", „offline" und „Key ungültig" bleiben wie bisher.
+
 - Version: **1.0.4 / versionCode 309**. Basis v1.0.3.
 - Pegelanzeige: Empfindlichkeit einstellbar (Einstellungen › Darstellung & Medien › DAB-KACHEL): Sehr niedrig, Niedrig, Normal (Standard, wie bisher), Hoch, Sehr hoch. Wirkt sofort.
 

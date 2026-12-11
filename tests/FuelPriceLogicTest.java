@@ -21,6 +21,11 @@ public class FuelPriceLogicTest {
         check(FuelPriceLogic.cheaper(1.759d, 1.699d) == 1, "b cheaper");
         check(FuelPriceLogic.cheaper(1.699d, 1.699d) == -1, "equal");
         check(FuelPriceLogic.cheaper(Double.NaN, 1.699d) == -1, "nan");
+        check(FuelPriceLogic.noPriceText(true, 5L, "").equals("geschlossen"), "fetched without price is closed");
+        check(FuelPriceLogic.noPriceText(true, 0L, "").equals("--"), "never fetched stays dashes");
+        check(FuelPriceLogic.noPriceText(false, 0L, "offline").equals("offline"), "no station shows note");
+        check(FuelPriceLogic.noPriceText(false, 0L, "").equals("--") && FuelPriceLogic.noPriceText(false, 0L, null).equals("--"), "no station no note");
+        check(!FuelPriceLogic.hasPrice(Double.NaN) && !FuelPriceLogic.hasPrice(0d) && FuelPriceLogic.hasPrice(1.74d), "hasPrice");
         System.out.println(fails == 0 ? "FuelPriceLogicTest OK" : "FuelPriceLogicTest FAILED");
         if (fails != 0) System.exit(1);
     }

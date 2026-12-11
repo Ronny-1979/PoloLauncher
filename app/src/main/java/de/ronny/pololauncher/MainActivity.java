@@ -2655,9 +2655,9 @@ public final class MainActivity extends Activity {
             int color = GlassSkin.TEXT;
             long age = WeatherStore.wallTimeMs() - FuelPriceStore.fetchedAt(this, i);
             if (noKey) { text = "Key fehlt"; color = GlassSkin.MUTED; }
-            else if (Double.isNaN(prices[i])) {
-                text = FuelPriceStore.stationId(this, i).isEmpty() && !FuelPriceStore.note(this).isEmpty()
-                        ? FuelPriceStore.note(this) : "--";
+            else if (!FuelPriceLogic.hasPrice(prices[i])) {
+                text = FuelPriceLogic.noPriceText(!FuelPriceStore.stationId(this, i).isEmpty(),
+                        FuelPriceStore.fetchedAt(this, i), FuelPriceStore.note(this));
                 color = GlassSkin.MUTED;
             } else if (!FuelPriceStore.open(this, i)) { text = "geschlossen"; color = GlassSkin.MUTED; }
             else {

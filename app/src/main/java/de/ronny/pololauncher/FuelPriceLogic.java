@@ -30,6 +30,17 @@ final class FuelPriceLogic {
         return String.format(Locale.GERMANY, "%.2f €", cut);
     }
 
+    static boolean hasPrice(double euro) { return euro > 0.5d && euro < 10d; }
+
+    /**
+     * Text, wenn kein gültiger Preis vorliegt: Wurde die Tankstelle schon einmal abgefragt und kommt kein Preis
+     * mehr, gilt sie als geschlossen; ohne Tankstelle zeigt sich die Notiz (z. B. "offline"), sonst "--".
+     */
+    static String noPriceText(boolean hasStationId, long fetchedAtMs, String note) {
+        if (!hasStationId) return note == null || note.isEmpty() ? "--" : note;
+        return fetchedAtMs > 0L ? "geschlossen" : "--";
+    }
+
     /** Index of the cheaper station among valid prices, or -1 if fewer than two valid prices / equal. */
     static int cheaper(double a, double b) {
         boolean va = a > 0.5d && a < 10d, vb = b > 0.5d && b < 10d;
