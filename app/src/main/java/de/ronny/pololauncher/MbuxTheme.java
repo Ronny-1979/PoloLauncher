@@ -40,6 +40,14 @@ final class MbuxTheme {
 
     static void setLevelMeter(Context c, boolean value) { prefs(c).edit().putBoolean("level_meter", value).apply(); }
 
+    /** Empfindlichkeitsstufe der Pegelanzeige (0 = sehr niedrig ... 4 = sehr hoch). */
+    static int levelStep(Context c) {
+        int s = prefs(c).getInt("level_step", LevelMeter.DEFAULT_STEP);
+        return Math.max(0, Math.min(LevelMeter.STEP_LABELS.length - 1, s));
+    }
+
+    static void setLevelStep(Context c, int step) { prefs(c).edit().putInt("level_step", step).apply(); }
+
     /** Weiche Animationen und Licht sind immer an (kein Schalter mehr). */
     static boolean fxEnabled(Context c) {
         return true;

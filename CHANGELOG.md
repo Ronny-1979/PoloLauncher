@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.0.4 / versionCode 309**. Basis v1.0.3.
+- Pegelanzeige: Empfindlichkeit einstellbar (Einstellungen › Darstellung & Medien › DAB-KACHEL): Sehr niedrig, Niedrig, Normal (Standard, wie bisher), Hoch, Sehr hoch. Wirkt sofort.
+
 - Version: **1.0.3 / versionCode 308**. Basis v1.0.2.
 - Pegelanzeige: unterstes Segment ragt nicht mehr in die Rundung der Kachel (Balken enden höher und sitzen etwas weiter innen).
 

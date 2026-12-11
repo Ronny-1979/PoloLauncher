@@ -14,6 +14,9 @@ final class AudioLevelTap {
     private Visualizer visualizer;
     private volatile float level;
     private volatile boolean sawSignal;
+    private volatile float gain = LevelMeter.gainForStep(LevelMeter.DEFAULT_STEP);
+
+    void setGain(float value) { gain = value; }
 
     boolean start(Context context) {
         if (visualizer != null) return true;
@@ -24,7 +27,7 @@ final class AudioLevelTap {
             v.setCaptureSize(Visualizer.getCaptureSizeRange()[0]);
             v.setDataCaptureListener(new Visualizer.OnDataCaptureListener() {
                 @Override public void onWaveFormDataCapture(Visualizer vis, byte[] wave, int samplingRate) {
-                    level = LevelMeter.levelFromWaveform(wave);
+                    level = LevelMeter.levelFromWaveform(wave, gain);
                     if (LevelMeter.hasSignal(wave)) sawSignal = true;
                 }
                 @Override public void onFftDataCapture(Visualizer vis, byte[] fft, int samplingRate) {}

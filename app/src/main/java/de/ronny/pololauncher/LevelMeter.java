@@ -4,8 +4,21 @@ package de.ronny.pololauncher;
 final class LevelMeter {
     private LevelMeter() {}
 
-    /** Effektivwert einer 8-Bit-Wellenform des Visualizers (unsigned, Mitte 128), skaliert auf 0..1. */
+    /** Empfindlichkeitsstufen der Anzeige (Verstärkung); Standard ist {@link #DEFAULT_STEP}. */
+    static final String[] STEP_LABELS = {"Sehr niedrig", "Niedrig", "Normal", "Hoch", "Sehr hoch"};
+    static final float[] STEP_GAINS = {1.2f, 1.6f, 2.0f, 2.6f, 3.2f};
+    static final int DEFAULT_STEP = 2;
+
+    static float gainForStep(int step) {
+        return STEP_GAINS[Math.max(0, Math.min(STEP_GAINS.length - 1, step))];
+    }
+
     static float levelFromWaveform(byte[] wave) {
+        return levelFromWaveform(wave, gainForStep(DEFAULT_STEP));
+    }
+
+    /** Effektivwert einer 8-Bit-Wellenform des Visualizers (unsigned, Mitte 128), skaliert auf 0..1. */
+    static float levelFromWaveform(byte[] wave, float gain) {
         if (wave == null || wave.length == 0) return 0f;
         double sum = 0d;
         for (byte b : wave) {
@@ -13,7 +26,7 @@ final class LevelMeter {
             sum += v * v;
         }
         double rms = Math.sqrt(sum / wave.length);
-        return (float) Math.max(0d, Math.min(1d, Math.pow(Math.min(1d, rms * 2.0d), 1.2d)));
+        return (float) Math.max(0d, Math.min(1d, Math.pow(Math.min(1d, rms * gain), 1.2d)));
     }
 
     /** Ist die Wellenform mehr als nur Stille (Rauschen um die Mitte)? */

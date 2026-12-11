@@ -93,6 +93,8 @@ public final class SettingsActivity extends Activity {
                 12, GlassSkin.MUTED, Typeface.NORMAL);
         levelNote.setPadding(dp(4), dp(6), dp(4), dp(10));
         root.addView(levelNote);
+        addButton(root, "Pegelanzeige: Empfindlichkeit " + LevelMeter.STEP_LABELS[MbuxTheme.levelStep(this)],
+                this::chooseLevelStep);
         addSwitch(root, "Cover-Stil (Farbe vom Cover, großer Titel)", MbuxTheme.dabCoverStyle(this),
                 (button, enabled) -> MbuxTheme.setDabCoverStyle(this, enabled));
         TextView dabStyleNote = text("Aus = bisherige DAB-Kachel mit Cover und LIVE-Anzeige. Wirkt, sobald du zum Launcher zurückkehrst.",
@@ -184,6 +186,18 @@ public final class SettingsActivity extends Activity {
         card.setMinHeight(dp(54));
         card.setLayoutParams(new LinearLayout.LayoutParams(card.getLayoutParams().width, -2));
         ((LinearLayout.LayoutParams) card.getLayoutParams()).topMargin = dp(5);
+    }
+
+    private void chooseLevelStep() {
+        GlassSkin.dialog(this)
+                .setTitle("Empfindlichkeit der Pegelanzeige")
+                .setSingleChoiceItems(LevelMeter.STEP_LABELS, MbuxTheme.levelStep(this), (d, which) -> {
+                    MbuxTheme.setLevelStep(this, which);
+                    d.dismiss();
+                    showPage(page);
+                })
+                .setNegativeButton("Abbrechen", null)
+                .show();
     }
 
     private void chooseFuelInterval() {

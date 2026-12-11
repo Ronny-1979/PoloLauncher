@@ -1161,6 +1161,7 @@ public final class MainActivity extends Activity {
     private void applyFxState() {
         boolean on = mapActivityResumed && MbuxTheme.fxEnabled(this);
         if (dabLight != null) dabLight.setRunning(on);
+        if (dabLevel != null) dabLevel.setGain(LevelMeter.gainForStep(MbuxTheme.levelStep(this)));
         if (dabLevel != null) dabLevel.setRunning(on && dabCoverBuilt && MbuxTheme.levelMeter(this) && MediaInfo.playing());
         if (weatherBackground != null) weatherBackground.setRunning(on);
         if (mapWeatherOverlay != null) mapWeatherOverlay.setRunning(on);

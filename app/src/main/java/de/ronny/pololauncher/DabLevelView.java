@@ -28,6 +28,8 @@ final class DabLevelView extends View {
         setVisibility(INVISIBLE);
     }
 
+    void setGain(float gain) { tap.setGain(gain); }
+
     void setRunning(boolean value) {
         if (running == value) return;
         running = value;

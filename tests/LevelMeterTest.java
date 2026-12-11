@@ -33,6 +33,11 @@ public final class LevelMeterTest {
         check(LevelMeter.segmentColor(10, 14) == 0xffffd24a, "upper yellow");
         check(LevelMeter.segmentColor(13, 14) == 0xffff4a4a, "top red");
 
+        check(LevelMeter.gainForStep(-5) == 1.2f && LevelMeter.gainForStep(99) == 3.2f, "step is clamped");
+        check(LevelMeter.gainForStep(LevelMeter.DEFAULT_STEP) == 2.0f, "default step keeps previous gain");
+        check(LevelMeter.STEP_LABELS.length == LevelMeter.STEP_GAINS.length, "labels match gains");
+        check(LevelMeter.levelFromWaveform(mid, 1.2f) < LevelMeter.levelFromWaveform(mid, 3.2f), "higher gain gives higher level");
+        check(LevelMeter.levelFromWaveform(mid) == LevelMeter.levelFromWaveform(mid, 2.0f), "default overload uses default gain");
         for (long t = 0; t < 60000; t += 37) {
             for (int c = 0; c < 2; c++) {
                 float s = LevelMeter.simulated(t, c);
