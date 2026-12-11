@@ -13,6 +13,7 @@ import android.media.audiofx.Visualizer;
 final class AudioLevelTap {
     private Visualizer visualizer;
     private volatile float level;
+    private volatile float[] bands = new float[LevelMeter.SPECTRUM_BANDS];
     private volatile boolean sawSignal;
     private volatile float gain = LevelMeter.gainForStep(LevelMeter.DEFAULT_STEP);
 
@@ -24,14 +25,16 @@ final class AudioLevelTap {
         try {
             Visualizer v = new Visualizer(0);
             v.setEnabled(false);
-            v.setCaptureSize(Visualizer.getCaptureSizeRange()[0]);
+            v.setCaptureSize(Math.min(Visualizer.getCaptureSizeRange()[1], Math.max(Visualizer.getCaptureSizeRange()[0], 256)));
             v.setDataCaptureListener(new Visualizer.OnDataCaptureListener() {
                 @Override public void onWaveFormDataCapture(Visualizer vis, byte[] wave, int samplingRate) {
                     level = LevelMeter.levelFromWaveform(wave, gain);
                     if (LevelMeter.hasSignal(wave)) sawSignal = true;
                 }
-                @Override public void onFftDataCapture(Visualizer vis, byte[] fft, int samplingRate) {}
-            }, Visualizer.getMaxCaptureRate() / 2, true, false);
+                @Override public void onFftDataCapture(Visualizer vis, byte[] fft, int samplingRate) {
+                    bands = LevelMeter.bandsFromFft(fft, LevelMeter.SPECTRUM_BANDS, gain);
+                }
+            }, Visualizer.getMaxCaptureRate() / 2, true, true);
             v.setEnabled(true);
             visualizer = v;
             return true;
@@ -50,6 +53,8 @@ final class AudioLevelTap {
     }
 
     float level() { return level; }
+
+    float[] bands() { return bands; }
 
     /** Mindestens einmal kam echter Ton an (nicht nur Stille). */
     boolean sawSignal() { return sawSignal; }

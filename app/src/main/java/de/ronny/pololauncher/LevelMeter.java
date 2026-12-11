@@ -4,6 +4,38 @@ package de.ronny.pololauncher;
 final class LevelMeter {
     private LevelMeter() {}
 
+    /** Darstellungen der Pegelanzeige (0 = aus). */
+    static final String[] MODE_LABELS = {"Aus", "LED-Balken links und rechts", "Spektrum unten", "Wellenform hinter dem Titel"};
+    static final int MODE_OFF = 0, MODE_BARS = 1, MODE_SPECTRUM = 2, MODE_WAVE = 3;
+    static final int SPECTRUM_BANDS = 18;
+
+    /**
+     * Gruppiert die FFT-Daten des Visualizers (Paare aus Real- und Imaginärteil, erstes Paar = Gleichanteil und
+     * Nyquist) in {@code bands} Bänder mit logarithmischer Breite, je Band 0..1. Nicht kalibriert; die Höhen
+     * werden leicht angehoben, weil Musik dort weniger Energie hat.
+     */
+    static float[] bandsFromFft(byte[] fft, int bands, float gain) {
+        float[] out = new float[Math.max(0, bands)];
+        if (fft == null || fft.length < 8 || bands <= 0) return out;
+        int bins = fft.length / 2 - 1;
+        int start = 1;
+        for (int b = 0; b < bands; b++) {
+            int end = (int) Math.round(Math.pow(bins, (b + 1) / (double) bands));
+            if (end <= start) end = start + 1;
+            if (end > bins + 1) end = bins + 1;
+            double peak = 0d;
+            for (int k = start; k < end && 2 * k + 1 < fft.length; k++) {
+                double re = fft[2 * k], im = fft[2 * k + 1];
+                peak = Math.max(peak, Math.sqrt(re * re + im * im));
+            }
+            double tilt = 1d + 1.2d * b / Math.max(1, bands - 1);
+            double v = peak / 90d * (gain / 2d) * tilt;
+            out[b] = (float) Math.max(0d, Math.min(1d, Math.pow(Math.min(1d, v), 0.9d)));
+            start = Math.max(start, Math.min(end, bins));
+        }
+        return out;
+    }
+
     /** Empfindlichkeitsstufen der Anzeige (Verstärkung); Standard ist {@link #DEFAULT_STEP}. */
     static final String[] STEP_LABELS = {"Sehr niedrig", "Niedrig", "Normal", "Hoch", "Sehr hoch"};
     static final float[] STEP_GAINS = {1.2f, 1.6f, 2.0f, 2.6f, 3.2f};

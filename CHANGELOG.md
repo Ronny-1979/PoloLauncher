@@ -1,5 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.0.6 / versionCode 311**. Basis v1.0.5.
+- Pegelanzeige: zwei weitere Darstellungen neben den LED-Balken: Spektrum unten (18 Bänder, echte Frequenzbänder aus dem Visualizer, sonst Animation) und Wellenform hinter dem Titel. Auswahl in Einstellungen › Darstellung & Medien › DAB-KACHEL › Pegelanzeige: Aus, LED-Balken, Spektrum, Wellenform. Die frühere Ein/Aus-Einstellung wird als „LED-Balken" übernommen.
+- Die Empfindlichkeit gilt für alle drei Darstellungen.
+
 - Version: **1.0.5 / versionCode 310**. Basis v1.0.4.
 - Tankstellen-Anzeige: Kommt von einer bereits abgefragten Tankstelle kein Preis mehr, steht dort „geschlossen" statt „--". „--" bleibt nur, solange noch nie abgefragt wurde; „Key fehlt", „offline" und „Key ungültig" bleiben wie bisher.
 

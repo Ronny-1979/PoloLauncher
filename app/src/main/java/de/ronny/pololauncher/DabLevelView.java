@@ -2,33 +2,58 @@ package de.ronny.pololauncher;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.os.SystemClock;
 import android.view.View;
 
 /**
- * Pegelanzeige für die DAB-Kachel: je ein LED-Balken links und rechts am Rand (grün, gelb, rot).
- * Zeigt den echten Pegel, sobald der Visualizer Ton liefert, sonst eine Animation, solange Musik spielt.
+ * Pegelanzeige für die DAB-Kachel in drei Darstellungen: LED-Balken links und rechts, Spektrum unten oder
+ * Wellenform hinter dem Titel. Zeigt echten Pegel, sobald der Visualizer Ton liefert, sonst eine Animation.
  */
 final class DabLevelView extends View {
     private static final int SEGMENTS = 14;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint wavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint specPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
+    private final Path path = new Path();
     private final AudioLevelTap tap = new AudioLevelTap();
     private final float[] shown = new float[2];
+    private final float[] bandShown = new float[LevelMeter.SPECTRUM_BANDS];
     private final float density;
+    private int mode = LevelMeter.MODE_BARS;
     private boolean running;
     private long lastDraw;
+    private float waveLevel;
 
     DabLevelView(Context context) {
         super(context);
         density = context.getResources().getDisplayMetrics().density;
         setWillNotDraw(false);
         setVisibility(INVISIBLE);
+        wavePaint.setStyle(Paint.Style.STROKE);
+        wavePaint.setStrokeWidth(density * 2f);
+        wavePaint.setColor(0xa0ffffff);
     }
 
     void setGain(float gain) { tap.setGain(gain); }
+
+    void setMode(int value) {
+        if (mode == value) return;
+        mode = value;
+        postInvalidateOnAnimation();
+    }
+
+    @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        float top = h - density * 8f - h * 0.2f;
+        specPaint.setShader(new LinearGradient(0f, h - density * 8f, 0f, top,
+                0x40ffffff, 0xe0ffffff, Shader.TileMode.CLAMP));
+    }
 
     void setRunning(boolean value) {
         if (running == value) return;
@@ -42,6 +67,8 @@ final class DabLevelView extends View {
             tap.stop();
             shown[0] = 0f;
             shown[1] = 0f;
+            waveLevel = 0f;
+            java.util.Arrays.fill(bandShown, 0f);
             setVisibility(INVISIBLE);
         }
     }
@@ -52,10 +79,28 @@ final class DabLevelView extends View {
         float dt = now - lastDraw;
         lastDraw = now;
         boolean real = tap.sawSignal();
-        for (int ch = 0; ch < 2; ch++) {
-            float target = real ? tap.level() : LevelMeter.simulated(now, ch);
-            shown[ch] = LevelMeter.follow(shown[ch], target, dt);
+        if (mode == LevelMeter.MODE_SPECTRUM) {
+            float[] live = tap.bands();
+            for (int i = 0; i < bandShown.length; i++) {
+                float target = real ? (i < live.length ? live[i] : 0f) : LevelMeter.simulated(now, i);
+                bandShown[i] = LevelMeter.follow(bandShown[i], target, dt);
+            }
+            drawSpectrum(canvas);
+        } else if (mode == LevelMeter.MODE_WAVE) {
+            float target = real ? tap.level() : (LevelMeter.simulated(now, 0) + LevelMeter.simulated(now, 1)) / 2f;
+            waveLevel = LevelMeter.follow(waveLevel, target, dt);
+            drawWave(canvas, now);
+        } else if (mode == LevelMeter.MODE_BARS) {
+            for (int ch = 0; ch < 2; ch++) {
+                float target = real ? tap.level() : LevelMeter.simulated(now, ch);
+                shown[ch] = LevelMeter.follow(shown[ch], target, dt);
+            }
+            drawBars(canvas);
         }
+        postInvalidateOnAnimation();
+    }
+
+    private void drawBars(Canvas canvas) {
         float w = getWidth();
         float h = getHeight();
         float barW = density * 7f;
@@ -71,14 +116,43 @@ final class DabLevelView extends View {
             for (int i = 0; i < SEGMENTS; i++) {
                 float y2 = bottom - i * (seg + gap);
                 rect.set(left, y2 - seg, left + barW, y2);
-                if (i < on) {
-                    paint.setColor(LevelMeter.segmentColor(i, SEGMENTS));
-                } else {
-                    paint.setColor(0x1fffffff);
-                }
+                paint.setColor(i < on ? LevelMeter.segmentColor(i, SEGMENTS) : 0x1fffffff);
                 canvas.drawRoundRect(rect, density * 1.5f, density * 1.5f, paint);
             }
         }
-        postInvalidateOnAnimation();
+    }
+
+    private void drawSpectrum(Canvas canvas) {
+        float w = getWidth();
+        float h = getHeight();
+        int n = bandShown.length;
+        float side = density * 14f;
+        float gap = density * 3f;
+        float barW = (w - 2f * side - gap * (n - 1)) / n;
+        float base = h - density * 8f;
+        float maxH = h * 0.2f;
+        if (barW <= 0f) return;
+        for (int i = 0; i < n; i++) {
+            float bh = Math.max(density * 3f, bandShown[i] * maxH);
+            float left = side + i * (barW + gap);
+            rect.set(left, base - bh, left + barW, base);
+            canvas.drawRoundRect(rect, density * 2f, density * 2f, specPaint);
+        }
+    }
+
+    private void drawWave(Canvas canvas, long now) {
+        float w = getWidth();
+        float h = getHeight();
+        float mid = h * 0.5f;
+        float amp = density * 4f + waveLevel * h * 0.07f;
+        double t = now / 1000d;
+        path.rewind();
+        float step = density * 4f;
+        for (float x = 0f; x <= w + step; x += step) {
+            double y = mid + Math.sin(x * 0.014d + t * 4d) * amp
+                    + Math.sin(x * 0.038d + t * 6d) * amp * 0.45d;
+            if (x == 0f) path.moveTo(x, (float) y); else path.lineTo(x, (float) y);
+        }
+        canvas.drawPath(path, wavePaint);
     }
 }

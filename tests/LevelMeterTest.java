@@ -4,6 +4,13 @@ public final class LevelMeterTest {
     private static int failures;
     private static void check(boolean ok, String what) { if (!ok) { failures++; System.err.println("FAIL: " + what); } }
 
+    private static byte[] oneBin(int k) {
+        byte[] f = new byte[256];
+        f[2 * k] = 100;
+        f[2 * k + 1] = 50;
+        return f;
+    }
+
     public static void main(String[] args) {
         byte[] silence = new byte[64];
         java.util.Arrays.fill(silence, (byte) 128);
@@ -38,6 +45,22 @@ public final class LevelMeterTest {
         check(LevelMeter.STEP_LABELS.length == LevelMeter.STEP_GAINS.length, "labels match gains");
         check(LevelMeter.levelFromWaveform(mid, 1.2f) < LevelMeter.levelFromWaveform(mid, 3.2f), "higher gain gives higher level");
         check(LevelMeter.levelFromWaveform(mid) == LevelMeter.levelFromWaveform(mid, 2.0f), "default overload uses default gain");
+        byte[] fftSilence = new byte[256];
+        float[] bs = LevelMeter.bandsFromFft(fftSilence, 18, 2f);
+        check(bs.length == 18, "band count");
+        float sum = 0f; for (float v : bs) sum += v;
+        check(sum == 0f, "silent fft gives empty bands");
+        byte[] fft = new byte[256];
+        for (int k = 1; k < 127; k++) { fft[2 * k] = 40; fft[2 * k + 1] = 30; }
+        float[] loudBands = LevelMeter.bandsFromFft(fft, 18, 2f);
+        boolean inRange = true, allUp = true;
+        for (float v : loudBands) { if (v < 0f || v > 1f) inRange = false; if (v <= 0f) allUp = false; }
+        check(inRange && allUp, "flat spectrum fills every band within 0..1");
+        check(LevelMeter.bandsFromFft(null, 18, 2f).length == 18 && LevelMeter.bandsFromFft(new byte[4], 18, 2f)[0] == 0f, "short/null fft is safe");
+        check(LevelMeter.bandsFromFft(fft, 0, 2f).length == 0, "zero bands");
+        float[] lowOnly = LevelMeter.bandsFromFft(oneBin(2), 18, 2f);
+        check(lowOnly[0] + lowOnly[1] + lowOnly[2] > 0f && lowOnly[17] == 0f, "low bin lands in low bands only");
+        check(LevelMeter.MODE_LABELS.length == 4, "four modes");
         for (long t = 0; t < 60000; t += 37) {
             for (int c = 0; c < 2; c++) {
                 float s = LevelMeter.simulated(t, c);

@@ -35,10 +35,14 @@ final class MbuxTheme {
 
     static void setEveningDim(Context c, boolean value) { prefs(c).edit().putBoolean("evening_dim", value).apply(); }
 
-    /** Pegelanzeige (LED-Balken) an der DAB-Kachel, Standard aus. */
-    static boolean levelMeter(Context c) { return prefs(c).getBoolean("level_meter", false); }
+    /** Darstellung der Pegelanzeige an der DAB-Kachel (0 aus, 1 LED-Balken, 2 Spektrum, 3 Wellenform); Standard aus. */
+    static int levelMode(Context c) {
+        SharedPreferences p = prefs(c);
+        int mode = p.contains("level_mode") ? p.getInt("level_mode", 0) : (p.getBoolean("level_meter", false) ? 1 : 0);
+        return Math.max(0, Math.min(LevelMeter.MODE_LABELS.length - 1, mode));
+    }
 
-    static void setLevelMeter(Context c, boolean value) { prefs(c).edit().putBoolean("level_meter", value).apply(); }
+    static void setLevelMode(Context c, int mode) { prefs(c).edit().putInt("level_mode", mode).apply(); }
 
     /** Empfindlichkeitsstufe der Pegelanzeige (0 = sehr niedrig ... 4 = sehr hoch). */
     static int levelStep(Context c) {
