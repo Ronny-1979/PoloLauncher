@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.0.0 / versionCode 305**. Erste Hauptversion, Basis v0.31.223.
+- Wetterkachel: kein fallender Regen oder Schnee mehr im Hintergrund (das zeigt die Karte); Farbverlauf nach Wetter, Sonnenglanz, Sterne, Wolken, Nebel und Blitz bleiben.
+
 - Version: **0.31.223 / versionCode 304**. Basis v0.31.222.
 - Wetterkachel: Trenner der Beschreibungszeile wieder wie vorher; geändert bleibt nur, dass die Zeile bei Platzmangel kleiner wird statt „…" zu zeigen.
 
