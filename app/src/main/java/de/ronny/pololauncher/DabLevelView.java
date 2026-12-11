@@ -150,7 +150,7 @@ final class DabLevelView extends View {
         float w = getWidth();
         float h = getHeight();
         int n = bandShown.length;
-        float side = density * 14f;
+        float side = density * 22f;
         float gap = density * 3f;
         float barW = (w - 2f * side - gap * (n - 1)) / n;
         float base = h - density * 8f;

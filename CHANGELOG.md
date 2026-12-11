@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.0.11 / versionCode 316**. Basis v1.0.10.
+- Pegelanzeige (Spektrum, Spektrum farbig): links und rechts etwas mehr Abstand zum Kachelrand (22 dp statt 14 dp).
+
 - Version: **1.0.10 / versionCode 315**. Basis v1.0.9.
 - Pegelanzeige (Spektrum, Spektrum farbig): die Skip-Tasten (zurück/weiter) liegen jetzt wie die Play-Taste vor dem Spektrum; ihre Fläche wird ausgespart, die halbtransparenten Tasten zeigen den Kachelhintergrund statt der Balken.
 
