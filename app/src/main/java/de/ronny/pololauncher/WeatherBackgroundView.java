@@ -14,12 +14,14 @@ import java.util.Random;
 
 /**
  * Hintergrund der Wetterkachel: Farbverlauf je nach aktuellem Wetter (Sonne, klare Nacht, Wolken,
- * Regen, Schnee, Gewitter, Nebel) mit leichter Bewegung (Sonnenglanz, Sterne, Wolken, Nebel, Blitz; kein fallender Regen oder Schnee, der liegt auf der Karte). Bewegung nur, solange
+ * Regen, Schnee, Gewitter, Nebel) mit leichter Bewegung. Bewegung nur, solange
  * {@link #setRunning(boolean)} true ist (rund 20 Bilder pro Sekunde); sonst steht ein ruhiges Bild.
  * Beim Wetterwechsel blendet der Verlauf weich über.
  */
 final class WeatherBackgroundView extends View {
     private static final int STARS = 22;
+    private static final int DROPS = 26;
+    private static final int FLAKES = 22;
     private static final long FADE_MS = 900L;
     private static final long FRAME_MS = 50L;
 
@@ -36,6 +38,7 @@ final class WeatherBackgroundView extends View {
     };
 
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint soft = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint scrim = new Paint();
     private final Path moon = new Path();
@@ -44,6 +47,12 @@ final class WeatherBackgroundView extends View {
     private final float[] starX = new float[STARS];
     private final float[] starY = new float[STARS];
     private final float[] starPhase = new float[STARS];
+    private final float[] dropX = new float[DROPS];
+    private final float[] dropY = new float[DROPS];
+    private final float[] dropSpeed = new float[DROPS];
+    private final float[] flakeX = new float[FLAKES];
+    private final float[] flakeY = new float[FLAKES];
+    private final float[] flakeSpeed = new float[FLAKES];
     private final Shader[] gradientShader = new Shader[GRADIENTS.length];
     private Shader glowShader;
     private Shader cloudShader;
@@ -61,6 +70,14 @@ final class WeatherBackgroundView extends View {
         for (int i = 0; i < STARS; i++) {
             starX[i] = random.nextFloat(); starY[i] = random.nextFloat() * 0.8f; starPhase[i] = random.nextFloat();
         }
+        for (int i = 0; i < DROPS; i++) {
+            dropX[i] = random.nextFloat() * 1.1f; dropY[i] = random.nextFloat(); dropSpeed[i] = 0.9f + random.nextFloat() * 0.7f;
+        }
+        for (int i = 0; i < FLAKES; i++) {
+            flakeX[i] = random.nextFloat(); flakeY[i] = random.nextFloat(); flakeSpeed[i] = 0.08f + random.nextFloat() * 0.1f;
+        }
+        line.setStrokeWidth(1.5f * density);
+        line.setStrokeCap(Paint.Cap.ROUND);
     }
 
     /** Wetterart setzen; null oder unbekannt = kein Hintergrund. */
@@ -123,9 +140,7 @@ final class WeatherBackgroundView extends View {
         }
         drawEffects(canvas, kind, t, w, h, fade);
         canvas.drawRect(0, 0, w, h, scrim);
-        // Regen und Schnee haben hier keine Bewegung mehr (die liegt auf der Karte): nur beim Überblenden neu zeichnen.
-        boolean moving = kind != 6 && kind != 7;
-        if ((running && moving) || fade < 1f) postInvalidateDelayed(FRAME_MS);
+        if (running || fade < 1f) postInvalidateDelayed(FRAME_MS);
     }
 
     private void drawGradient(Canvas canvas, int index, int alpha, int w, int h) {
@@ -162,6 +177,8 @@ final class WeatherBackgroundView extends View {
         }
         if (k == 2 || k == 3 || k == 4) drawClouds(canvas, t, w, h, a, k == 4 ? 3 : 2);
         if (k == 5) drawFog(canvas, t, w, h, a);
+        if (k == 6 || k == 8) drawRain(canvas, t, w, h, a);
+        if (k == 7) drawSnow(canvas, t, w, h, a);
         if (k == 8) {
             float phase = (t % 6f) / 6f;
             float flash = phase > 0.91f && phase < 0.94f ? 0.5f
@@ -215,5 +232,28 @@ final class WeatherBackgroundView extends View {
             canvas.drawCircle(0, 0, 100f, soft);
             canvas.restore();
         }
+    }
+
+    private void drawRain(Canvas canvas, float t, int w, int h, int alpha) {
+        line.setColor(0xffaad2ff);
+        line.setAlpha(alpha * 7 / 10);
+        float len = 14f * density;
+        for (int i = 0; i < DROPS; i++) {
+            float travel = (dropY[i] + t * dropSpeed[i] * 0.9f) % 1f;
+            float y = travel * (h + len) - len;
+            float x = dropX[i] * w - travel * 12f * density;
+            canvas.drawLine(x, y, x - 3f * density, y + len, line);
+        }
+    }
+
+    private void drawSnow(Canvas canvas, float t, int w, int h, int alpha) {
+        fill.setColor(0xffffffff);
+        fill.setAlpha(alpha * 9 / 10);
+        for (int i = 0; i < FLAKES; i++) {
+            float travel = (flakeY[i] + t * flakeSpeed[i]) % 1f;
+            float x = flakeX[i] * w + (float) Math.sin(t * 0.8f + i) * 6f * density;
+            canvas.drawCircle(x, travel * (h + 8f * density) - 4f * density, 1.8f * density, fill);
+        }
+        fill.setAlpha(255);
     }
 }

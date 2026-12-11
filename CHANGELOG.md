@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.0.12 / versionCode 317**. Basis v1.0.11.
+- Wetterkachel: fallender Regen und Schnee sind wieder im Hintergrund (Stand wie vor v1.0.0). Die Karte zeigt weiterhin ihren eigenen Regen, Schnee und Dunst.
+
 - Version: **1.0.11 / versionCode 316**. Basis v1.0.10.
 - Pegelanzeige (Spektrum, Spektrum farbig): links und rechts etwas mehr Abstand zum Kachelrand (22 dp statt 14 dp).
 
