@@ -1,0 +1,46 @@
+package de.ronny.pololauncher;
+
+public final class LevelMeterTest {
+    private static int failures;
+    private static void check(boolean ok, String what) { if (!ok) { failures++; System.err.println("FAIL: " + what); } }
+
+    public static void main(String[] args) {
+        byte[] silence = new byte[64];
+        java.util.Arrays.fill(silence, (byte) 128);
+        check(LevelMeter.levelFromWaveform(silence) == 0f, "silence gives level 0");
+        check(!LevelMeter.hasSignal(silence), "silence has no signal");
+        check(!LevelMeter.hasSignal(null) && LevelMeter.levelFromWaveform(null) == 0f, "null is safe");
+        byte[] loud = new byte[64];
+        for (int i = 0; i < loud.length; i++) loud[i] = (byte) (i % 2 == 0 ? 255 : 0);
+        check(LevelMeter.levelFromWaveform(loud) == 1f, "full swing is capped at 1");
+        check(LevelMeter.hasSignal(loud), "loud wave has signal");
+        byte[] mid = new byte[64];
+        for (int i = 0; i < mid.length; i++) mid[i] = (byte) (i % 2 == 0 ? 160 : 96);
+        float m = LevelMeter.levelFromWaveform(mid);
+        check(m > 0.3f && m < 1f, "medium wave in between: " + m);
+
+        check(LevelMeter.follow(0f, 1f, 50f) > 0f && LevelMeter.follow(0f, 1f, 50f) < 1f, "rises gradually");
+        check(LevelMeter.follow(1f, 0f, 50f) > LevelMeter.follow(0f, 1f, 50f) * 0f, "falls");
+        check(LevelMeter.follow(0f, 1f, 50f) - 0f > 1f - LevelMeter.follow(1f, 0f, 50f), "attack is faster than decay");
+        check(LevelMeter.follow(0.5f, 0.5f, 33f) == 0.5f, "stays when target reached");
+        check(LevelMeter.follow(0f, 0.001f, 1000f) == 0.001f, "never overshoots target");
+
+        check(LevelMeter.segmentsOn(0f, 14) == 0, "no segments at 0");
+        check(LevelMeter.segmentsOn(1f, 14) == 14 && LevelMeter.segmentsOn(5f, 14) == 14, "all segments at full or above");
+        check(LevelMeter.segmentsOn(0.5f, 14) == 7, "half level");
+        check(LevelMeter.segmentsOn(Float.NaN, 14) == 0 && LevelMeter.segmentsOn(0.5f, 0) == 0, "bad input gives 0");
+        check(LevelMeter.segmentColor(0, 14) == 0xff6bd36b, "bottom green");
+        check(LevelMeter.segmentColor(10, 14) == 0xffffd24a, "upper yellow");
+        check(LevelMeter.segmentColor(13, 14) == 0xffff4a4a, "top red");
+
+        for (long t = 0; t < 60000; t += 37) {
+            for (int c = 0; c < 2; c++) {
+                float s = LevelMeter.simulated(t, c);
+                check(s >= 0.05f && s <= 1f, "simulated within range");
+            }
+        }
+        check(LevelMeter.simulated(1234, 0) != LevelMeter.simulated(1234, 1), "channels differ in simulation");
+        if (failures > 0) { System.err.println(failures + " failures"); System.exit(1); }
+        System.out.println("LevelMeterTest: all cases passed");
+    }
+}

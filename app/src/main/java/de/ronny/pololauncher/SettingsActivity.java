@@ -82,6 +82,17 @@ public final class SettingsActivity extends Activity {
                 (button, enabled) -> MbuxTheme.setEveningDim(this, enabled));
 
         section(root, "DAB-KACHEL");
+        addSwitch(root, "Pegelanzeige (LED-Balken links und rechts, nur im Cover-Stil)", MbuxTheme.levelMeter(this),
+                (button, enabled) -> {
+                    MbuxTheme.setLevelMeter(this, enabled);
+                    if (enabled && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+                        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 43);
+                });
+        TextView levelNote = text("Mit der Berechtigung \"Audio aufnehmen\" liest die App nur den Pegel der Ausgabe mit (kein Mikrofon, "
+                + "nichts wird gespeichert). Kommt vom Radio kein Signal an, läuft stattdessen eine Animation, solange Musik spielt.",
+                12, GlassSkin.MUTED, Typeface.NORMAL);
+        levelNote.setPadding(dp(4), dp(6), dp(4), dp(10));
+        root.addView(levelNote);
         addSwitch(root, "Cover-Stil (Farbe vom Cover, großer Titel)", MbuxTheme.dabCoverStyle(this),
                 (button, enabled) -> MbuxTheme.setDabCoverStyle(this, enabled));
         TextView dabStyleNote = text("Aus = bisherige DAB-Kachel mit Cover und LIVE-Anzeige. Wirkt, sobald du zum Launcher zurückkehrst.",

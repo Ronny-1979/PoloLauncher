@@ -1,5 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.0.1 / versionCode 306**. Basis v1.0.0.
+- DAB-Kachel: neue Pegelanzeige (je ein LED-Balken links und rechts, grün/gelb/rot), Schalter in Einstellungen › Darstellung & Medien › DAB-KACHEL, Standard aus, nur im Cover-Stil und nur solange Musik spielt.
+- Pegel: Es wird versucht, den echten Pegel der Ausgabe zu lesen (Berechtigung „Audio aufnehmen", wird beim Einschalten angefragt; kein Mikrofon). Kommt kein Signal an, läuft eine Animation. Der Visualizer liefert nur einen gemischten Kanal, beide Balken zeigen dann denselben echten Pegel.
+
 - Version: **1.0.0 / versionCode 305**. Erste Hauptversion, Basis v0.31.223.
 - Wetterkachel: kein fallender Regen oder Schnee mehr im Hintergrund (das zeigt die Karte); Farbverlauf nach Wetter, Sonnenglanz, Sterne, Wolken, Nebel und Blitz bleiben.
 

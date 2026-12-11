@@ -775,6 +775,7 @@ public final class MainActivity extends Activity {
     private android.graphics.drawable.Drawable dabBgCurrent;
     private int dabTintColor = Integer.MIN_VALUE;
     private FxLightView dabLight;
+    private DabLevelView dabLevel;
     private WeatherBackgroundView weatherBackground;
     private MapWeatherOverlayView mapWeatherOverlay;
     private FxFlashView mapAlertGlow;
@@ -880,6 +881,8 @@ public final class MainActivity extends Activity {
         dabLight = new FxLightView(this);
         dabLight.setVisibility(View.INVISIBLE);
         frame.addView(dabLight, new FrameLayout.LayoutParams(-1, -1));
+        dabLevel = new DabLevelView(this);
+        frame.addView(dabLevel, new FrameLayout.LayoutParams(-1, -1));
         frame.addView(card, new FrameLayout.LayoutParams(-1, -1));
         dabLive = null;
 
@@ -1158,6 +1161,7 @@ public final class MainActivity extends Activity {
     private void applyFxState() {
         boolean on = mapActivityResumed && MbuxTheme.fxEnabled(this);
         if (dabLight != null) dabLight.setRunning(on);
+        if (dabLevel != null) dabLevel.setRunning(on && dabCoverBuilt && MbuxTheme.levelMeter(this) && MediaInfo.playing());
         if (weatherBackground != null) weatherBackground.setRunning(on);
         if (mapWeatherOverlay != null) mapWeatherOverlay.setRunning(on);
         boolean pulse = on && dabCoverBuilt && dabPlayPause != null && MediaInfo.playing();

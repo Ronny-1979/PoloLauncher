@@ -35,6 +35,11 @@ final class MbuxTheme {
 
     static void setEveningDim(Context c, boolean value) { prefs(c).edit().putBoolean("evening_dim", value).apply(); }
 
+    /** Pegelanzeige (LED-Balken) an der DAB-Kachel, Standard aus. */
+    static boolean levelMeter(Context c) { return prefs(c).getBoolean("level_meter", false); }
+
+    static void setLevelMeter(Context c, boolean value) { prefs(c).edit().putBoolean("level_meter", value).apply(); }
+
     /** Weiche Animationen und Licht sind immer an (kein Schalter mehr). */
     static boolean fxEnabled(Context c) {
         return true;
