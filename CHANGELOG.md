@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.0.7 / versionCode 312**. Basis v1.0.6.
+- Pegelanzeige (LED-Balken): die Balken beginnen jetzt erst unterhalb von Logo und Sendername (feste Oberkante 86 dp statt 22 % der Kachelhöhe); die obersten, ausgeschalteten Segmente laufen nicht mehr neben dem Logo.
+
 - Version: **1.0.6 / versionCode 311**. Basis v1.0.5.
 - Pegelanzeige: zwei weitere Darstellungen neben den LED-Balken: Spektrum unten (18 Bänder, echte Frequenzbänder aus dem Visualizer, sonst Animation) und Wellenform hinter dem Titel. Auswahl in Einstellungen › Darstellung & Medien › DAB-KACHEL › Pegelanzeige: Aus, LED-Balken, Spektrum, Wellenform. Die frühere Ein/Aus-Einstellung wird als „LED-Balken" übernommen.
 - Die Empfindlichkeit gilt für alle drei Darstellungen.

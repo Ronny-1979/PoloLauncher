@@ -105,7 +105,7 @@ final class DabLevelView extends View {
         float h = getHeight();
         float barW = density * 7f;
         float margin = density * 6f;
-        float top = h * 0.22f;
+        float top = Math.min(density * 86f, h * 0.4f); // Logo und Sendername (12 + 64 dp) bleiben frei
         float bottom = h - density * 28f;
         float gap = density * 2f;
         float seg = (bottom - top - gap * (SEGMENTS - 1)) / SEGMENTS;
