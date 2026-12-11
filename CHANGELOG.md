@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **0.31.219 / versionCode 300**. Basis v0.31.218.
+- Untere Leiste: die wandernde Leuchtkante ist wieder entfernt, die Leiste ist wieder schlicht wie vorher.
+
 - Version: **0.31.218 / versionCode 299**. Basis v0.31.217.
 - Karte bei Regen, Schnee und Nebel: sehr dezenter Überzug (wenige feine Striche/Flocken, leichter Dunst), folgt dem aktuellen Wetter.
 - Nachtkarte jetzt dunkelblau statt grau (dunkle Farben der Nachtvorlage zu Blau verschoben, helle Schrift und Linien unverändert).
