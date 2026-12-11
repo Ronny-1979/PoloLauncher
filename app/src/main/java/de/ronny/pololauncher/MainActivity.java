@@ -1232,6 +1232,8 @@ public final class MainActivity extends Activity {
         weatherCurrentDescription = label("Wetter wird geladen", 11, 0xfff2f6ff, Typeface.NORMAL);
         weatherCurrentDescription.setMaxLines(1);
         weatherCurrentDescription.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        // Passt der Text nicht, wird er kleiner statt mit "..." abgeschnitten.
+        weatherCurrentDescription.setAutoSizeTextTypeUniformWithConfiguration(8, 11, 1, TypedValue.COMPLEX_UNIT_SP);
         side.addView(weatherCurrentDescription, lp(-1, -2, 0));
         weatherHighLow = label("↑ --°   ↓ --°", 11, 0xffe6eefc, Typeface.NORMAL);
         weatherHighLow.setMaxLines(1);
@@ -2743,8 +2745,8 @@ public final class MainActivity extends Activity {
                 ? "☂ " + displayedWeather.todayPrecipitationProbability + " %"
                 : "☂ -- %";
         setTextIfChanged(weatherCurrentDescription,
-                WeatherForecast.description(displayedWeather.currentCode) + "  ·  " + rain);
-        setColorIfChanged(weatherCurrentDescription, GlassSkin.MUTED);
+                WeatherForecast.description(displayedWeather.currentCode) + " · " + rain);
+        setColorIfChanged(weatherCurrentDescription, 0xfff2f6ff);
         if (!weatherStatusNote.isEmpty()) {
             weatherCurrentDescription.setContentDescription("Wetterdaten: " + weatherStatusNote);
         } else {

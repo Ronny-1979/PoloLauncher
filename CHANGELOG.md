@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **0.31.221 / versionCode 302**. Basis v0.31.220.
+- Wetterkachel: Die Zeile „Regenschauer · ☂ 100 %" wird nicht mehr mit „…" abgeschnitten, sondern bei Platzmangel automatisch kleiner (8 bis 11 sp); kürzerer Trenner; Schrift hell statt grau auf dem Wetter-Hintergrund.
+
 - Version: **0.31.220 / versionCode 301**. Basis v0.31.219.
 - App-Seite: Reiter oben rechts (Alle, Fahren, Medien, Werkzeuge). Ein Tipp zeigt nur die passenden Apps, das Raster bleibt gleich groß. Die Zuordnung geschieht automatisch nach App-Name und Paketname (z. B. CarPlay, DAB, Blitzer, Tanken, Fahrzeug = Fahren; Musik, Bluetooth, Galerie, AV-IN = Medien; der Rest = Werkzeuge). Die App-Icons bleiben unverändert. Beim Neustart steht der Reiter wieder auf „Alle“.
 
