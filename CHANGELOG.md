@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **0.31.220 / versionCode 301**. Basis v0.31.219.
+- App-Seite: Reiter oben rechts (Alle, Fahren, Medien, Werkzeuge). Ein Tipp zeigt nur die passenden Apps, das Raster bleibt gleich groß. Die Zuordnung geschieht automatisch nach App-Name und Paketname (z. B. CarPlay, DAB, Blitzer, Tanken, Fahrzeug = Fahren; Musik, Bluetooth, Galerie, AV-IN = Medien; der Rest = Werkzeuge). Die App-Icons bleiben unverändert. Beim Neustart steht der Reiter wieder auf „Alle“.
+
 - Version: **0.31.219 / versionCode 300**. Basis v0.31.218.
 - Untere Leiste: die wandernde Leuchtkante ist wieder entfernt, die Leiste ist wieder schlicht wie vorher.
 

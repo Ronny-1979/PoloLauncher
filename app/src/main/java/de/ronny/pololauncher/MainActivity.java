@@ -503,15 +503,7 @@ public final class MainActivity extends Activity {
             // Repeated OEM package-change events must not rebuild the live dashboard.
             if (appCatalogSignature.equals(signature)) return;
             int previousPage = pager.getCurrentPage();
-            for (int index = pager.getChildCount() - 1; index > 0; index--)
-                pager.removeViewAt(index);
-            final int appsPerPage = 18;
-            int pageCount = Math.max(1, (apps.size() + appsPerPage - 1) / appsPerPage);
-            for (int page = 0; page < pageCount; page++) {
-                int from = page * appsPerPage;
-                int to = Math.min(apps.size(), from + appsPerPage);
-                pager.addView(buildAppsPage(new ArrayList<>(apps.subList(from, to)), page));
-            }
+            int pageCount = rebuildAppPages(filterApps(apps));
             appCatalogSignature = signature;
             pager.setCurrentPage(Math.min(previousPage, pageCount), false);
             DiagLog.add("App-Seiten ohne Neustart aktualisiert: " + apps.size() + " Apps");
@@ -592,8 +584,9 @@ public final class MainActivity extends Activity {
         right.addView(buildMbuxWeatherCard(), weatherLp);
         dashboard.addView(right, lp(0, -1, 0.29f));
 
-        List<AppEntry> launchableApps = loadLaunchableApps();
-        appCatalogSignature = appSignature(launchableApps);
+        List<AppEntry> allApps = loadLaunchableApps();
+        appCatalogSignature = appSignature(allApps);
+        List<AppEntry> launchableApps = filterApps(allApps);
         final int appsPerPage = 18;
         int appPageCount = Math.max(1, (launchableApps.size() + appsPerPage - 1) / appsPerPage);
         pager = new PagedLauncherLayout(this);
@@ -785,6 +778,7 @@ public final class MainActivity extends Activity {
     private WeatherBackgroundView weatherBackground;
     private MapWeatherOverlayView mapWeatherOverlay;
     private FxFlashView mapAlertGlow;
+    private int appTab = AppCategory.ALL;
     private View eveningDimView;
     private long eveningDimUpdatedAt;
     private LinearLayout tripCard;
@@ -2075,6 +2069,58 @@ public final class MainActivity extends Activity {
         return signature.toString();
     }
 
+    private List<AppEntry> filterApps(List<AppEntry> apps) {
+        if (appTab == AppCategory.ALL) return apps;
+        List<AppEntry> out = new ArrayList<>();
+        for (AppEntry app : apps) {
+            String pkg = app.info != null && app.info.activityInfo != null ? app.info.activityInfo.packageName : "";
+            if (AppCategory.matches(appTab, app.label, pkg)) out.add(app);
+        }
+        return out;
+    }
+
+    /** Baut alle App-Seiten (hinter dem Dashboard) neu; Rückgabe: Anzahl der Seiten. */
+    private int rebuildAppPages(List<AppEntry> apps) {
+        for (int index = pager.getChildCount() - 1; index > 0; index--) pager.removeViewAt(index);
+        final int appsPerPage = 18;
+        int pageCount = Math.max(1, (apps.size() + appsPerPage - 1) / appsPerPage);
+        for (int page = 0; page < pageCount; page++) {
+            int from = page * appsPerPage;
+            int to = Math.min(apps.size(), from + appsPerPage);
+            pager.addView(buildAppsPage(new ArrayList<>(apps.subList(from, to)), page));
+        }
+        return pageCount;
+    }
+
+    private void selectAppTab(int tab) {
+        if (tab == appTab || pager == null) return;
+        appTab = tab;
+        rebuildAppPages(filterApps(loadLaunchableApps()));
+        pager.setCurrentPage(1, false);
+    }
+
+    private View appTabChips() {
+        LinearLayout chips = row();
+        chips.setGravity(Gravity.CENTER_VERTICAL);
+        for (int i = 0; i < AppCategory.TAB_LABELS.length; i++) {
+            final int tab = i;
+            boolean on = tab == appTab;
+            TextView chip = label(AppCategory.TAB_LABELS[i], 14, on ? MbuxTheme.ON_ACCENT : MbuxTheme.TEXT, Typeface.BOLD);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(dp(16), 0, dp(16), 0);
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setCornerRadius(dp(18));
+            bg.setColor(on ? MbuxTheme.ACCENT : 0x1affffff);
+            chip.setBackground(bg);
+            chip.setOnClickListener(v -> selectAppTab(tab));
+            Fx.press(chip);
+            LinearLayout.LayoutParams chipLp = lp(-2, dp(36), 0);
+            chipLp.leftMargin = i == 0 ? 0 : dp(8);
+            chips.addView(chip, chipLp);
+        }
+        return chips;
+    }
+
     private View buildAppsPage(List<AppEntry> apps, int page) {
         LinearLayout screen = new LinearLayout(this);
         screen.setOrientation(LinearLayout.VERTICAL);
@@ -2084,6 +2130,7 @@ public final class MainActivity extends Activity {
         LinearLayout header = row();
         TextView title = label("ALLE APPS", 22, GlassSkin.TEXT, Typeface.BOLD);
         header.addView(title, lp(0, dp(48), 1f));
+        header.addView(appTabChips(), lp(-2, dp(48), 0));
         screen.addView(header, lp(-1, dp(50), 0));
 
         GridLayout grid = new GridLayout(this);

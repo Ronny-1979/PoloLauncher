@@ -187,6 +187,7 @@ public final class SourceAuditTest {
         requires(source("RangeTrackingService"), "trip.update(", "Trips are collected by the service, not the dashboard");
         requires(source("GermanyOfflineStyle"), "OfflineStyleComposer.nightBlue(cached)", "Night map is shifted to dark blue");
         requires(source("GermanyRoadPositionMatcher"), "t.warmUp(lat, lon)", "Road tiles around the last position are warmed up");
+        requires(source("MainActivity"), "AppCategory.matches(appTab", "App page has category tabs");
         forbids(source("MainActivity"), "FxVignetteView", "The dark map edge is gone");
         forbids(source("SettingsActivity"), "setFxEnabled", "Effects have no switch any more");
         requires(source("MapSettingsActivity"), "tintRadio(option)", "Unchecked radio circles are visible");
