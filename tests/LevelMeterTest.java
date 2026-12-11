@@ -15,12 +15,10 @@ public final class LevelMeterTest {
         byte[] silence = new byte[64];
         java.util.Arrays.fill(silence, (byte) 128);
         check(LevelMeter.levelFromWaveform(silence) == 0f, "silence gives level 0");
-        check(!LevelMeter.hasSignal(silence), "silence has no signal");
-        check(!LevelMeter.hasSignal(null) && LevelMeter.levelFromWaveform(null) == 0f, "null is safe");
+        check(LevelMeter.levelFromWaveform(null) == 0f, "null is safe");
         byte[] loud = new byte[64];
         for (int i = 0; i < loud.length; i++) loud[i] = (byte) (i % 2 == 0 ? 255 : 0);
         check(LevelMeter.levelFromWaveform(loud) == 1f, "full swing is capped at 1");
-        check(LevelMeter.hasSignal(loud), "loud wave has signal");
         byte[] mid = new byte[64];
         for (int i = 0; i < mid.length; i++) mid[i] = (byte) (i % 2 == 0 ? 160 : 96);
         float m = LevelMeter.levelFromWaveform(mid);
@@ -61,13 +59,6 @@ public final class LevelMeterTest {
         float[] lowOnly = LevelMeter.bandsFromFft(oneBin(2), 18, 2f);
         check(lowOnly[0] + lowOnly[1] + lowOnly[2] > 0f && lowOnly[17] == 0f, "low bin lands in low bands only");
         check(LevelMeter.MODE_LABELS.length == 5 && LevelMeter.MODE_SPECTRUM_COLOR == 4, "five modes incl. off");
-        for (long t = 0; t < 60000; t += 37) {
-            for (int c = 0; c < 2; c++) {
-                float s = LevelMeter.simulated(t, c);
-                check(s >= 0.05f && s <= 1f, "simulated within range");
-            }
-        }
-        check(LevelMeter.simulated(1234, 0) != LevelMeter.simulated(1234, 1), "channels differ in simulation");
         if (failures > 0) { System.err.println(failures + " failures"); System.exit(1); }
         System.out.println("LevelMeterTest: all cases passed");
     }

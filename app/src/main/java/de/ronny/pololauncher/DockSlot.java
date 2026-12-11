@@ -7,7 +7,6 @@ import android.content.SharedPreferences;
 /** The five dock slots: app the user picked per slot (component "package/activity"); empty = the slot's default. */
 final class DockSlot {
     private static final String PREFS = "dock_slot";
-    static final int COUNT = 5;
 
     private DockSlot() {}
 

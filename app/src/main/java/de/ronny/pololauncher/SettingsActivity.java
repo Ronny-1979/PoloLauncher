@@ -86,7 +86,7 @@ public final class SettingsActivity extends Activity {
         addButton(root, "Pegelanzeige: Empfindlichkeit " + LevelMeter.STEP_LABELS[MbuxTheme.levelStep(this)],
                 this::chooseLevelStep);
         TextView levelNote = text("Nur im Cover-Stil. Mit der Berechtigung \"Audio aufnehmen\" liest die App nur den Pegel der Ausgabe mit (kein Mikrofon, "
-                + "nichts wird gespeichert). Kommt vom Radio kein Signal an, läuft stattdessen eine Animation, solange Musik spielt.",
+                + "nichts wird gespeichert). Kommt vom Radio kein Signal an, bleibt die Anzeige leer.",
                 12, GlassSkin.MUTED, Typeface.NORMAL);
         levelNote.setPadding(dp(4), dp(6), dp(4), dp(10));
         root.addView(levelNote);

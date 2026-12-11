@@ -1,5 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.0.9 / versionCode 314**. Basis v1.0.8.
+- Pegelanzeige: Ersatz-Animation entfernt (der echte Pegel kommt am Radio an). Ohne Signal bleibt die Anzeige leer.
+- Aufräumen nach Code-Durchsicht: Schalter-Funktion `fxEnabled` (lieferte immer true) samt Abfragen entfernt, ungenutzt: `GermanyOfflineStore.isSelected` und `REGION_NAMES`, `DockSlot.COUNT`, Feld `fxRunning`, ungenutzter Import in Fx. Keine Änderung am Verhalten.
+
 - Version: **1.0.8 / versionCode 313**. Basis v1.0.7.
 - Pegelanzeige: vierte Darstellung „Spektrum farbig": dieselben 18 Bänder wie das Spektrum, aber mit Farbverlauf grün, gelb, rot von unten nach oben (wie die LED-Balken). Auswahl unter Pegelanzeige in den DAB-KACHEL-Einstellungen.
 

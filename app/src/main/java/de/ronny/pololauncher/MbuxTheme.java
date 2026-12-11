@@ -52,11 +52,6 @@ final class MbuxTheme {
 
     static void setLevelStep(Context c, int step) { prefs(c).edit().putInt("level_step", step).apply(); }
 
-    /** Weiche Animationen und Licht sind immer an (kein Schalter mehr). */
-    static boolean fxEnabled(Context c) {
-        return true;
-    }
-
     private static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }

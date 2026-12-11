@@ -786,7 +786,6 @@ public final class MainActivity extends Activity {
     private int lastCameraDistance = -1;
     private final Runnable hideTripCard = () -> { if (tripCard != null) tripCard.setVisibility(View.GONE); };
     private android.animation.ValueAnimator dabPulse;
-    private boolean fxRunning;
 
     private android.view.ViewGroup buildMbuxDabCard() {
         dabCoverBuilt = MbuxTheme.dabCoverStyle(this);
@@ -963,7 +962,7 @@ public final class MainActivity extends Activity {
                 ? MbuxTheme.card(this, 28) : MbuxTheme.coverTint(this, color, 28);
         android.graphics.drawable.Drawable previous = dabBgCurrent;
         dabBgCurrent = next;
-        if (previous != null && MbuxTheme.fxEnabled(this)) {
+        if (previous != null) {
             // Weicher Farbwechsel: nur zwischen dem letzten und dem neuen Hintergrund, nie verschachtelt.
             android.graphics.drawable.TransitionDrawable fade =
                     new android.graphics.drawable.TransitionDrawable(new android.graphics.drawable.Drawable[]{previous, next});
@@ -1152,14 +1151,14 @@ public final class MainActivity extends Activity {
         if (view == null || text == null) return;
         CharSequence current = view.getText();
         if (current != null && current.toString().equals(text)) return;
-        boolean animate = current != null && current.length() > 0 && MbuxTheme.fxEnabled(this);
+        boolean animate = current != null && current.length() > 0;
         view.setText(text);
         if (animate) Fx.fadeIn(view, dp(8));
     }
 
     /** Startet oder stoppt Licht, Puls und Kartenrand je nach Einstellung, Sichtbarkeit und Wiedergabe. */
     private void applyFxState() {
-        boolean on = mapActivityResumed && MbuxTheme.fxEnabled(this);
+        boolean on = mapActivityResumed;
         if (dabLight != null) dabLight.setRunning(on);
         if (dabLevel != null) dabLevel.setMode(MbuxTheme.levelMode(this));
         if (dabLevel != null) dabLevel.setGain(LevelMeter.gainForStep(MbuxTheme.levelStep(this)));
@@ -1175,7 +1174,6 @@ public final class MainActivity extends Activity {
             dabPulse = null;
             if (dabPlayPause != null) dabPlayPause.setElevation(dp(0));
         }
-        fxRunning = on;
     }
 
     private float dabStationSp = 13f;
@@ -2310,7 +2308,7 @@ public final class MainActivity extends Activity {
                         && previousArtwork.sameAs(artwork);
                 lastDabArtwork = artwork;
                 dabArtwork.setImageBitmap(artwork);
-                if (dabCoverBuilt && !firstArtwork && !sameImage && artwork != null && MbuxTheme.fxEnabled(MainActivity.this)) {
+                if (dabCoverBuilt && !firstArtwork && !sameImage && artwork != null) {
                     Fx.fadeIn(dabArtwork, dp(4));
                 }
                 dabArtwork.setVisibility(artwork == null ? View.INVISIBLE : View.VISIBLE);

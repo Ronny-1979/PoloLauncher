@@ -34,12 +34,6 @@ final class GermanyOfflineStore {
             "rheinland-pfalz", "saarland", "sachsen-anhalt", "sachsen",
             "schleswig-holstein", "thueringen"
     };
-    static final String[] REGION_NAMES = {
-            "Baden-Württemberg", "Bayern", "Brandenburg (mit Berlin)", "Hamburg",
-            "Hessen", "Mecklenburg-Vorpommern", "Niedersachsen (mit Bremen)", "Nordrhein-Westfalen",
-            "Rheinland-Pfalz", "Saarland", "Sachsen-Anhalt", "Sachsen",
-            "Schleswig-Holstein", "Thüringen"
-    };
 
     // Geofabrik experimental Shortbread packages are updated in-place at these stable URLs.
     private static final String GEOFABRIK = "https://download.geofabrik.de/europe/germany/";
@@ -179,7 +173,6 @@ final class GermanyOfflineStore {
         return false;
     }
 
-    static boolean isSelected(Context c, String key) { return selectedKeys(c).contains(key); }
 
     /** Saves the selection. Does not download or delete anything itself. */
     static void setSelected(Context c, java.util.Collection<String> keys) {

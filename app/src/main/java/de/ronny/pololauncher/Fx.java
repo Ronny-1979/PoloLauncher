@@ -1,7 +1,6 @@
 package de.ronny.pololauncher;
 
 import android.animation.ValueAnimator;
-import android.content.Context;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.animation.LinearInterpolator;
@@ -12,9 +11,7 @@ final class Fx {
 
     /** Taste gibt beim Drücken kurz nach. Das Klicken selbst bleibt unverändert (Listener gibt false zurück). */
     static void press(View view) {
-        final Context context = view.getContext();
         view.setOnTouchListener((v, event) -> {
-            if (!MbuxTheme.fxEnabled(context)) return false;
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     v.animate().scaleX(0.88f).scaleY(0.88f).setDuration(80L).start();

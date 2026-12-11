@@ -61,13 +61,6 @@ final class LevelMeter {
         return (float) Math.max(0d, Math.min(1d, Math.pow(Math.min(1d, rms * gain), 1.2d)));
     }
 
-    /** Ist die Wellenform mehr als nur Stille (Rauschen um die Mitte)? */
-    static boolean hasSignal(byte[] wave) {
-        if (wave == null) return false;
-        for (byte b : wave) if (Math.abs((b & 0xff) - 128) > 1) return true;
-        return false;
-    }
-
     /** Schnell hoch, langsam runter, wie bei einem Pegelmesser. */
     static float follow(float current, float target, float dtMs) {
         float dt = Math.max(0f, Math.min(200f, dtMs));
@@ -87,14 +80,5 @@ final class LevelMeter {
         if (p < 0.6f) return 0xff6bd36b;
         if (p < 0.85f) return 0xffffd24a;
         return 0xffff4a4a;
-    }
-
-    /** Nur eine Animation, kein echter Ton: gleichmäßig bewegter Pegel zwischen 0,05 und 1. */
-    static float simulated(long millis, int channel) {
-        double t = millis / 1000d;
-        double ph = channel * 1.7d;
-        double v = 0.5d + 0.28d * Math.sin(t * 3d + ph) + 0.2d * Math.sin(t * 7.3d + ph * 2d)
-                + 0.12d * Math.sin(t * 13d + ph * 3d);
-        return (float) Math.max(0.05d, Math.min(1d, v));
     }
 }

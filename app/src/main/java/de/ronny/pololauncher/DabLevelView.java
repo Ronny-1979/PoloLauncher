@@ -12,7 +12,7 @@ import android.view.View;
 
 /**
  * Pegelanzeige für die DAB-Kachel in drei Darstellungen: LED-Balken links und rechts, Spektrum unten oder
- * Wellenform hinter dem Titel. Zeigt echten Pegel, sobald der Visualizer Ton liefert, sonst eine Animation.
+ * Wellenform hinter dem Titel. Zeigt den echten Pegel aus dem Visualizer; ohne Signal bleibt sie leer.
  */
 final class DabLevelView extends View {
     private static final int SEGMENTS = 14;
@@ -81,21 +81,20 @@ final class DabLevelView extends View {
         long now = SystemClock.uptimeMillis();
         float dt = now - lastDraw;
         lastDraw = now;
-        boolean real = tap.sawSignal();
         if (mode == LevelMeter.MODE_SPECTRUM || mode == LevelMeter.MODE_SPECTRUM_COLOR) {
             float[] live = tap.bands();
             for (int i = 0; i < bandShown.length; i++) {
-                float target = real ? (i < live.length ? live[i] : 0f) : LevelMeter.simulated(now, i);
+                float target = i < live.length ? live[i] : 0f;
                 bandShown[i] = LevelMeter.follow(bandShown[i], target, dt);
             }
             drawSpectrum(canvas);
         } else if (mode == LevelMeter.MODE_WAVE) {
-            float target = real ? tap.level() : (LevelMeter.simulated(now, 0) + LevelMeter.simulated(now, 1)) / 2f;
+            float target = tap.level();
             waveLevel = LevelMeter.follow(waveLevel, target, dt);
             drawWave(canvas, now);
         } else if (mode == LevelMeter.MODE_BARS) {
             for (int ch = 0; ch < 2; ch++) {
-                float target = real ? tap.level() : LevelMeter.simulated(now, ch);
+                float target = tap.level();
                 shown[ch] = LevelMeter.follow(shown[ch], target, dt);
             }
             drawBars(canvas);
