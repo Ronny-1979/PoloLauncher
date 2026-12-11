@@ -13,7 +13,7 @@ final class LevelMeter {
             sum += v * v;
         }
         double rms = Math.sqrt(sum / wave.length);
-        return (float) Math.max(0d, Math.min(1d, rms * 3.2d));
+        return (float) Math.max(0d, Math.min(1d, Math.pow(Math.min(1d, rms * 2.0d), 1.2d)));
     }
 
     /** Ist die Wellenform mehr als nur Stille (Rauschen um die Mitte)? */
