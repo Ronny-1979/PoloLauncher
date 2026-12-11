@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.1.3 / versionCode 321**. Basis v1.1.2.
+- App-Leiste links: sechster Platz („+", lange drücken wählt eine App). Die Reihe sitzt mittig neben der Karte (Abstand nur zwischen den Plätzen, vorher saß sie 3 dp zu tief).
+
 - Version: **1.1.2 / versionCode 320**. Basis v1.1.1.
 - DAB-Kachel: Auch die Play-Taste ist jetzt halbtransparent (60 % statt deckend); bei Spektrum und Spektrum farbig scheint es unter allen drei Tasten leicht durch.
 

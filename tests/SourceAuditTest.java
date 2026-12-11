@@ -205,6 +205,7 @@ public final class SourceAuditTest {
         requires(source("MapSettingsActivity"), "MapPreferences.setClosureWarning", "Closure warning has a switch in the menu");
         requires(source("DiagnosticsActivity"), "RoadClosureStore.diagnosticLine", "Diagnosis shows closure state");
         requires(source("MainActivity"), "addDockSlot(bar, 4, DockIconView.PLUS", "Fifth dock slot with plus placeholder");
+        requires(source("MainActivity"), "addDockSlot(bar, 5, DockIconView.PLUS", "Sixth dock slot with plus placeholder");
         requires(source("MainActivity"), "button.setOnLongClickListener(v -> {\n            showDockPicker(", "Every dock slot can be changed by long press");
         requires(source("MainActivity"), "addDockSlot(bar, 0, DockIconView.MAPS", "Dock slots keep their defaults");
         requires(source("MainActivity"), "RoadClosureStore.tick(", "Main page drives the closure refresh");

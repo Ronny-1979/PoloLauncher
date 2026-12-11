@@ -752,10 +752,12 @@ public final class MainActivity extends Activity {
         addDockSlot(bar, 3, DockIconView.YOUTUBE, "YouTube", "com.google.android.youtube",
                 () -> AppLauncher.launchFirst(this, "YouTube", "com.google.android.youtube"));
         addDockSlot(bar, 4, DockIconView.PLUS, "Freier App-Platz", null, null);
+        addDockSlot(bar, 5, DockIconView.PLUS, "Freier App-Platz", null, null);
         for (int i = 0; i < bar.getChildCount(); i++) {
             View slot = bar.getChildAt(i);
             LinearLayout.LayoutParams p = lp(dp(31), dp(48), 0);
-            p.topMargin = dp(6);
+            // Abstand nur zwischen den Plätzen, damit die Reihe mittig neben der Karte sitzt.
+            p.topMargin = i == 0 ? 0 : dp(6);
             slot.setLayoutParams(p);
         }
         return bar;
@@ -1661,7 +1663,7 @@ public final class MainActivity extends Activity {
     }
 
     /**
-     * One of five dock slots. Without a choice it behaves as before (slots 1-4: Maps, DAB, CarPlay, YouTube; slot 5:
+     * One of six dock slots. Without a choice it behaves as before (slots 1-4: Maps, DAB, CarPlay, YouTube; slots 5 and 6:
      * "+"). A long press lets the user pick any app for the slot; a tap then starts that app.
      */
     private void addDockSlot(LinearLayout bar, int index, int fallbackIcon, String description, String defaultPackage,
