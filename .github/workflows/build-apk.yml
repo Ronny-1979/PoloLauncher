@@ -23,6 +23,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Version lesen
         id: ver
@@ -44,8 +45,15 @@ jobs:
             echo "::warning::Secret DEBUG_KEYSTORE_BASE64 fehlt: Zufallsschlüssel, die APK kann die bestehende App NICHT aktualisieren."
           fi
 
+      # Maven Central antwortet gelegentlich mit 429 (zu viele Anfragen). Dann bis zu dreimal mit Pause neu versuchen.
       - name: APK bauen
-        run: sh gradlew assembleDebug --no-daemon --stacktrace
+        run: |
+          for i in 1 2 3; do
+            if sh gradlew assembleDebug --no-daemon --stacktrace; then exit 0; fi
+            echo "::warning::Bauversuch $i fehlgeschlagen, neuer Versuch nach Pause"
+            sleep $((i * 60))
+          done
+          exit 1
 
       - name: Signatur-Fingerabdruck (zum Vergleich mit deinem Schlüssel)
         continue-on-error: true
