@@ -1,5 +1,11 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.1.1 / versionCode 319**. Basis v1.1.0.
+- Wetterkachel: Bewölkt, Nebel und Schnee haben bei Nacht eigene dunkle Verläufe (vorher zeigte „Bewölkt" auch nachts den hellen Tagesverlauf); die Wetterzeile bleibt nachts grau wie gewohnt.
+- Wetterkachel: Verläufe für Sonne, Sonne mit Wolken, Bewölkt, Nebel und Schnee am Tag deutlich dunkler (weiße Schrift vorher nur 1,6:1 bis 2,3:1, jetzt mindestens 4,5:1 am Verlaufsende); Wolken, Nebel und Sonnenglanz schwächer. Die Wetterzeile (z. B. „Bewölkt · ☂ 0 %") ist auf diesen helleren Verläufen weiß statt grau; auf Regen, Gewitter und nachts bleibt sie grau wie bisher.
+- App-Seite: Symbole größer (80 dp statt 60 dp).
+- DAB-Kachel: Unter den Skip-Tasten scheint das Spektrum wieder schwach durch (statt ganz ausgespart); die Play-Taste bleibt deckend.
+
 - Version: **1.1.0 / versionCode 318**. Basis v1.0.12.
 - Einstellungen neu gegliedert, fünf Seiten: Karte & GPS · Tank & Fahrzeug (Tank, OBD, Fahrt-Zusammenfassung, Tankstellen, Tür-Kontakt) · Effekte & Aussehen (Cover-Stil, Pegelanzeige, Pegel-Empfindlichkeit, Abend-Dimmung) · Medien & CarPlay (DABdream-Start, Medienzugriff, CarPlay-Rückkehr) · System & Diagnose.
 - Kurze Beschriftungen, die langen Beschreibungstexte in den Einstellungen sind weg (nur Quellenangaben Tankerkönig und Straßensperrungen bleiben). Frühere Seitennamen werden weiter erkannt.

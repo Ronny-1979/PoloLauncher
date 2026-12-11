@@ -2174,7 +2174,7 @@ public final class MainActivity extends Activity {
         ImageView icon = new ImageView(this);
         icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         loadIconAsync(app.info, icon);
-        tile.addView(icon, lp(dp(60), 0, 1f));
+        tile.addView(icon, lp(dp(80), 0, 1f));
 
         TextView name = label(app.label, 12, GlassSkin.TEXT, Typeface.BOLD);
         name.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
@@ -2710,7 +2710,7 @@ public final class MainActivity extends Activity {
         weatherCurrentIcon.setImageResource(
                 weatherDrawable(WeatherForecast.iconKind(forecast.currentCode, forecast.daylight)));
         if (weatherBackground != null) {
-            weatherBackground.setKind(WeatherForecast.iconKind(forecast.currentCode, forecast.daylight));
+            weatherBackground.setKind(WeatherForecast.iconKind(forecast.currentCode, forecast.daylight), forecast.daylight);
         }
         if (mapWeatherOverlay != null) {
             mapWeatherOverlay.setKind(WeatherForecast.iconKind(forecast.currentCode, forecast.daylight));
@@ -2751,7 +2751,9 @@ public final class MainActivity extends Activity {
                 : "☂ -- %";
         setTextIfChanged(weatherCurrentDescription,
                 WeatherForecast.description(displayedWeather.currentCode) + "  ·  " + rain);
-        setColorIfChanged(weatherCurrentDescription, GlassSkin.MUTED);
+        setColorIfChanged(weatherCurrentDescription, WeatherBackgroundView.descriptionColor(
+                WeatherForecast.iconKind(displayedWeather.currentCode, displayedWeather.daylight),
+                displayedWeather.daylight, GlassSkin.MUTED));
         if (!weatherStatusNote.isEmpty()) {
             weatherCurrentDescription.setContentDescription("Wetterdaten: " + weatherStatusNote);
         } else {

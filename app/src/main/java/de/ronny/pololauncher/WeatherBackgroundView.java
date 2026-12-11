@@ -26,15 +26,18 @@ final class WeatherBackgroundView extends View {
     private static final long FRAME_MS = 50L;
 
     private static final int[][] GRADIENTS = {
-            {0xff2f7fd0, 0xfff0a24a},   // SUN
+            {0xff1f5ea8, 0xff9a5218},   // SUN
             {0xff050a1c, 0xff18295c},   // MOON
-            {0xff3d78bd, 0xffa9c4de},   // SUN_CLOUD
+            {0xff2a5a96, 0xff4f729c},   // SUN_CLOUD
             {0xff0a1230, 0xff2a3a66},   // MOON_CLOUD
-            {0xff5c7ea3, 0xff94a9c0},   // CLOUD
-            {0xff6b7480, 0xff9aa2ab},   // FOG
+            {0xff40587a, 0xff526a89},   // CLOUD
+            {0xff4c5561, 0xff5f6772},   // FOG
             {0xff1b2838, 0xff3c5068},   // RAIN
-            {0xff44587a, 0xff8ea3c2},   // SNOW
+            {0xff34456a, 0xff51668a},   // SNOW
             {0xff161a2b, 0xff3a3f5c},   // THUNDER
+            {0xff151d30, 0xff2c3a52},   // CLOUD bei Nacht
+            {0xff1a2029, 0xff343c48},   // FOG bei Nacht
+            {0xff182036, 0xff35466a},   // SNOW bei Nacht
     };
 
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -81,8 +84,8 @@ final class WeatherBackgroundView extends View {
     }
 
     /** Wetterart setzen; null oder unbekannt = kein Hintergrund. */
-    void setKind(WeatherForecast.IconKind weather) {
-        int next = indexOf(weather);
+    void setKind(WeatherForecast.IconKind weather, boolean daylight) {
+        int next = indexOf(weather, daylight);
         if (next == kind) return;
         previousKind = kind;
         kind = next;
@@ -94,6 +97,29 @@ final class WeatherBackgroundView extends View {
         if (running == value) return;
         running = value;
         invalidate();
+    }
+
+    /** Schriftfarbe der Wetterzeile: auf den dunklen Verläufen das gewohnte Grau, auf den helleren Weiß. */
+    static int descriptionColor(WeatherForecast.IconKind weather, boolean daylight, int mutedColor) {
+        int k = indexOf(weather, daylight);
+        boolean dark = k == 1 || k == 3 || k == 6 || k == 8 || k >= 9;
+        return dark ? mutedColor : 0xfff2f6ff;
+    }
+
+    /** Bewölkt, Nebel und Schnee haben bei Nacht eigene, dunkle Verläufe (Index 9 bis 11). */
+    private static int indexOf(WeatherForecast.IconKind weather, boolean daylight) {
+        int k = indexOf(weather);
+        if (!daylight) {
+            if (k == 4) return 9;
+            if (k == 5) return 10;
+            if (k == 7) return 11;
+        }
+        return k;
+    }
+
+    /** Art der Effekte (Wolken, Nebel, Schnee …) zu einem Verlaufsindex. */
+    private static int effectKind(int index) {
+        return index == 9 ? 4 : index == 10 ? 5 : index == 11 ? 7 : index;
     }
 
     private static int indexOf(WeatherForecast.IconKind weather) {
@@ -118,10 +144,10 @@ final class WeatherBackgroundView extends View {
             gradientShader[i] = new LinearGradient(0, 0, w * 0.35f, h, GRADIENTS[i][0], GRADIENTS[i][1], Shader.TileMode.CLAMP);
         }
         float r = Math.max(w, h) * 0.45f;
-        glowShader = new RadialGradient(0, 0, r, new int[]{0xfffff6c8, 0x99ffd45a, 0x00ffc850},
+        glowShader = new RadialGradient(0, 0, r, new int[]{0x70fff0b0, 0x40ffc050, 0x00ffc050},
                 new float[]{0f, 0.35f, 1f}, Shader.TileMode.CLAMP);
-        cloudShader = new RadialGradient(0, 0, 100f, 0x66ffffff, 0x00ffffff, Shader.TileMode.CLAMP);
-        fogShader = new RadialGradient(0, 0, 100f, 0x4dffffff, 0x00ffffff, Shader.TileMode.CLAMP);
+        cloudShader = new RadialGradient(0, 0, 100f, 0x40ffffff, 0x00ffffff, Shader.TileMode.CLAMP);
+        fogShader = new RadialGradient(0, 0, 100f, 0x30ffffff, 0x00ffffff, Shader.TileMode.CLAMP);
         scrim.setShader(new LinearGradient(0, h * 0.45f, 0, h, 0x00000000, 0x4d000000, Shader.TileMode.CLAMP));
     }
 
@@ -138,7 +164,7 @@ final class WeatherBackgroundView extends View {
         } else {
             drawGradient(canvas, kind, 255, w, h);
         }
-        drawEffects(canvas, kind, t, w, h, fade);
+        drawEffects(canvas, effectKind(kind), t, w, h, fade);
         canvas.drawRect(0, 0, w, h, scrim);
         if (running || fade < 1f) postInvalidateDelayed(FRAME_MS);
     }

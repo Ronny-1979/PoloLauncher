@@ -16,6 +16,7 @@ import android.view.View;
  */
 final class DabLevelView extends View {
     private static final int SEGMENTS = 14;
+    private static final int FAINT_ALPHA = 70;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint wavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint specPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -98,6 +99,16 @@ final class DabLevelView extends View {
             cutOutButtons(canvas);
             drawSpectrum(canvas);
             canvas.restore();
+            // Unter den halbtransparenten Skip-Tasten scheint das Spektrum nur schwach durch.
+            canvas.save();
+            if (clipToButtons(canvas)) {
+                specPaint.setAlpha(FAINT_ALPHA);
+                colorSpecPaint.setAlpha(FAINT_ALPHA);
+                drawSpectrum(canvas);
+                specPaint.setAlpha(255);
+                colorSpecPaint.setAlpha(255);
+            }
+            canvas.restore();
         } else if (mode == LevelMeter.MODE_WAVE) {
             float target = tap.level();
             waveLevel = LevelMeter.follow(waveLevel, target, dt);
@@ -132,6 +143,22 @@ final class DabLevelView extends View {
                 canvas.drawRoundRect(rect, density * 1.5f, density * 1.5f, paint);
             }
         }
+    }
+
+    /** Beschränkt das Zeichnen auf die Fläche der Skip-Tasten; false, wenn keine sichtbar ist. */
+    private boolean clipToButtons(Canvas canvas) {
+        getLocationInWindow(myPos);
+        cutPath.rewind();
+        boolean any = false;
+        for (View v : cutouts) {
+            if (v == null || v.getWidth() <= 0 || !v.isShown()) continue;
+            v.getLocationInWindow(otherPos);
+            float r = v.getWidth() / 2f;
+            cutPath.addCircle(otherPos[0] - myPos[0] + r, otherPos[1] - myPos[1] + v.getHeight() / 2f, r, Path.Direction.CW);
+            any = true;
+        }
+        if (any) canvas.clipPath(cutPath);
+        return any;
     }
 
     private void cutOutButtons(Canvas canvas) {
