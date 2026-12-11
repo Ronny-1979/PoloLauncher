@@ -63,19 +63,23 @@ final class GermanyRoadPositionMatcher implements AutoCloseable {
 
     boolean available() { return tiles != null || traffic != null; }
 
-    private static final long WARM_UP_DELAY_MS = 20_000L;
+    private static final long WARM_UP_DELAY_MS = 6_000L;
 
     /**
      * Reads the tile headers on the worker, a while after start-up so it does not compete with the
      * map's own first load for the storage. Without it the first fix pays the same cost.
      */
-    void warmUp() {
+    void warmUp(double[] lastPosition) {
         GermanyRoadTiles t = tiles;
         View target = ui.get();
         if (t == null || target == null) return;
+        // Kurz nach dem Start: Kopfdaten lesen und die Kacheln um die letzte bekannte Position schon
+        // dekodieren, damit die Straßenkorrektur beim ersten Fix nicht erst laden muss.
+        final double lat = lastPosition == null ? Double.NaN : lastPosition[0];
+        final double lon = lastPosition == null ? Double.NaN : lastPosition[1];
         target.postDelayed(() -> {
             if (closed) return;
-            try { worker.execute(t::warmUp); }
+            try { worker.execute(() -> t.warmUp(lat, lon)); }
             catch (RejectedExecutionException ignored) {}
         }, WARM_UP_DELAY_MS);
     }

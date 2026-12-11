@@ -63,6 +63,13 @@ public final class SettingsActivity extends Activity {
         addButton(root, "Tankstellen-Preise (Tankerkönig-Schlüssel)", this::editFuelKey);
         addButton(root, "Tankstellen: Aktualisierung alle " + FuelPriceStore.intervalMinutes(this) + " Minuten",
                 this::chooseFuelInterval);
+        section(root, "FAHRT-ZUSAMMENFASSUNG");
+        addSwitch(root, "Nach der Fahrt Strecke, Dauer, Verbrauch und Tempo zeigen", TripStore.enabled(this),
+                (button, enabled) -> TripStore.setEnabled(this, enabled));
+        TextView tripNote = text("Sobald der Motor aus ist, erscheint beim nächsten Blick auf den Launcher eine kleine "
+                + "Karte für eine Minute (nur für Fahrten ab 500 m).", 12, GlassSkin.MUTED, Typeface.NORMAL);
+        tripNote.setPadding(dp(4), dp(6), dp(4), dp(10));
+        root.addView(tripNote);
         TextView fuelNote = text("Zeigt E10 der Marktkauf-Tankstelle Oschatz und der HEM in Dahlen auf der Fahrzeugkachel. "
                 + "Dafür wird ein kostenloser API-Schlüssel von creativecommons.tankerkoenig.de benötigt. "
                 + "Preise: Tankerkönig / Markttransparenzstelle für Kraftstoffe (CC BY 4.0).",
@@ -70,6 +77,10 @@ public final class SettingsActivity extends Activity {
         fuelNote.setPadding(dp(4), dp(6), dp(4), dp(10));
         root.addView(fuelNote);
         } else if (page.equals("Darstellung & Medien")) {
+        section(root, "AUSSEHEN");
+        addSwitch(root, "Abend-Dimmung (wärmer und dunkler nach Sonnenuntergang)", MbuxTheme.eveningDim(this),
+                (button, enabled) -> MbuxTheme.setEveningDim(this, enabled));
+
         section(root, "DAB-KACHEL");
         addSwitch(root, "Cover-Stil (Farbe vom Cover, großer Titel)", MbuxTheme.dabCoverStyle(this),
                 (button, enabled) -> MbuxTheme.setDabCoverStyle(this, enabled));

@@ -112,7 +112,11 @@ final class GermanyOfflineStyle {
     private static synchronized String template(Context c, boolean lite, boolean threeD, boolean night) throws IOException {
         String name = (lite ? "layers_lite" : threeD ? "layers_full_3d" : "layers_full") + (night ? "_dark" : "") + ".jsonl";
         String cached = templates.get(name);
-        if (cached == null) { cached = asset(c, name); templates.put(name, cached); }
+        if (cached == null) {
+            cached = asset(c, name);
+            if (night) cached = OfflineStyleComposer.nightBlue(cached);
+            templates.put(name, cached);
+        }
         return cached;
     }
 

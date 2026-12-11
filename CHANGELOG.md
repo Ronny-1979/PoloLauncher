@@ -1,5 +1,13 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **0.31.218 / versionCode 299**. Basis v0.31.217.
+- Karte bei Regen, Schnee und Nebel: sehr dezenter Überzug (wenige feine Striche/Flocken, leichter Dunst), folgt dem aktuellen Wetter.
+- Nachtkarte jetzt dunkelblau statt grau (dunkle Farben der Nachtvorlage zu Blau verschoben, helle Schrift und Linien unverändert).
+- Abend-Dimmung der ganzen Oberfläche: nach Sonnenuntergang erst warmer Schleier, dann dezent dunkler; bei eingeschaltetem Radio-Licht gleich nachts. Schalter unter Einstellungen › Darstellung & Medien › AUSSEHEN (Standard an).
+- Fahrt-Zusammenfassung: Der Dienst sammelt Strecke, Dauer, Ø Verbrauch und Ø Tempo; 20 s nach Motor aus (ab 500 m Fahrt) erscheint beim nächsten Blick auf den Launcher eine Karte für eine Minute (Tipp schließt sie). Schalter unter Einstellungen › Tank, Verbrauch & OBD (Standard an).
+- Blitzer: Der Kartenrahmen leuchtet beim ersten Auftauchen und noch einmal unter 300 m dreimal kurz rot.
+- Kartenkacheln vorwärmen: Straßenkacheln um die letzte bekannte Position werden schon 6 s nach dem Start (vorher 20 s, nur Kopfdaten) auf dem Hintergrund-Thread dekodiert.
+
 - Version: **0.31.217 / versionCode 298**. Basis v0.31.216.
 - Untere Leiste: Ein Lichtpunkt mit blauem Schweif wandert langsam (9 s pro Runde) um den Rahmen. Läuft nur bei sichtbarem Launcher, nimmt keine Berührungen an; alle Felder und Tipp-Aktionen unverändert.
 

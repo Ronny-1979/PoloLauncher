@@ -69,6 +69,13 @@ final class GermanyRoadTiles implements AutoCloseable {
         }
     }
 
+    /** Wie {@link #warmUp()}, dazu die Kacheln rund um die letzte bekannte Position (falls bekannt) vorab dekodieren. */
+    synchronized void warmUp(double lat, double lon) {
+        warmUp();
+        if (closed || Double.isNaN(lat) || Double.isNaN(lon)) return;
+        segmentsNear(lat, lon, 900d);
+    }
+
     /**
      * Road segments {lat1, lon1, lat2, lon2, ...} around a point, from all tiles that touch the
      * circle. Empty when the area is not covered (outside the package, unreadable file).

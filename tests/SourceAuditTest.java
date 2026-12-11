@@ -178,6 +178,15 @@ public final class SourceAuditTest {
         requires(source("MainActivity"), "weatherBackground.setKind(", "Weather tile background follows the current weather");
         requires(source("MainActivity"), "|| MapPreferences.radioNight(this);", "Automatic map mode also goes night when the radio light is on");
         requires(source("MainActivity"), "bottomEdgeLight.setRunning(on)", "Bottom bar edge light follows the app state");
+        requires(source("MainActivity"), "mapAlertGlow.flash()", "Speed camera makes the map frame flash red");
+        requires(source("MainActivity"), "mapWeatherOverlay.setKind(", "Map gets the subtle weather overlay");
+        requires(source("MainActivity"), "EveningDim.colorFor(elevation)", "Evening dimming follows the sun");
+        requires(source("MainActivity"), "if (!TripStore.enabled(this)) return;", "Trip summary respects its switch");
+        requires(source("SettingsActivity"), "TripStore.setEnabled", "Trip summary has a menu switch");
+        requires(source("SettingsActivity"), "MbuxTheme.setEveningDim", "Evening dimming has a menu switch");
+        requires(source("RangeTrackingService"), "trip.update(", "Trips are collected by the service, not the dashboard");
+        requires(source("GermanyOfflineStyle"), "OfflineStyleComposer.nightBlue(cached)", "Night map is shifted to dark blue");
+        requires(source("GermanyRoadPositionMatcher"), "t.warmUp(lat, lon)", "Road tiles around the last position are warmed up");
         forbids(source("MainActivity"), "FxVignetteView", "The dark map edge is gone");
         forbids(source("SettingsActivity"), "setFxEnabled", "Effects have no switch any more");
         requires(source("MapSettingsActivity"), "tintRadio(option)", "Unchecked radio circles are visible");

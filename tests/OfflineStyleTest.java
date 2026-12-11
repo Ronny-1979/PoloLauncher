@@ -115,7 +115,11 @@ public final class OfflineStyleTest {
         check(!fullDark.contains("fill-extrusion") && full3dDark.contains(OfflineStyleComposer.DEFAULT_HEIGHT_FRAGMENT), "night 3D variant has the replaceable extrusion");
         check(!fullDark.contains("rgb(248,244,240)") && fullDark.contains("rgb("), "night template carries its own colours");
         check(OfflineStyleComposer.compose(null, null, new String[]{"hamburg"}, new String[]{"mbtiles:///d/h.mbtiles"}, fullDark,
-                OfflineStyleComposer.BACKGROUND_DARK).contains("\"background-color\":\"#282725\""), "night background colour");
+                OfflineStyleComposer.BACKGROUND_DARK).contains("\"background-color\":\"" + OfflineStyleComposer.BACKGROUND_DARK + "\""), "night background colour");
+        check(OfflineStyleComposer.nightBlue("\"fill-color\":\"rgb(43,40,38)\"").equals("\"fill-color\":\"rgb(32,34,62)\""), "night colours shift to dark blue");
+        check(OfflineStyleComposer.nightBlue("rgb(240,240,240)").equals("rgb(240,240,240)"), "light colours stay unchanged");
+        check(OfflineStyleComposer.nightBlue("rgba(0,0,0,0.5)").endsWith(",0.5)"), "alpha is preserved");
+        check(OfflineStyleComposer.nightBlue(fullDark).split("\n").length == fullDark.split("\n").length, "night blue keeps every layer");
         check(!full.contains("fill-extrusion") && full3d.contains("fill-extrusion"), "3D variant has the extrusion, flat has none");
         check(full3d.contains(OfflineStyleComposer.DEFAULT_HEIGHT_FRAGMENT), "3D template carries the replaceable default height");
         String tall = OfflineStyleComposer.withBuildingHeight(full3d, 14);

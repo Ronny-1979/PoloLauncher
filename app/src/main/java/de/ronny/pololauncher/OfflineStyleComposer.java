@@ -3,8 +3,8 @@ package de.ronny.pololauncher;
 /** Setzt aus der Ebenen-Vorlage (assets/offline_style) den fertigen MapLibre-Stil zusammen. Ohne Android. */
 final class OfflineStyleComposer {
     static final String BACKGROUND = "#f8f4f0";
-    /** Background of the night theme (VersaTiles colorful-dark). */
-    static final String BACKGROUND_DARK = "#282725";
+    /** Background of the night theme: the dark template's grey, shifted to dark blue by {@link #nightBlue}. */
+    static final String BACKGROUND_DARK = "#1c2038";
 
     private OfflineStyleComposer() {}
 
@@ -50,6 +50,33 @@ final class OfflineStyleComposer {
         }
         if (overlayLayers != null && !overlayLayers.isEmpty()) out.append(',').append(overlayLayers);
         return out.append("]}").toString();
+    }
+
+    private static final java.util.regex.Pattern RGB_COLOR =
+            java.util.regex.Pattern.compile("rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)");
+
+    /**
+     * Schiebt die dunklen Farben der Nachtvorlage von Grau nach Dunkelblau (Rot und Gruen etwas
+     * abgesenkt, Blau angehoben). Helle Farben (Schrift, helle Linien) bleiben unveraendert, ebenso
+     * Transparenzwerte. Reiner Text, ohne Android.
+     */
+    static String nightBlue(String layersJsonl) {
+        java.util.regex.Matcher m = RGB_COLOR.matcher(layersJsonl);
+        StringBuilder out = new StringBuilder(layersJsonl.length());
+        int last = 0;
+        while (m.find()) {
+            int r = Integer.parseInt(m.group(1)), g = Integer.parseInt(m.group(2)), b = Integer.parseInt(m.group(3));
+            out.append(layersJsonl, last, m.start());
+            double lum = (r + g + b) / 765d;
+            if (lum <= 0.55d && r <= 255 && g <= 255 && b <= 255) {
+                r = (int) Math.round(r * 0.74d);
+                g = (int) Math.round(g * 0.86d);
+                b = Math.min(255, (int) Math.round(b + 28d * (1d - lum)));
+            }
+            out.append(m.group().startsWith("rgba") ? "rgba(" : "rgb(").append(r).append(',').append(g).append(',').append(b);
+            last = m.end();
+        }
+        return out.append(layersJsonl, last, layersJsonl.length()).toString();
     }
 
     /** Stil ohne jede Quelle: prueft nur, ob MapLibre ueberhaupt Stile laden kann. */

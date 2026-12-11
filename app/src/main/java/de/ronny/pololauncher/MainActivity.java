@@ -630,6 +630,10 @@ public final class MainActivity extends Activity {
             hidden.addView(weatherDayDescription[i]);
         }
         host.addView(hidden, new FrameLayout.LayoutParams(1, 1));
+        eveningDimView = new View(this);
+        eveningDimView.setClickable(false);
+        host.addView(eveningDimView, new FrameLayout.LayoutParams(-1, -1));
+        updateEveningDim();
         setContentView(host);
 
         displayedWeather = WeatherStore.load(this);
@@ -780,6 +784,13 @@ public final class MainActivity extends Activity {
     private FxLightView dabLight;
     private WeatherBackgroundView weatherBackground;
     private FxEdgeLightView bottomEdgeLight;
+    private MapWeatherOverlayView mapWeatherOverlay;
+    private FxFlashView mapAlertGlow;
+    private View eveningDimView;
+    private long eveningDimUpdatedAt;
+    private LinearLayout tripCard;
+    private int lastCameraDistance = -1;
+    private final Runnable hideTripCard = () -> { if (tripCard != null) tripCard.setVisibility(View.GONE); };
     private android.animation.ValueAnimator dabPulse;
     private boolean fxRunning;
 
@@ -1060,6 +1071,86 @@ public final class MainActivity extends Activity {
         dabArtist.setTextSize(TypedValue.COMPLEX_UNIT_SP, artistSp);
     }
 
+    /** Alle 30 s die Abend-Dimmung neu berechnen (die Sonne bewegt sich langsam). */
+    private void updateEveningDimIfDue() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - eveningDimUpdatedAt < 30_000L) return;
+        updateEveningDim();
+    }
+
+    private void updateEveningDim() {
+        if (eveningDimView == null) return;
+        eveningDimUpdatedAt = android.os.SystemClock.elapsedRealtime();
+        int color = 0;
+        if (MbuxTheme.eveningDim(this)) {
+            Location location = latestMapLocation();
+            double latitude = location == null ? 51.2d : location.getLatitude();
+            double longitude = location == null ? 13.6d : location.getLongitude();
+            double elevation = SolarDaylight.elevationDegrees(new Date().getTime(), latitude, longitude);
+            // Licht an (Radio meldet Nacht): mindestens so dunkel wie nachts, auch bei Tag.
+            if (MapPreferences.radioNight(this)) elevation = Math.min(elevation, -30d);
+            color = EveningDim.colorFor(elevation);
+        }
+        eveningDimView.setBackgroundColor(color);
+        eveningDimView.setVisibility(color == 0 ? View.GONE : View.VISIBLE);
+    }
+
+    private LinearLayout buildTripCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.setPadding(dp(18), dp(10), dp(18), dp(12));
+        card.setBackground(MbuxTheme.card(this, 22));
+        card.setElevation(dp(12));
+        card.setVisibility(View.GONE);
+        card.setOnClickListener(v -> { handler.removeCallbacks(hideTripCard); card.setVisibility(View.GONE); });
+        return card;
+    }
+
+    /** Zeigt eine fertige Fahrt für eine Minute (nur wenn der Schalter an ist und die Fahrt frisch ist). */
+    private void showTripSummaryIfPending() {
+        if (tripCard == null || tripCard.getVisibility() == View.VISIBLE || !mapActivityResumed) return;
+        if (!TripStore.enabled(this)) return;
+        TripSummary.Result trip = TripStore.pending(this, WeatherStore.wallTimeMs());
+        if (trip == null) return;
+        TripStore.markShown(this);
+        tripCard.removeAllViews();
+        TextView title = label("Fahrt beendet", 13, MbuxTheme.ACCENT, Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+        tripCard.addView(title, lp(-2, -2, 0));
+        LinearLayout values = row();
+        values.setGravity(Gravity.CENTER);
+        long minutes = Math.max(1L, Math.round(trip.durationMs / 60_000d));
+        String duration = minutes >= 60 ? (minutes / 60) + " Std " + (minutes % 60) + " Min" : minutes + " Min";
+        addTripValue(values, "Strecke", String.format(Locale.GERMANY, "%.1f km", trip.distanceKm));
+        addTripValue(values, "Dauer", duration);
+        addTripValue(values, "Ø Verbrauch", Double.isNaN(trip.averageConsumption) ? "--"
+                : String.format(Locale.GERMANY, "%.1f l", trip.averageConsumption));
+        addTripValue(values, "Ø Tempo", String.format(Locale.GERMANY, "%.0f km/h", trip.averageSpeedKmh));
+        LinearLayout.LayoutParams valuesLp = lp(-2, -2, 0);
+        valuesLp.topMargin = dp(4);
+        tripCard.addView(values, valuesLp);
+        tripCard.setVisibility(View.VISIBLE);
+        Fx.fadeIn(tripCard, dp(8));
+        handler.removeCallbacks(hideTripCard);
+        handler.postDelayed(hideTripCard, 60_000L);
+    }
+
+    private void addTripValue(LinearLayout row, String caption, String value) {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER);
+        TextView name = label(caption, 10, MbuxTheme.MUTED, Typeface.NORMAL);
+        name.setGravity(Gravity.CENTER);
+        TextView text = label(value, 17, MbuxTheme.TEXT, Typeface.BOLD);
+        text.setGravity(Gravity.CENTER);
+        cell.addView(name, lp(-2, -2, 0));
+        cell.addView(text, lp(-2, -2, 0));
+        LinearLayout.LayoutParams cellLp = lp(-2, -2, 0);
+        cellLp.leftMargin = row.getChildCount() == 0 ? 0 : dp(18);
+        row.addView(cell, cellLp);
+    }
+
     /** Text ändern; im Cover-Stil mit Effekten blendet geänderter Text weich ein. */
     private void setTextFx(TextView view, String text) {
         if (view == null || text == null) return;
@@ -1076,6 +1167,7 @@ public final class MainActivity extends Activity {
         if (dabLight != null) dabLight.setRunning(on);
         if (weatherBackground != null) weatherBackground.setRunning(on);
         if (bottomEdgeLight != null) bottomEdgeLight.setRunning(on);
+        if (mapWeatherOverlay != null) mapWeatherOverlay.setRunning(on);
         boolean pulse = on && dabCoverBuilt && dabPlayPause != null && MediaInfo.playing();
         if (pulse && dabPulse == null) {
             dabPulse = Fx.pulse(dabPlayPause, dp(2), dp(12));
@@ -1421,7 +1513,7 @@ public final class MainActivity extends Activity {
                             MapFollowDiagnostics.matcherResult(snapped);
                             deliverGermanyCameraPosition(display);
                         });
-                germanyRoadMatcher.warmUp();
+                germanyRoadMatcher.warmUp(MapPreferences.lastKnown(this));
                 DiagLog.add("Deutschland Straßenkorrektur: "
                         + (germanyRoadMatcher.available() ? "bereit (Kartenkacheln " + germanyRoadMatcher.tileRegion() + ")" : "keine Straßendaten"));
             } catch (Throwable t) {
@@ -1452,9 +1544,21 @@ public final class MainActivity extends Activity {
             mapSurface.addView(noMap, new FrameLayout.LayoutParams(-1, -1));
         }
 
+        mapWeatherOverlay = new MapWeatherOverlayView(this);
+        mapWeatherOverlay.setVisibility(View.INVISIBLE);
+        mapFrame.addView(mapWeatherOverlay, new FrameLayout.LayoutParams(-1, -1));
+
         View mapBorder = new View(this);
         mapBorder.setBackground(MbuxTheme.border(this, 28));
         mapFrame.addView(mapBorder, new FrameLayout.LayoutParams(-1, -1));
+
+        mapAlertGlow = new FxFlashView(this, 28, 0xffff2a2a);
+        mapFrame.addView(mapAlertGlow, new FrameLayout.LayoutParams(-1, -1));
+
+        tripCard = buildTripCard();
+        FrameLayout.LayoutParams tripLp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        tripLp.bottomMargin = dp(16);
+        mapFrame.addView(tripCard, tripLp);
 
         speedLimitSign = new SpeedLimitSignView(this);
         FrameLayout.LayoutParams speedLp =
@@ -1866,7 +1970,14 @@ public final class MainActivity extends Activity {
 
     private void updateSpeedCameraAlert(Integer distanceMetres) {
         if (speedCameraAlert == null) return;
-        speedCameraAlert.setDistance(distanceMetres == null ? -1 : distanceMetres);
+        int distance = distanceMetres == null ? -1 : distanceMetres;
+        speedCameraAlert.setDistance(distance);
+        // Rahmen leuchtet kurz rot: beim ersten Auftauchen des Blitzers und noch einmal unter 300 m.
+        if (mapAlertGlow != null && distance >= 0
+                && (lastCameraDistance < 0 || (distance < 300 && lastCameraDistance >= 300))) {
+            mapAlertGlow.flash();
+        }
+        lastCameraDistance = distance;
     }
 
     private void showMapCreditBriefly(String text) {
@@ -2136,6 +2247,8 @@ public final class MainActivity extends Activity {
                 setTextIfChanged(dabArtist, MediaInfo.artist());
             }
             applyFxState();
+            updateEveningDimIfDue();
+            showTripSummaryIfPending();
             Bitmap artwork = MediaInfo.artwork();
             if (lastDabArtwork != artwork) {
                 Bitmap previousArtwork = lastDabArtwork;
@@ -2551,6 +2664,9 @@ public final class MainActivity extends Activity {
         if (weatherBackground != null) {
             weatherBackground.setKind(WeatherForecast.iconKind(forecast.currentCode, forecast.daylight));
         }
+        if (mapWeatherOverlay != null) {
+            mapWeatherOverlay.setKind(WeatherForecast.iconKind(forecast.currentCode, forecast.daylight));
+        }
         setTextIfChanged(weatherCurrentTemperature,
                 WeatherForecast.degrees(forecast.currentC, 0) + " °C");
         if (forecast.hasTodayDetails()) {
@@ -2919,6 +3035,7 @@ public final class MainActivity extends Activity {
         if (lightProbe == null) lightProbe = new LightProbe(this);
         lightProbe.start();
         mapActivityResumed = true;
+        updateEveningDim();
         applyMapNightMode();
         updateMapConnection();
         if (germanyMap != null) germanyMap.applySavedZoom();

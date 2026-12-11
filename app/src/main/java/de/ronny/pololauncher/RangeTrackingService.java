@@ -26,6 +26,7 @@ public final class RangeTrackingService extends Service {
     private static volatile RangeTrackingSession current;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private RangeTrackingSession session;
+    private final TripSummary trip = new TripSummary();
     private boolean screenReceiverRegistered;
 
     private final CarPlayReturnGate carPlayReturnGate = new CarPlayReturnGate();
@@ -139,6 +140,10 @@ public final class RangeTrackingService extends Service {
                 handleQuickStartWake();
             }
             session.update(VehicleRepository.snapshot());
+            VehicleState snapshot = VehicleRepository.snapshot();
+            TripSummary.Result finished = trip.update(nowElapsed, snapshot.speedKmh, snapshot.rpm,
+                    snapshot.instConsumption);
+            if (finished != null) TripStore.save(RangeTrackingService.this, finished, System.currentTimeMillis());
             checkCarPlayAutoReturn();
             handler.postDelayed(this, 500L);
         }
@@ -318,6 +323,8 @@ public final class RangeTrackingService extends Service {
         handler.removeCallbacks(sample);
         handler.removeCallbacks(returnFromCarPlay);
         if (current == session) current = null;
+        TripSummary.Result unfinished = trip.flush();
+        if (unfinished != null) TripStore.save(this, unfinished, System.currentTimeMillis());
         if (session != null) session.stop();
         stopForeground(STOP_FOREGROUND_REMOVE);
         super.onDestroy();

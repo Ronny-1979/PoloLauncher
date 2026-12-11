@@ -30,6 +30,11 @@ final class MbuxTheme {
         prefs(c).edit().putBoolean(KEY_DAB_COVER, value).apply();
     }
 
+    /** Sanfte Abend-Dimmung der ganzen Oberfläche (Standard an). */
+    static boolean eveningDim(Context c) { return prefs(c).getBoolean("evening_dim", true); }
+
+    static void setEveningDim(Context c, boolean value) { prefs(c).edit().putBoolean("evening_dim", value).apply(); }
+
     /** Weiche Animationen und Licht sind immer an (kein Schalter mehr). */
     static boolean fxEnabled(Context c) {
         return true;
