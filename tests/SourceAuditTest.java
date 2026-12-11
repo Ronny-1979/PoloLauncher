@@ -177,6 +177,7 @@ public final class SourceAuditTest {
         requires(source("MbuxTheme"), "getBoolean(KEY_DAB_COVER, false)", "The cover-style DAB tile is off by default");
         requires(source("MainActivity"), "weatherBackground.setKind(", "Weather tile background follows the current weather");
         requires(source("MainActivity"), "|| MapPreferences.radioNight(this);", "Automatic map mode also goes night when the radio light is on");
+        requires(source("MainActivity"), "bottomEdgeLight.setRunning(on)", "Bottom bar edge light follows the app state");
         forbids(source("MainActivity"), "FxVignetteView", "The dark map edge is gone");
         forbids(source("SettingsActivity"), "setFxEnabled", "Effects have no switch any more");
         requires(source("MapSettingsActivity"), "tintRadio(option)", "Unchecked radio circles are visible");

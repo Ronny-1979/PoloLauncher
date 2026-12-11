@@ -779,6 +779,7 @@ public final class MainActivity extends Activity {
     private int dabTintColor = Integer.MIN_VALUE;
     private FxLightView dabLight;
     private WeatherBackgroundView weatherBackground;
+    private FxEdgeLightView bottomEdgeLight;
     private android.animation.ValueAnimator dabPulse;
     private boolean fxRunning;
 
@@ -1074,6 +1075,7 @@ public final class MainActivity extends Activity {
         boolean on = mapActivityResumed && MbuxTheme.fxEnabled(this);
         if (dabLight != null) dabLight.setRunning(on);
         if (weatherBackground != null) weatherBackground.setRunning(on);
+        if (bottomEdgeLight != null) bottomEdgeLight.setRunning(on);
         boolean pulse = on && dabCoverBuilt && dabPlayPause != null && MediaInfo.playing();
         if (pulse && dabPulse == null) {
             dabPulse = Fx.pulse(dabPlayPause, dp(2), dp(12));
@@ -1256,11 +1258,15 @@ public final class MainActivity extends Activity {
         bar.addView(line, lp(dp(1), dp(22), 0));
     }
 
-    private LinearLayout buildMbuxBottomBar() {
+    private FrameLayout buildMbuxBottomBar() {
         LinearLayout bar = row();
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackground(MbuxTheme.card(this, 24));
-        bar.setElevation(dp(10));
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackground(MbuxTheme.card(this, 24));
+        frame.setElevation(dp(10));
+        frame.addView(bar, new FrameLayout.LayoutParams(-1, -1));
+        bottomEdgeLight = new FxEdgeLightView(this, 24);
+        frame.addView(bottomEdgeLight, new FrameLayout.LayoutParams(-1, -1));
         fuel = metricValue("-- L", MbuxTheme.TEXT, 1);
         estimatedRange = metricValue("ca. -- km", MbuxTheme.MUTED, 1);
         avgConsumptionView = bigValue("-- l", 9, 16, 0.6f);
@@ -1278,7 +1284,7 @@ public final class MainActivity extends Activity {
         bar.addView(mbuxCell("Ø letzte 100 km", avgConsumptionView, null, MBUX_BAR_VALUE_SP), lp(0, -1, 1f));
         addMbuxDivider(bar);
         bar.addView(mbuxCell("Momentan", consumption, null, MBUX_BAR_VALUE_SP), lp(0, -1, 1f));
-        return bar;
+        return frame;
     }
 
     private void showMbuxSheet(boolean show) {

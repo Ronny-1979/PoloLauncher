@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **0.31.217 / versionCode 298**. Basis v0.31.216.
+- Untere Leiste: Ein Lichtpunkt mit blauem Schweif wandert langsam (9 s pro Runde) um den Rahmen. Läuft nur bei sichtbarem Launcher, nimmt keine Berührungen an; alle Felder und Tipp-Aktionen unverändert.
+
 - Version: **0.31.216 / versionCode 297**. Basis v0.31.215.
 - Karte: dunkler Rand ganz entfernt.
 - Effekte: Schalter in den Einstellungen entfernt, die Effekte sind immer an.
