@@ -942,6 +942,7 @@ public final class MainActivity extends Activity {
         Fx.press(dabPrevious);
         Fx.press(dabPlayPause);
         Fx.press(dabNext);
+        if (dabLevel != null) dabLevel.setCutouts(dabPrevious, dabNext);
         return frame;
     }
 

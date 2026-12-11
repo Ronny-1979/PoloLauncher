@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.0.10 / versionCode 315**. Basis v1.0.9.
+- Pegelanzeige (Spektrum, Spektrum farbig): die Skip-Tasten (zurück/weiter) liegen jetzt wie die Play-Taste vor dem Spektrum; ihre Fläche wird ausgespart, die halbtransparenten Tasten zeigen den Kachelhintergrund statt der Balken.
+
 - Version: **1.0.9 / versionCode 314**. Basis v1.0.8.
 - Pegelanzeige: Ersatz-Animation entfernt (der echte Pegel kommt am Radio an). Ohne Signal bleibt die Anzeige leer.
 - Aufräumen nach Code-Durchsicht: Schalter-Funktion `fxEnabled` (lieferte immer true) samt Abfragen entfernt, ungenutzt: `GermanyOfflineStore.isSelected` und `REGION_NAMES`, `DockSlot.COUNT`, Feld `fxRunning`, ungenutzter Import in Fx. Keine Änderung am Verhalten.

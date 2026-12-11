@@ -30,6 +30,10 @@ final class DabLevelView extends View {
     private boolean running;
     private long lastDraw;
     private float waveLevel;
+    private View[] cutouts = new View[0];
+    private final int[] myPos = new int[2];
+    private final int[] otherPos = new int[2];
+    private final Path cutPath = new Path();
 
     DabLevelView(Context context) {
         super(context);
@@ -42,6 +46,9 @@ final class DabLevelView extends View {
     }
 
     void setGain(float gain) { tap.setGain(gain); }
+
+    /** Runde Tasten, hinter denen das Spektrum liegt: ihre Fläche wird ausgespart, damit sie im Vordergrund wirken. */
+    void setCutouts(View... views) { cutouts = views; }
 
     void setMode(int value) {
         if (mode == value) return;
@@ -87,7 +94,10 @@ final class DabLevelView extends View {
                 float target = i < live.length ? live[i] : 0f;
                 bandShown[i] = LevelMeter.follow(bandShown[i], target, dt);
             }
+            canvas.save();
+            cutOutButtons(canvas);
             drawSpectrum(canvas);
+            canvas.restore();
         } else if (mode == LevelMeter.MODE_WAVE) {
             float target = tap.level();
             waveLevel = LevelMeter.follow(waveLevel, target, dt);
@@ -121,6 +131,18 @@ final class DabLevelView extends View {
                 paint.setColor(i < on ? LevelMeter.segmentColor(i, SEGMENTS) : 0x1fffffff);
                 canvas.drawRoundRect(rect, density * 1.5f, density * 1.5f, paint);
             }
+        }
+    }
+
+    private void cutOutButtons(Canvas canvas) {
+        getLocationInWindow(myPos);
+        for (View v : cutouts) {
+            if (v == null || v.getWidth() <= 0 || !v.isShown()) continue;
+            v.getLocationInWindow(otherPos);
+            float r = v.getWidth() / 2f;
+            cutPath.rewind();
+            cutPath.addCircle(otherPos[0] - myPos[0] + r, otherPos[1] - myPos[1] + v.getHeight() / 2f, r, Path.Direction.CW);
+            canvas.clipOutPath(cutPath);
         }
     }
 
