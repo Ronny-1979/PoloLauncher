@@ -778,6 +778,7 @@ public final class MainActivity extends Activity {
     private android.graphics.drawable.Drawable dabBgCurrent;
     private int dabTintColor = Integer.MIN_VALUE;
     private FxLightView dabLight;
+    private WeatherBackgroundView weatherBackground;
     private android.animation.ValueAnimator dabPulse;
     private View mapVignette;
     private boolean fxRunning;
@@ -1074,6 +1075,7 @@ public final class MainActivity extends Activity {
         boolean on = mapActivityResumed && MbuxTheme.fxEnabled(this);
         if (mapVignette != null) mapVignette.setVisibility(on ? View.VISIBLE : View.GONE);
         if (dabLight != null) dabLight.setRunning(on);
+        if (weatherBackground != null) weatherBackground.setRunning(on);
         boolean pulse = on && dabCoverBuilt && dabPlayPause != null && MediaInfo.playing();
         if (pulse && dabPulse == null) {
             dabPulse = Fx.pulse(dabPlayPause, dp(2), dp(12));
@@ -1110,12 +1112,21 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private LinearLayout buildMbuxWeatherCard() {
+    private FrameLayout buildMbuxWeatherCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(14), dp(8), dp(14), dp(8));
-        card.setBackground(MbuxTheme.card(this, 28));
-        card.setElevation(dp(10));
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackground(MbuxTheme.card(this, 28));
+        frame.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+        frame.setClipToOutline(true);
+        frame.setElevation(dp(10));
+        weatherBackground = new WeatherBackgroundView(this);
+        frame.addView(weatherBackground, new FrameLayout.LayoutParams(-1, -1));
+        frame.addView(card, new FrameLayout.LayoutParams(-1, -1));
+        View weatherBorder = new View(this);
+        weatherBorder.setBackground(MbuxTheme.border(this, 28));
+        frame.addView(weatherBorder, new FrameLayout.LayoutParams(-1, -1));
 
         // Keine Überschrift; der Ortsname steht oben in der Statuszeile. Das Feld bleibt nur für den
         // Updater ungenutzt (nicht eingebaut).
@@ -1134,11 +1145,11 @@ public final class MainActivity extends Activity {
         LinearLayout side = new LinearLayout(this);
         side.setOrientation(LinearLayout.VERTICAL);
         side.setGravity(Gravity.CENTER_VERTICAL);
-        weatherCurrentDescription = label("Wetter wird geladen", 11, 0xffcfe0ff, Typeface.NORMAL);
+        weatherCurrentDescription = label("Wetter wird geladen", 11, 0xfff2f6ff, Typeface.NORMAL);
         weatherCurrentDescription.setMaxLines(1);
         weatherCurrentDescription.setEllipsize(android.text.TextUtils.TruncateAt.END);
         side.addView(weatherCurrentDescription, lp(-1, -2, 0));
-        weatherHighLow = label("↑ --°   ↓ --°", 11, MbuxTheme.MUTED, Typeface.NORMAL);
+        weatherHighLow = label("↑ --°   ↓ --°", 11, 0xffe6eefc, Typeface.NORMAL);
         weatherHighLow.setMaxLines(1);
         side.addView(weatherHighLow, lp(-1, -2, 0));
         LinearLayout.LayoutParams sideLp = lp(0, -1, 1f);
@@ -1148,6 +1159,15 @@ public final class MainActivity extends Activity {
 
         LinearLayout days = row();
         for (int i = 0; i < WeatherForecast.FORECAST_DAYS; i++) {
+            if (i > 0) {
+                // Konzept C: nur dünne Trennlinien zwischen den Tagen, kein Rahmen.
+                View separator = new View(this);
+                separator.setBackgroundColor(0x59ffffff);
+                LinearLayout.LayoutParams separatorLp = lp(Math.max(1, dp(1) / 2), -1, 0);
+                separatorLp.topMargin = dp(5);
+                separatorLp.bottomMargin = dp(5);
+                days.addView(separator, separatorLp);
+            }
             LinearLayout day = row();
             day.setGravity(Gravity.CENTER);
             weatherDayIcon[i] = weatherIcon(1);
@@ -1155,7 +1175,7 @@ public final class MainActivity extends Activity {
             LinearLayout words = new LinearLayout(this);
             words.setOrientation(LinearLayout.VERTICAL);
             words.setGravity(Gravity.CENTER_VERTICAL);
-            weatherDayName[i] = label("--", 10, MbuxTheme.MUTED, Typeface.NORMAL);
+            weatherDayName[i] = label("--", 10, 0xffe6eefc, Typeface.NORMAL);
             weatherDayName[i].setMaxLines(1);
             words.addView(weatherDayName[i], lp(-2, -2, 0));
             weatherDayTemperature[i] = label("↑ --° ↓ --°", 10, MbuxTheme.TEXT, Typeface.BOLD);
@@ -1168,7 +1188,12 @@ public final class MainActivity extends Activity {
             days.addView(day, lp(0, -1, 1f));
         }
         card.addView(days, lp(-1, dp(30), 0));
-        return card;
+        for (TextView shadowed : new TextView[]{weatherCurrentTemperature, weatherCurrentDescription, weatherHighLow,
+                weatherDayName[0], weatherDayName[1], weatherDayName[2],
+                weatherDayTemperature[0], weatherDayTemperature[1], weatherDayTemperature[2]}) {
+            shadowed.setShadowLayer(dp(2), 0f, dp(1), 0x73000000);
+        }
+        return frame;
     }
 
     private static final int MBUX_BAR_VALUE_SP = 15;
@@ -2522,6 +2547,9 @@ public final class MainActivity extends Activity {
         if (forecast == null || !forecast.usable() || weatherCurrentIcon == null) return;
         weatherCurrentIcon.setImageResource(
                 weatherDrawable(WeatherForecast.iconKind(forecast.currentCode, forecast.daylight)));
+        if (weatherBackground != null) {
+            weatherBackground.setKind(WeatherForecast.iconKind(forecast.currentCode, forecast.daylight));
+        }
         setTextIfChanged(weatherCurrentTemperature,
                 WeatherForecast.degrees(forecast.currentC, 0) + " °C");
         if (forecast.hasTodayDetails()) {
@@ -2789,7 +2817,8 @@ public final class MainActivity extends Activity {
     /** Das Radio schaltet den Android-Nachtmodus mit dem Licht um; die Karte folgt sofort (Modus "Wie Radio"). */
     @Override public void onConfigurationChanged(android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        if (mapActivityStarted && MapPreferences.COLOR_RADIO.equals(MapPreferences.colorMode(this))) {
+        if (mapActivityStarted && !MapPreferences.COLOR_DAY.equals(MapPreferences.colorMode(this))
+                && !MapPreferences.COLOR_NIGHT.equals(MapPreferences.colorMode(this))) {
             applyMapNightMode();
         }
     }
@@ -2803,7 +2832,7 @@ public final class MainActivity extends Activity {
         if (changed) {
             String configured = MapPreferences.colorMode(this);
             String source = MapPreferences.COLOR_AUTO.equals(configured)
-                    ? (location == null ? "Sachsen-Fallback" : "GPS")
+                    ? (location == null ? "Sachsen-Fallback/Licht" : "GPS/Licht")
                     : MapPreferences.COLOR_RADIO.equals(configured) ? "Radio/Licht" : "Vorgabe";
             DiagLog.add("Kartenmodus: " + (night ? "Nacht" : "Tag") + " (" + source + ")");
         }
@@ -2817,7 +2846,9 @@ public final class MainActivity extends Activity {
         // Until the first GPS fix, a point in Saxony gives a sensible startup result.
         double latitude = location == null ? 51.2d : location.getLatitude();
         double longitude = location == null ? 13.6d : location.getLongitude();
-        return SolarDaylight.isNight(new Date().getTime(), latitude, longitude);
+        // Automatik: Nacht nach Sonnenstand ODER sobald das Radio-Licht an ist (Handschaltung bei dunklem Wetter).
+        return SolarDaylight.isNight(new Date().getTime(), latitude, longitude)
+                || MapPreferences.radioNight(this);
     }
 
     private Location latestMapLocation() {

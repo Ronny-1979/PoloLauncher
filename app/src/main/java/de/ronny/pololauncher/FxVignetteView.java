@@ -17,7 +17,7 @@ final class FxVignetteView extends View {
 
     FxVignetteView(Context context) {
         super(context);
-        edge = context.getResources().getDisplayMetrics().density * 34f;
+        edge = context.getResources().getDisplayMetrics().density * 11f;
         setWillNotDraw(false);
         setClickable(false);
     }

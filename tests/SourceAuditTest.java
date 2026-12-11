@@ -175,6 +175,9 @@ public final class SourceAuditTest {
         forbids(source("SettingsActivity"), "MbuxTheme.setEnabled", "There is no theme switch any more");
         requires(source("GlassSkin"), "return MbuxTheme.card(c, 22);", "Settings pages use the MBUX surfaces");
         requires(source("MbuxTheme"), "getBoolean(KEY_DAB_COVER, false)", "The cover-style DAB tile is off by default");
+        requires(source("MainActivity"), "weatherBackground.setKind(", "Weather tile background follows the current weather");
+        requires(source("MainActivity"), "|| MapPreferences.radioNight(this);", "Automatic map mode also goes night when the radio light is on");
+        requires(source("FxVignetteView"), "density * 11f", "Map edge shading stays narrow");
         requires(source("MbuxTheme"), "getBoolean(KEY_FX, true)", "Effects are on by default so they can be tried");
         requires(source("SettingsActivity"), "MbuxTheme.setFxEnabled", "Effects have a settings switch");
         requires(source("MainActivity"), "Fx.press(dabPlayPause)", "DAB buttons react to touch");

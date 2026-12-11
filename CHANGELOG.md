@@ -1,5 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **0.31.215 / versionCode 296**. Basis v0.31.214.
+- Wetterkachel: Hintergrund passt sich dem aktuellen Wetter an (Sonne, klare Nacht, Wolken, Regen, Schnee, Gewitter, Nebel; Tag/Nacht nach Wetterdaten), weicher Übergang beim Wechsel. Bewegung (Regen, Schnee, Sterne, Wolken, Blitz) nur mit eingeschalteten Effekten und sichtbarem Launcher, sonst ruhiger Farbverlauf. Die drei Folgetage stehen weiter darin, getrennt durch dünne Linien (Konzept C), Schrift mit leichtem Schatten.
+- Karte: dunkler Rand nur noch ein Drittel so breit (34 → 11 dp).
+- Kartenmodus „Automatisch“ heißt jetzt „Automatisch (Sonne + Licht)“: Nacht nach Sonnenstand oder sobald das Radio-Licht an ist (Handschaltung bei dunklem Wetter), Umschalten auch sofort beim Lichtschalter.
+
 - Version: **0.31.214 / versionCode 295**. Basis v0.31.213, inhaltlich identisch. Der Build von v0.31.213 scheiterte in GitHub Actions nur am Maven-Download (HTTP 429 Too Many Requests); diese Version startet den Build neu.
 
 - Version: **0.31.213 / versionCode 294**. Basis v0.31.212.

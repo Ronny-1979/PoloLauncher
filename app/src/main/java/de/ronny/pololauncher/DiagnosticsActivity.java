@@ -144,7 +144,7 @@ public final class DiagnosticsActivity extends Activity {
         b.append("Kartenmodus: ").append(MapPreferences.COLOR_DAY.equals(colorMode) ? "IMMER TAG"
                 : MapPreferences.COLOR_NIGHT.equals(colorMode) ? "IMMER NACHT"
                 : MapPreferences.COLOR_RADIO.equals(colorMode) ? "WIE RADIO (LICHT): " + (MapPreferences.radioNight(this) ? "NACHT" : "TAG")
-                : "AUTOMATISCH NACH SONNENSTAND/GPS").append("\n");
+                : "AUTOMATISCH NACH SONNENSTAND/GPS ODER LICHT AN (Licht: " + (MapPreferences.radioNight(this) ? "NACHT" : "TAG") + ")").append("\n");
         b.append("GPS-Glättung: IMMER AN  Fahrtrichtung oben: ")
                 .append(MapPreferences.headingUp(this) ? "AN" : "AUS").append("\n");
         b.append("Straßenkorrektur: fest an, Straßen aus den Offline-Kartenkacheln (sonst Verkehrsindex, sonst Roh-GPS)\n");
