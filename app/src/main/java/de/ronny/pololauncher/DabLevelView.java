@@ -57,9 +57,9 @@ final class DabLevelView extends View {
         float w = getWidth();
         float h = getHeight();
         float barW = density * 7f;
-        float margin = density * 5f;
+        float margin = density * 6f;
         float top = h * 0.22f;
-        float bottom = h - density * 14f;
+        float bottom = h - density * 28f;
         float gap = density * 2f;
         float seg = (bottom - top - gap * (SEGMENTS - 1)) / SEGMENTS;
         if (seg <= 0f) return;

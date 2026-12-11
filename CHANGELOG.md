@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.0.3 / versionCode 308**. Basis v1.0.2.
+- Pegelanzeige: unterstes Segment ragt nicht mehr in die Rundung der Kachel (Balken enden höher und sitzen etwas weiter innen).
+
 - Version: **1.0.2 / versionCode 307**. Basis v1.0.1.
 - Pegelanzeige: echter Pegel wird weniger empfindlich skaliert (vorher fast dauernd im roten Bereich); normale Lautstärke liegt jetzt grün bis gelb, rot nur noch bei Spitzen.
 
