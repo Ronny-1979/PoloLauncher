@@ -92,6 +92,7 @@ public final class MapSettingsActivity extends Activity {
             button.setText(MarkerStyle.label(id));
             button.setTextColor(GlassSkin.TEXT);
             button.setTextSize(17);
+            tintRadio(button);
             button.setTag(id);
             button.setId(View.generateViewId());
             markers.addView(button, new RadioGroup.LayoutParams(-1, dp(48)));
@@ -250,6 +251,13 @@ public final class MapSettingsActivity extends Activity {
                 ? "Keine Region gewählt" : "Offline-Karten noch nicht fertig installiert";
     }
 
+    /** Auswahlkreis auch ungewählt sichtbar (auf dem dunklen Hintergrund war er sonst unsichtbar). */
+    private static void tintRadio(RadioButton button) {
+        button.setButtonTintList(new android.content.res.ColorStateList(
+                new int[][]{{android.R.attr.state_checked}, {}},
+                new int[]{MbuxTheme.ACCENT, 0xffb8c4dc}));
+    }
+
     private void addColorMode(RadioGroup group, String title, String key) {
         RadioButton option = new RadioButton(this);
         option.setId(android.view.View.generateViewId());
@@ -257,6 +265,7 @@ public final class MapSettingsActivity extends Activity {
         option.setText(title);
         option.setTextColor(GlassSkin.TEXT);
         option.setTextSize(16);
+        tintRadio(option);
         option.setPadding(0, 0, dp(14), 0);
         option.setOnClickListener(v -> {
             MapPreferences.setColorMode(this, key);

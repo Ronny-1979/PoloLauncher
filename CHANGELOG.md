@@ -1,5 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **0.31.216 / versionCode 297**. Basis v0.31.215.
+- Karte: dunkler Rand ganz entfernt.
+- Effekte: Schalter in den Einstellungen entfernt, die Effekte sind immer an.
+- Einstellungen (Kartenmodus, Positionsmarke): Auswahlkreise sind jetzt auch ungewählt sichtbar (hellgrau, gewählt blau); vorher waren sie auf dem dunklen Hintergrund nicht zu erkennen.
+
 - Version: **0.31.215 / versionCode 296**. Basis v0.31.214.
 - Wetterkachel: Hintergrund passt sich dem aktuellen Wetter an (Sonne, klare Nacht, Wolken, Regen, Schnee, Gewitter, Nebel; Tag/Nacht nach Wetterdaten), weicher Übergang beim Wechsel. Bewegung (Regen, Schnee, Sterne, Wolken, Blitz) nur mit eingeschalteten Effekten und sichtbarem Launcher, sonst ruhiger Farbverlauf. Die drei Folgetage stehen weiter darin, getrennt durch dünne Linien (Konzept C), Schrift mit leichtem Schatten.
 - Karte: dunkler Rand nur noch ein Drittel so breit (34 → 11 dp).

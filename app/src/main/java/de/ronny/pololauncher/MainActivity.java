@@ -780,7 +780,6 @@ public final class MainActivity extends Activity {
     private FxLightView dabLight;
     private WeatherBackgroundView weatherBackground;
     private android.animation.ValueAnimator dabPulse;
-    private View mapVignette;
     private boolean fxRunning;
 
     private android.view.ViewGroup buildMbuxDabCard() {
@@ -1073,7 +1072,6 @@ public final class MainActivity extends Activity {
     /** Startet oder stoppt Licht, Puls und Kartenrand je nach Einstellung, Sichtbarkeit und Wiedergabe. */
     private void applyFxState() {
         boolean on = mapActivityResumed && MbuxTheme.fxEnabled(this);
-        if (mapVignette != null) mapVignette.setVisibility(on ? View.VISIBLE : View.GONE);
         if (dabLight != null) dabLight.setRunning(on);
         if (weatherBackground != null) weatherBackground.setRunning(on);
         boolean pulse = on && dabCoverBuilt && dabPlayPause != null && MediaInfo.playing();
@@ -1447,9 +1445,6 @@ public final class MainActivity extends Activity {
             noMap.setOnClickListener(v -> startActivity(new Intent(this, OfflineMapsActivity.class)));
             mapSurface.addView(noMap, new FrameLayout.LayoutParams(-1, -1));
         }
-
-        mapVignette = new FxVignetteView(this);
-        mapFrame.addView(mapVignette, new FrameLayout.LayoutParams(-1, -1));
 
         View mapBorder = new View(this);
         mapBorder.setBackground(MbuxTheme.border(this, 28));
