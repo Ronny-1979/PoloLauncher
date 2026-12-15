@@ -1624,10 +1624,8 @@ public final class MainActivity extends Activity {
         // Sperrung voraus: steht als letztes Banner unter Tür, Gurt und Waschwasser.
         closureWarning = label("", 14, Color.WHITE, Typeface.BOLD);
         closureWarning.setGravity(Gravity.CENTER);
-        closureWarning.setMaxLines(1);
+        closureWarning.setMaxLines(2);
         closureWarning.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        closureWarning.setAutoSizeTextTypeUniformWithConfiguration(
-                10, 14, 1, TypedValue.COMPLEX_UNIT_SP);
         closureWarning.setVisibility(View.GONE);
         FrameLayout.LayoutParams closureLp = new FrameLayout.LayoutParams(-1, dp(42), Gravity.TOP);
         closureLp.setMargins(dp(10), dp(10), dp(10), 0);
@@ -2540,11 +2538,27 @@ public final class MainActivity extends Activity {
             closureWarning.setVisibility(View.GONE);
         } else {
             setTextIfChanged(closureWarning, "⚠  " + b.text);
+            fitClosureWarning("⚠  " + b.text);
             closureWarning.setBackground(rounded(b.full ? Color.argb(240, 198, 40, 40) : Color.argb(240, 245, 124, 0),
                     dp(12), Color.TRANSPARENT, 0));
             closureWarning.setVisibility(View.VISIBLE);
         }
         restackBanners();
+    }
+
+    /** Passt der Text nicht in eine Zeile, wird das Banner zweizeilig (statt die Schrift zu verkleinern). */
+    private void fitClosureWarning(String text) {
+        android.graphics.Paint measure = new android.graphics.Paint(closureWarning.getPaint());
+        measure.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, getResources().getDisplayMetrics()));
+        float available = closureWarning.getWidth() - closureWarning.getPaddingLeft() - closureWarning.getPaddingRight();
+        boolean twoLines = available > 0f && measure.measureText(text) > available;
+        closureWarning.setTextSize(TypedValue.COMPLEX_UNIT_SP, twoLines ? 13f : 14f);
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) closureWarning.getLayoutParams();
+        int height = dp(twoLines ? 60 : 42);
+        if (params.height != height) {
+            params.height = height;
+            closureWarning.setLayoutParams(params);
+        }
     }
 
     /** Alle sichtbaren Banner untereinander: Tür, Gurt, Waschwasser, Sperrung. */
@@ -2554,7 +2568,7 @@ public final class MainActivity extends Activity {
             if (v == null || v.getVisibility() != View.VISIBLE) continue;
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) v.getLayoutParams();
             if (lp.topMargin != top) { lp.topMargin = top; v.setLayoutParams(lp); }
-            top += dp(48);
+            top += v == closureWarning ? lp.height + dp(6) : dp(48);
         }
         // Kompass, Tempolimit und Blitzer-Warnung rutschen unter die Banner und danach wieder hoch.
         float shift = top - dp(10);

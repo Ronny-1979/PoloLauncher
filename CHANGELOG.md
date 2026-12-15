@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.1.6 / versionCode 324**. Basis v1.1.5.
+- Baustellen-Banner: Passt der Text nicht in eine Zeile, wird das Banner zweizeilig (60 dp hoch, Schrift 13 sp) statt die Schrift bis 10 sp zu verkleinern. Kurze Texte bleiben einzeilig (42 dp, 14 sp). Die Banner darunter und Kompass/Tempolimit rutschen entsprechend.
+
 - Version: **1.1.5 / versionCode 323**. Basis v1.1.4.
 - Baustellen-Banner: zeigt jetzt auch den Grund der Sperrung, z. B. „Halbseitige Sperrung in 800 m: Sommerseite (S 27) Lampertswalde, bis 15.01. · Zuckerrübenverladung" (Grund auf 30 Zeichen gekürzt, fehlt er in den Daten, bleibt das Banner wie bisher).
 
