@@ -2998,6 +2998,7 @@ public final class MainActivity extends Activity {
         boolean changed = appliedMapNightMode == null || appliedMapNightMode != night;
         appliedMapNightMode = night;
         if (germanyMap != null) germanyMap.setNightMode(night);
+        if (mapWeatherOverlay != null) mapWeatherOverlay.setNight(night);
         if (changed) {
             String configured = MapPreferences.colorMode(this);
             String source = MapPreferences.COLOR_AUTO.equals(configured)

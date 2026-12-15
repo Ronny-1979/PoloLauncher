@@ -27,6 +27,7 @@ final class MapWeatherOverlayView extends View {
     private final float[] speed = new float[DROPS];
     private Mode mode = Mode.NONE;
     private boolean running;
+    private boolean night = true;
 
     MapWeatherOverlayView(Context context) {
         super(context);
@@ -52,6 +53,13 @@ final class MapWeatherOverlayView extends View {
         invalidate();
     }
 
+    /** Die Tageskarte ist hell: dort brauchen Regen, Schnee und Nebel dunklere Farben, sonst sieht man nichts. */
+    void setNight(boolean value) {
+        if (night == value) return;
+        night = value;
+        invalidate();
+    }
+
     void setRunning(boolean value) {
         if (running == value) return;
         running = value;
@@ -64,8 +72,8 @@ final class MapWeatherOverlayView extends View {
         if (w <= 0 || h <= 0 || mode == Mode.NONE) return;
         float t = running ? SystemClock.uptimeMillis() / 1000f : 0f;
         if (mode == Mode.RAIN) {
-            paint.setColor(0xffbfdcff);
-            paint.setAlpha(46);
+            paint.setColor(night ? 0xffbfdcff : 0xff2f5f9e);
+            paint.setAlpha(night ? 46 : 95);
             float len = 14f * density;
             for (int i = 0; i < DROPS; i++) {
                 float travel = (y[i] + t * speed[i] * 0.8f) % 1f;
@@ -74,16 +82,16 @@ final class MapWeatherOverlayView extends View {
                 canvas.drawLine(px, py, px - 2.5f * density, py + len, paint);
             }
         } else if (mode == Mode.SNOW) {
-            paint.setColor(0xffffffff);
-            paint.setAlpha(120);
+            paint.setColor(night ? 0xffffffff : 0xff6a8cb8);
+            paint.setAlpha(night ? 120 : 170);
             for (int i = 0; i < FLAKES && i < DROPS; i++) {
                 float travel = (y[i] + t * speed[i] * 0.07f) % 1f;
                 float px = x[i] * w + (float) Math.sin(t * 0.7f + i) * 6f * density;
                 canvas.drawCircle(px, travel * h, 1.6f * density, paint);
             }
         } else {
-            paint.setColor(0xffdfe6ee);
-            paint.setAlpha(22);
+            paint.setColor(night ? 0xffdfe6ee : 0xff8c98aa);
+            paint.setAlpha(night ? 22 : 40);
             canvas.drawRect(0, 0, w, h, paint);
         }
         if (running) postInvalidateDelayed(FRAME_MS);

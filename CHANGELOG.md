@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.1.4 / versionCode 322**. Basis v1.1.3.
+- Karte: Regen, Schnee und Nebel waren auf der hellen Tageskarte unsichtbar (helle Farben auf heller Karte, nur auf der dunklen Nachtkarte zu sehen). Auf der Tageskarte jetzt dunkleres Blau/Blaugrau und kräftiger; Nachtkarte unverändert.
+
 - Version: **1.1.3 / versionCode 321**. Basis v1.1.2.
 - App-Leiste links: sechster Platz („+", lange drücken wählt eine App). Die Reihe sitzt mittig neben der Karte (Abstand nur zwischen den Plätzen, vorher saß sie 3 dp zu tief).
 
