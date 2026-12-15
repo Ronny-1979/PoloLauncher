@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.1.5 / versionCode 323**. Basis v1.1.4.
+- Baustellen-Banner: zeigt jetzt auch den Grund der Sperrung, z. B. „Halbseitige Sperrung in 800 m: Sommerseite (S 27) Lampertswalde, bis 15.01. · Zuckerrübenverladung" (Grund auf 30 Zeichen gekürzt, fehlt er in den Daten, bleibt das Banner wie bisher).
+
 - Version: **1.1.4 / versionCode 322**. Basis v1.1.3.
 - Karte: Regen, Schnee und Nebel waren auf der hellen Tageskarte unsichtbar (helle Farben auf heller Karte, nur auf der dunklen Nachtkarte zu sehen). Auf der Tageskarte jetzt dunkleres Blau/Blaugrau und kräftiger; Nachtkarte unverändert.
 

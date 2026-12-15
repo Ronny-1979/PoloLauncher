@@ -46,7 +46,11 @@ public final class ClosureAheadTest {
         check(ClosureAhead.shortDate("23.12.2026  18 Uhr").equals("23.12."), "date");
         check(ClosureAhead.shortDate("offen").isEmpty() && ClosureAhead.shortDate(null).isEmpty(), "no date");
         String t = ClosureAhead.text(new ClosureAhead.Warning(full, 800));
-        check(t.equals("Vollsperrung in 800 m: Wellerswalder Weg, bis 23.12."), t);
+        check(t.equals("Vollsperrung in 800 m: Wellerswalder Weg, bis 23.12. · Bau"), t);
+        check(ClosureAhead.shortReason("  Zuckerrübenverladung ").equals("Zuckerrübenverladung"), "reason trimmed");
+        check(ClosureAhead.shortReason("").isEmpty() && ClosureAhead.shortReason(null).isEmpty(), "no reason");
+        String longReason = ClosureAhead.shortReason("Fahrbahnerneuerung mit Kanalbau und Leitungsverlegung");
+        check(longReason.length() == 30 && longReason.endsWith("…"), "long reason cut: " + longReason);
 
         // tracker: once per closure, 15 s, quiet period
         ClosureAhead.Tracker tr = new ClosureAhead.Tracker();

@@ -83,7 +83,7 @@ final class ClosureAhead {
         return best;
     }
 
-    /** Banner text, e.g. "Vollsperrung in 800 m: Wellerswalder Weg, bis 23.12." */
+    /** Banner text, e.g. "Vollsperrung in 800 m: Wellerswalder Weg, bis 23.12. · Kanalbau" */
     static String text(Warning w) {
         RoadClosures.Item item = w.item;
         String kind = item.kind == RoadClosures.FULL ? "Vollsperrung" : (item.art.isEmpty() ? "Einschränkung" : item.art);
@@ -94,7 +94,16 @@ final class ClosureAhead {
         if (!where.isEmpty()) s.append(": ").append(where);
         String until = shortDate(item.toText);
         if (!until.isEmpty()) s.append(", bis ").append(until);
+        String reason = shortReason(item.reason);
+        if (!reason.isEmpty()) s.append(" · ").append(reason);
         return s.toString();
+    }
+
+    /** Grund der Sperrung, auf eine Zeile im Banner gekürzt (höchstens 30 Zeichen). */
+    static String shortReason(String text) {
+        if (text == null) return "";
+        String t = text.trim().replaceAll("\\s+", " ");
+        return t.length() <= 30 ? t : t.substring(0, 29).trim() + "…";
     }
 
     static String distanceText(int meters) {
