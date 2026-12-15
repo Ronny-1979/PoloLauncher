@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.1.8 / versionCode 326**. Basis v1.1.7.
+- Diagnose-Log: Acht bisher stille Fehlerstellen schreiben jetzt eine Zeile ins Diagnose-Log (Straßen-Einrasten, Offline-Download: Fortschritt/WakeLock/Wecker/Profil, Update-Prüfung, CAN-Binder abmelden, DAB-Benachrichtigungen). Verhalten sonst unverändert.
+
 - Version: **1.1.7 / versionCode 325**. Basis v1.1.6.
 - Code-Durchsicht: Pegelanzeige gibt den Audio-Abgriff (Visualizer) jetzt auch beim Entfernen der Ansicht sicher frei. Sonst keine Änderung.
 

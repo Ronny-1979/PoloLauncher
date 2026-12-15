@@ -35,7 +35,7 @@ public final class DabNotificationListener extends NotificationListenerService {
         connected = true;
         try {
             for (StatusBarNotification n : getActiveNotifications()) inspect(n);
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) { DiagLog.add("DAB-Benachrichtigungen lesen fehlgeschlagen: " + t); }
     }
 
     @Override public void onListenerDisconnected() {

@@ -111,7 +111,8 @@ final class GermanyOfflineUpdateChecker {
             int code = connection.getResponseCode();
             if (code < 200 || code >= 300) return Remote.none();
             return new Remote(true, connection.getContentLengthLong(), connection.getLastModified());
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            DiagLog.add("Offline-Update-Prüfung fehlgeschlagen: " + t);
             return Remote.none();
         } finally {
             if (connection != null) connection.disconnect();

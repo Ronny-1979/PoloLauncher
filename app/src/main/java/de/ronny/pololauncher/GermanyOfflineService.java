@@ -629,7 +629,8 @@ public final class GermanyOfflineService extends Service {
     private boolean hasCompactTraffic(String region) {
         try (TrafficDataStore.Reader reader = TrafficDataStore.open(this, region)) {
             return reader != null && "speed-camera".equals(reader.meta("road_profile"));
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            DiagLog.add("Offline-Daten " + region + ": Profil nicht lesbar: " + t);
             return false;
         }
     }
@@ -742,7 +743,7 @@ public final class GermanyOfflineService extends Service {
             out.write(Long.toString(value).getBytes("UTF-8"));
             out.flush();
             out.getFD().sync();
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) { DiagLog.add("Offline-Download: Fortschritt nicht gespeichert: " + t); }
     }
 
     private static String httpDate(long millis) {
@@ -875,7 +876,7 @@ public final class GermanyOfflineService extends Service {
                 // Complete Germany can take hours on a low-power head unit.
                 wakeLock.acquire(12L * 60L * 60L * 1000L);
             }
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) { DiagLog.add("Offline-Download: Wachhalten (WakeLock) fehlgeschlagen: " + t); }
     }
 
     private void releaseWakeLock() {

@@ -272,7 +272,8 @@ public final class HctCanbusBinderRuntime {
             d.writeInterfaceToken(SERVICE_DESCRIPTOR);
             d.writeStrongBinder(callback);
             if (binder.transact(TX_UNREGISTER_CALLBACK, d, r, 0)) r.readException();
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            DiagLog.add("CAN-Binder: Abmelden fehlgeschlagen: " + t);
         } finally {
             r.recycle();
             d.recycle();

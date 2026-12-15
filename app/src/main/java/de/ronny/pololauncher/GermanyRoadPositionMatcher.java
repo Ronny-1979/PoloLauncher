@@ -22,6 +22,18 @@ import java.util.concurrent.RejectedExecutionException;
  * cameras, settlement detection and course tracking.
  */
 final class GermanyRoadPositionMatcher implements AutoCloseable {
+    private static String lastFailure = "";
+
+    /** Loggt einen Abgleich-Fehler nur, wenn er sich vom letzten unterscheidet (kein Log-Überlauf pro GPS-Punkt). */
+    private static void logFailure(Throwable t) {
+        String text = String.valueOf(t);
+        synchronized (GermanyRoadPositionMatcher.class) {
+            if (text.equals(lastFailure)) return;
+            lastFailure = text;
+        }
+        DiagLog.add("Straßen-Einrasten fehlgeschlagen, Rohposition genutzt: " + text);
+    }
+
     interface Listener { void onPosition(Location source, Location display, boolean snapped); }
 
     private static final long FALLBACK_MS = 350L;
@@ -122,7 +134,7 @@ final class GermanyRoadPositionMatcher implements AutoCloseable {
             worker.execute(() -> {
                 Match computed;
                 try { computed = find(source); }
-                catch (Throwable ignored) { computed = raw(source); }
+                catch (Throwable t) { logFailure(t); computed = raw(source); }
                 final Match match = computed;
                 View target = ui.get();
                 if (target == null) { inFlight = false; return; }

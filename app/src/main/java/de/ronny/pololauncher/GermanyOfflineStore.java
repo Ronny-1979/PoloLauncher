@@ -457,7 +457,7 @@ final class GermanyOfflineStore {
             AlarmManager alarms = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
             if (alarms != null) alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,
                     System.currentTimeMillis() + RESUME_TICK_MS, resumeTickIntent(c));
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) { DiagLog.add("Offline-Download: Wecker zum Fortsetzen fehlgeschlagen: " + t); }
     }
 
     static void cancelResumeTick(Context c) {
