@@ -84,6 +84,11 @@ final class DabLevelView extends View {
         }
     }
 
+    @Override protected void onDetachedFromWindow() {
+        setRunning(false);
+        super.onDetachedFromWindow();
+    }
+
     @Override protected void onDraw(Canvas canvas) {
         if (!running || getWidth() <= 0) return;
         long now = SystemClock.uptimeMillis();

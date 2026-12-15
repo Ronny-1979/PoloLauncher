@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.1.7 / versionCode 325**. Basis v1.1.6.
+- Code-Durchsicht: Pegelanzeige gibt den Audio-Abgriff (Visualizer) jetzt auch beim Entfernen der Ansicht sicher frei. Sonst keine Änderung.
+
 - Version: **1.1.6 / versionCode 324**. Basis v1.1.5.
 - Baustellen-Banner: Passt der Text nicht in eine Zeile, wird das Banner zweizeilig (60 dp hoch, Schrift 13 sp) statt die Schrift bis 10 sp zu verkleinern. Kurze Texte bleiben einzeilig (42 dp, 14 sp). Die Banner darunter und Kompass/Tempolimit rutschen entsprechend.
 
