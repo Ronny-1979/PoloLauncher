@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.3.0 / versionCode 328**. Basis v1.2.0.
+- Große Wetterkarte: Tipp auf die Wetter-Kachel öffnet eine große Karte mit demselben animierten Hintergrund (Sonne, Wolken, Regen, Schnee, Nebel, Sterne, Tag/Nacht), aktuellem Wetter, Sonnenauf-/untergang und der Vorhersage für 7 Tage (Wetter, Regenwahrscheinlichkeit, Höchst-/Tiefstwert). Die kleine Kachel bleibt unverändert. Nach dem Update füllt sich die Woche mit dem nächsten Wetterabruf; bis dahin zeigt die Karte heute plus drei Tage.
+
 - Version: **1.2.0 / versionCode 327**. Basis v1.1.8.
 - Tankstellen-Popup: Tipp auf die Tankstellen-Leiste öffnet eine Liste mit Marktkauf (Oschatz), HEM (Dahlen), Aral (Oschatz), Total (Lonnewitz) und bft (Dahlen): E10-Preis jetzt und niedrigster Preis des Vortags mit Uhrzeit. Der Vortags-Verlauf wird ab jetzt von der App selbst aufgezeichnet (Tankerkönig liefert keinen Verlauf); am ersten Tag steht dort „--“. Statt Logos zeigen Kacheln Kürzel. Die Leiste unten bleibt bei Marktkauf und HEM.
 

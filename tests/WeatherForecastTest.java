@@ -29,6 +29,12 @@ public final class WeatherForecastTest {
         check("--".equals(WeatherForecast.dayLabel("kaputt")), "Malformed date is safe");
         check(!new WeatherForecast(0, 0, 1, 10, 0, true, Double.NaN, Double.NaN, -1, "", "",
                 new WeatherForecast.Day[0]).usable(), "Missing forecast days rejected");
+        WeatherForecast.Day[] weekDays = new WeatherForecast.Day[7];
+        for (int i = 0; i < 7; i++) weekDays[i] = new WeatherForecast.Day("2026-09-" + (24 + i), 0, 10, 5, 30);
+        WeatherForecast withWeek = new WeatherForecast(50.83, 12.92, 1L, 14, 2, true, 16, 8, 40, "", "", days, weekDays);
+        check(withWeek.weekOrFallback().length == 7 && withWeek.weekOrFallback()[0].precipitation == 30, "week kept");
+        WeatherForecast.Day[] fb = forecast.weekOrFallback();
+        check(fb.length == 4 && fb[0].weatherCode == 2 && "2026-09-24".equals(fb[0].date), "fallback: today plus three days");
         check("0".equals(WeatherForecast.degrees(-0.3, 0)), "-0.3 shows as 0");
         check("0".equals(WeatherForecast.degrees(-0.0, 0)), "negative zero shows as 0");
         check("0,0".equals(WeatherForecast.degrees(-0.04, 1)), "-0.04 shows as 0,0");

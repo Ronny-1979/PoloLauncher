@@ -23,13 +23,20 @@ final class WeatherStore {
                     p.getInt("code_" + i, -1), longToDouble(p.getLong("max_" + i, NAN_BITS)),
                     longToDouble(p.getLong("min_" + i, NAN_BITS)));
         }
+        int weekCount = Math.max(0, Math.min(7, p.getInt("week_n", 0)));
+        WeatherForecast.Day[] week = new WeatherForecast.Day[weekCount];
+        for (int i = 0; i < weekCount; i++) {
+            week[i] = new WeatherForecast.Day(p.getString("wdate_" + i, ""), p.getInt("wcode_" + i, -1),
+                    longToDouble(p.getLong("wmax_" + i, NAN_BITS)), longToDouble(p.getLong("wmin_" + i, NAN_BITS)),
+                    p.getInt("wrain_" + i, -1));
+        }
         WeatherForecast result = new WeatherForecast(longToDouble(p.getLong("lat", NAN_BITS)),
                 longToDouble(p.getLong("lon", NAN_BITS)), fetchedAt,
                 longToDouble(p.getLong("current", NAN_BITS)), p.getInt("current_code", -1),
                 p.getBoolean("daylight", true),
                 longToDouble(p.getLong("today_max", NAN_BITS)),
                 longToDouble(p.getLong("today_min", NAN_BITS)),
-                p.getInt("today_precip", -1), p.getString("sunrise", ""), p.getString("sunset", ""), days);
+                p.getInt("today_precip", -1), p.getString("sunrise", ""), p.getString("sunset", ""), days, week);
         return result.usable() ? result : null;
     }
 
@@ -52,6 +59,14 @@ final class WeatherStore {
             e.putString("date_" + i, day.date).putInt("code_" + i, day.weatherCode)
                     .putLong("max_" + i, Double.doubleToRawLongBits(day.maximumC))
                     .putLong("min_" + i, Double.doubleToRawLongBits(day.minimumC));
+        }
+        e.putInt("week_n", forecast.week.length);
+        for (int i = 0; i < forecast.week.length; i++) {
+            WeatherForecast.Day day = forecast.week[i];
+            e.putString("wdate_" + i, day.date).putInt("wcode_" + i, day.weatherCode)
+                    .putLong("wmax_" + i, Double.doubleToRawLongBits(day.maximumC))
+                    .putLong("wmin_" + i, Double.doubleToRawLongBits(day.minimumC))
+                    .putInt("wrain_" + i, day.precipitation);
         }
         e.apply();
     }

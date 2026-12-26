@@ -13,12 +13,19 @@ final class WeatherForecast {
         final int weatherCode;
         final double maximumC;
         final double minimumC;
+        /** Rain chance in percent, -1 if unknown. */
+        final int precipitation;
 
         Day(String date, int weatherCode, double maximumC, double minimumC) {
+            this(date, weatherCode, maximumC, minimumC, -1);
+        }
+
+        Day(String date, int weatherCode, double maximumC, double minimumC, int precipitation) {
             this.date = date == null ? "" : date;
             this.weatherCode = weatherCode;
             this.maximumC = maximumC;
             this.minimumC = minimumC;
+            this.precipitation = precipitation;
         }
     }
 
@@ -34,11 +41,21 @@ final class WeatherForecast {
     final String sunrise;
     final String sunset;
     final Day[] days;
+    /** Today plus the following days (up to 7) for the large weather card; may be empty (older cache). */
+    final Day[] week;
 
     WeatherForecast(double latitude, double longitude, long fetchedAtMs, double currentC,
                     int currentCode, boolean daylight, double todayMaximumC,
                     double todayMinimumC, int todayPrecipitationProbability,
                     String sunrise, String sunset, Day[] days) {
+        this(latitude, longitude, fetchedAtMs, currentC, currentCode, daylight, todayMaximumC, todayMinimumC,
+                todayPrecipitationProbability, sunrise, sunset, days, null);
+    }
+
+    WeatherForecast(double latitude, double longitude, long fetchedAtMs, double currentC,
+                    int currentCode, boolean daylight, double todayMaximumC,
+                    double todayMinimumC, int todayPrecipitationProbability,
+                    String sunrise, String sunset, Day[] days, Day[] week) {
         this.latitude = latitude;
         this.longitude = longitude;
         this.fetchedAtMs = fetchedAtMs;
@@ -51,6 +68,23 @@ final class WeatherForecast {
         this.sunrise = clockPart(sunrise);
         this.sunset = clockPart(sunset);
         this.days = days == null ? new Day[0] : days.clone();
+        this.week = week == null ? new Day[0] : week.clone();
+    }
+
+    /**
+     * The days for the large card: the stored week, or (older cache) today built from the current values plus the
+     * three following days. Today's entry is first.
+     */
+    Day[] weekOrFallback() {
+        if (week.length >= 2) return week.clone();
+        Day[] out = new Day[days.length + 1];
+        String todayDate = "";
+        if (days.length > 0 && !days[0].date.isEmpty()) {
+            try { todayDate = LocalDate.parse(days[0].date).minusDays(1).toString(); } catch (RuntimeException ignored) { todayDate = ""; }
+        }
+        out[0] = new Day(todayDate, currentCode, todayMaximumC, todayMinimumC, todayPrecipitationProbability);
+        System.arraycopy(days, 0, out, 1, days.length);
+        return out;
     }
 
     boolean usable() {

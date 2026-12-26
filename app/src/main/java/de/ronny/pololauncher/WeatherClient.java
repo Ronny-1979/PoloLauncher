@@ -19,7 +19,7 @@ final class WeatherClient {
                 "https://api.open-meteo.com/v1/forecast?latitude=%.5f&longitude=%.5f"
                         + "&current=temperature_2m,weather_code,is_day"
                         + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
-                        + "&timezone=auto&forecast_days=4", latitude, longitude);
+                        + "&timezone=auto&forecast_days=7", latitude, longitude);
         HttpURLConnection connection = (HttpURLConnection) new URL(endpoint).openConnection();
         connection.setConnectTimeout(8_000);
         connection.setReadTimeout(8_000);
@@ -47,13 +47,20 @@ final class WeatherClient {
             for (int i = 0; i < days.length; i++) {
                 int source = i + 1; // index 0 is today; the cache keeps the next three days as fallback data
                 days[i] = new WeatherForecast.Day(dates.getString(source), codes.getInt(source),
-                        maximum.getDouble(source), minimum.getDouble(source));
+                        maximum.getDouble(source), minimum.getDouble(source), precipitation.optInt(source, -1));
+            }
+            int weekLength = Math.min(7, Math.min(Math.min(dates.length(), codes.length()),
+                    Math.min(maximum.length(), minimum.length())));
+            WeatherForecast.Day[] week = new WeatherForecast.Day[weekLength];
+            for (int i = 0; i < weekLength; i++) {
+                week[i] = new WeatherForecast.Day(dates.getString(i), codes.getInt(i),
+                        maximum.getDouble(i), minimum.getDouble(i), precipitation.optInt(i, -1));
             }
             WeatherForecast result = new WeatherForecast(latitude, longitude,
                     System.currentTimeMillis(), current.getDouble("temperature_2m"),
                     current.getInt("weather_code"), current.optInt("is_day", 1) == 1,
                     maximum.getDouble(0), minimum.getDouble(0), precipitation.optInt(0, -1),
-                    sunrise.optString(0, ""), sunset.optString(0, ""), days);
+                    sunrise.optString(0, ""), sunset.optString(0, ""), days, week);
             if (!result.usable()) throw new IOException("Wetterdaten ungültig");
             return result;
         } catch (org.json.JSONException malformed) {

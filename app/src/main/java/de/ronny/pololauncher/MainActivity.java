@@ -1218,6 +1218,11 @@ public final class MainActivity extends Activity {
         View weatherBorder = new View(this);
         weatherBorder.setBackground(MbuxTheme.border(this, 28));
         frame.addView(weatherBorder, new FrameLayout.LayoutParams(-1, -1));
+        frame.setOnClickListener(v -> {
+            if (displayedWeather != null && displayedWeather.usable())
+                WeatherDialog.show(this, displayedWeather,
+                        mbuxTopLocation != null ? mbuxTopLocation.getText().toString() : "");
+        });
 
         // Keine Überschrift; der Ortsname steht oben in der Statuszeile. Das Feld bleibt nur für den
         // Updater ungenutzt (nicht eingebaut).
@@ -2780,7 +2785,7 @@ public final class MainActivity extends Activity {
     }
 
     /** Which drawable resource renders a given weather pictogram kind, see {@link #weatherIcon}. */
-    private static int weatherDrawable(WeatherForecast.IconKind kind) {
+    static int weatherDrawable(WeatherForecast.IconKind kind) {
         switch (kind) {
             case SUN: return R.drawable.ic_weather_sun;
             case MOON: return R.drawable.ic_weather_moon;
