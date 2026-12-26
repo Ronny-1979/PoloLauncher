@@ -28,7 +28,7 @@ final class FuelPriceClient {
         String url = String.format(Locale.US, BASE + "list.php?lat=%.5f&lng=%.5f&rad=%d&sort=dist&type=all&apikey=%s",
                 FuelPriceLogic.CENTER_LAT, FuelPriceLogic.CENTER_LNG, FuelPriceLogic.RADIUS_KM, enc(apiKey));
         JSONObject root = get(url);
-        String[] ids = new String[FuelPriceLogic.LABELS.length];
+        String[] ids = new String[FuelPriceLogic.ALL_NAMES.length];
         java.util.Arrays.fill(ids, "");
         try {
             JSONArray stations = root.getJSONArray("stations");
@@ -38,7 +38,7 @@ final class FuelPriceClient {
                 String name = s.optString("name", ""), brand = s.optString("brand", ""),
                         place = s.optString("place", ""), id = s.optString("id", "");
                 if (seen.length() < 600) seen.append(brand).append('/').append(name).append('/').append(place).append("; ");
-                for (int t = 0; t < ids.length; t++)
+                for (int t = 0; t < FuelPriceLogic.LABELS.length; t++)
                     if (ids[t].isEmpty() && !id.isEmpty() && FuelPriceLogic.matches(t, name, brand, place)) ids[t] = id;
             }
             DiagLog.add("Tankstellen: " + stations.length() + " Stationen im Umkreis, gefunden: "

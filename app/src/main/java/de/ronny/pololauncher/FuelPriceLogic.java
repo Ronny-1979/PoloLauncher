@@ -7,6 +7,15 @@ final class FuelPriceLogic {
     /** Fixed targets, in display order. */
     static final String[] LABELS = {"MK-T", "HEM"};
     static final String[] PLACES = {"oschatz", "dahlen"};
+    /** All stations in the popup (the first two also sit in the bottom bar). */
+    static final String[] ALL_NAMES = {"Marktkauf", "HEM", "Aral", "Total", "bft"};
+    static final String[] ALL_PLACES = {"Oschatz", "Dahlen", "Oschatz", "Lonnewitz", "Dahlen"};
+    static final String[] ALL_SHORT = {"MK", "HEM", "AR", "TO", "bft"};
+    /** Tankerkönig ids that are known; "" = looked up by name via the list search. */
+    static final String[] FIXED_IDS = {"", "",
+            "e1cd3d90-f0ba-4287-85ff-c0e31660cb5c",
+            "62c5b3e1-6d19-424e-a8ca-3c3ea7c5946a",
+            "aa370740-2b57-4b02-84f7-e13fbb9b73ab"};
     /** Search centre between Oschatz and Dahlen (Sachsen) and radius in km (API maximum is 25). */
     static final double CENTER_LAT = 51.30d, CENTER_LNG = 13.05d;
     static final int RADIUS_KM = 12;

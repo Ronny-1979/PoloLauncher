@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.2.0 / versionCode 327**. Basis v1.1.8.
+- Tankstellen-Popup: Tipp auf die Tankstellen-Leiste öffnet eine Liste mit Marktkauf (Oschatz), HEM (Dahlen), Aral (Oschatz), Total (Lonnewitz) und bft (Dahlen): E10-Preis jetzt und niedrigster Preis des Vortags mit Uhrzeit. Der Vortags-Verlauf wird ab jetzt von der App selbst aufgezeichnet (Tankerkönig liefert keinen Verlauf); am ersten Tag steht dort „--“. Statt Logos zeigen Kacheln Kürzel. Die Leiste unten bleibt bei Marktkauf und HEM.
+
 - Version: **1.1.8 / versionCode 326**. Basis v1.1.7.
 - Diagnose-Log: Acht bisher stille Fehlerstellen schreiben jetzt eine Zeile ins Diagnose-Log (Straßen-Einrasten, Offline-Download: Fortschritt/WakeLock/Wecker/Profil, Update-Prüfung, CAN-Binder abmelden, DAB-Benachrichtigungen). Verhalten sonst unverändert.
 

@@ -15,7 +15,7 @@ final class FuelPriceStore {
 
     static void setApiKey(Context c, String key) {
         SharedPreferences.Editor e = p(c).edit().putString("api_key", key == null ? "" : key.trim());
-        for (int i = 0; i < FuelPriceLogic.LABELS.length; i++)
+        for (int i = 0; i < FuelPriceLogic.ALL_NAMES.length; i++)
             e.remove("id_" + i).remove("price_" + i).remove("at_" + i).remove("open_" + i);
         e.remove("note").apply();
     }
@@ -32,13 +32,27 @@ final class FuelPriceStore {
 
     static long intervalMs(Context c) { return intervalMinutes(c) * 60_000L; }
 
-    static String stationId(Context c, int i) { return p(c).getString("id_" + i, ""); }
+    static String stationId(Context c, int i) {
+        String id = p(c).getString("id_" + i, "");
+        if (id.isEmpty() && i >= 0 && i < FuelPriceLogic.FIXED_IDS.length) return FuelPriceLogic.FIXED_IDS[i];
+        return id;
+    }
+
+    /** Price history of a station for the "Vortag" lowest price (only changes are stored). */
+    static String history(Context c, int i) { return p(c).getString("hist_" + i, ""); }
 
     static void setStationId(Context c, int i, String id) { p(c).edit().putString("id_" + i, id).apply(); }
 
     static void savePrice(Context c, int i, double e10, boolean open) {
-        p(c).edit().putString("price_" + i, Double.toString(e10)).putBoolean("open_" + i, open)
-                .putLong("at_" + i, System.currentTimeMillis()).apply();
+        long now = System.currentTimeMillis();
+        SharedPreferences.Editor e = p(c).edit().putString("price_" + i, Double.toString(e10)).putBoolean("open_" + i, open)
+                .putLong("at_" + i, now);
+        if (open && FuelPriceLogic.hasPrice(e10)) {
+            String old = p(c).getString("hist_" + i, "");
+            String next = FuelHistory.append(old, now, e10);
+            if (!next.equals(old)) e.putString("hist_" + i, next);
+        }
+        e.apply();
     }
 
     /** NaN if never fetched. */

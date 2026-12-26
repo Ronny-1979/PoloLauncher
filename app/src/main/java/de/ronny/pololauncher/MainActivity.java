@@ -1364,7 +1364,9 @@ public final class MainActivity extends Activity {
         voltage = metricValue("-- V", MbuxTheme.TEXT, 1);
         for (int i = 0; i < fuelValue.length; i++) {
             fuelValue[i] = metricValue("--", GlassSkin.MUTED, 1);
-            bar.addView(mbuxCell(FuelPriceLogic.LABELS[i], fuelValue[i], null, MBUX_BAR_VALUE_SP), lp(0, -1, 1f));
+            LinearLayout fuelCell = mbuxCell(FuelPriceLogic.LABELS[i], fuelValue[i], null, MBUX_BAR_VALUE_SP);
+            fuelCell.setOnClickListener(v -> FuelStationsDialog.show(this));
+            bar.addView(fuelCell, lp(0, -1, 1f));
             addMbuxDivider(bar);
         }
         showFuelPrices();
@@ -2621,7 +2623,7 @@ public final class MainActivity extends Activity {
         fuelLoader.execute(() -> {
             long next = -1L;
             try {
-                String[] ids = new String[FuelPriceLogic.LABELS.length];
+                String[] ids = new String[FuelPriceLogic.ALL_NAMES.length];
                 boolean missing = false;
                 for (int i = 0; i < ids.length; i++) {
                     ids[i] = FuelPriceStore.stationId(this, i);
@@ -2629,7 +2631,7 @@ public final class MainActivity extends Activity {
                 }
                 if (missing) {
                     String[] found = fuelClient.resolveStations(key);
-                    for (int i = 0; i < ids.length; i++) {
+                    for (int i = 0; i < ids.length && i < found.length; i++) {
                         if (ids[i].isEmpty() && !found[i].isEmpty()) {
                             ids[i] = found[i];
                             FuelPriceStore.setStationId(this, i, found[i]);

@@ -26,6 +26,10 @@ public class FuelPriceLogicTest {
         check(FuelPriceLogic.noPriceText(false, 0L, "offline").equals("offline"), "no station shows note");
         check(FuelPriceLogic.noPriceText(false, 0L, "").equals("--") && FuelPriceLogic.noPriceText(false, 0L, null).equals("--"), "no station no note");
         check(!FuelPriceLogic.hasPrice(Double.NaN) && !FuelPriceLogic.hasPrice(0d) && FuelPriceLogic.hasPrice(1.74d), "hasPrice");
+        check(FuelPriceLogic.ALL_NAMES.length == 5 && FuelPriceLogic.ALL_PLACES.length == 5
+                && FuelPriceLogic.ALL_SHORT.length == 5 && FuelPriceLogic.FIXED_IDS.length == 5, "five stations");
+        check(FuelPriceLogic.FIXED_IDS[2].startsWith("e1cd3d90") && FuelPriceLogic.FIXED_IDS[3].startsWith("62c5b3e1")
+                && FuelPriceLogic.FIXED_IDS[4].startsWith("aa370740"), "fixed ids");
         System.out.println(fails == 0 ? "FuelPriceLogicTest OK" : "FuelPriceLogicTest FAILED");
         if (fails != 0) System.exit(1);
     }
