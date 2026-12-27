@@ -1398,17 +1398,11 @@ public final class MainActivity extends Activity {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(22), dp(16), dp(22), dp(18));
         card.setBackground(MbuxTheme.card(this, 28));
-        card.setClickable(true);
+        card.setOnClickListener(v -> showMbuxSheet(false)); // Tipp irgendwo schließt (außer „Polo CAN öffnen“)
 
         LinearLayout head = row();
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.addView(label("Fahrzeug", 20, MbuxTheme.TEXT, Typeface.BOLD), lp(0, -2, 1f));
-        TextView close = label("✕", 20, MbuxTheme.TEXT, Typeface.BOLD);
-        close.setGravity(Gravity.CENTER);
-        close.setBackground(MbuxTheme.circle(0x14ffffff));
-        close.setContentDescription("Schließen");
-        close.setOnClickListener(v -> showMbuxSheet(false));
-        head.addView(close, lp(dp(40), dp(40), 0));
         card.addView(head, lp(-1, dp(44), 0));
 
         speed = bigValue("-- km/h", 12, 34, 0.45f);
