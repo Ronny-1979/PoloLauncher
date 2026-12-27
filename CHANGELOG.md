@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.3.2 / versionCode 330**. Basis v1.3.1.
+- Große Wetterkarte: Hat der gespeicherte Wetterstand noch keine 7 Tage (Cache aus älterer Version), wird sofort neu abgerufen, sodass die volle Woche erscheint. Unten rechts steht klein „Aktualisiert HH:MM“.
+
 - Version: **1.3.1 / versionCode 329**. Basis v1.3.0.
 - Wetterkarte und Tankstellen-Popup schließen mit einem Tipp irgendwo darauf; der Schließen-Button entfällt.
 

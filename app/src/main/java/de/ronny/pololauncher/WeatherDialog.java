@@ -98,6 +98,12 @@ final class WeatherDialog {
         content.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
         frame.addView(content, new FrameLayout.LayoutParams(-1, -1));
 
+        TextView updated = text(a, "Aktualisiert " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.GERMANY)
+                .format(new java.util.Date(forecast.fetchedAtMs)), 11, SOFT, Typeface.NORMAL);
+        FrameLayout.LayoutParams updatedLp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.RIGHT);
+        updatedLp.setMargins(0, 0, px(d, 22), px(d, 12));
+        frame.addView(updated, updatedLp);
+
         View border = new View(a);
         border.setBackground(MbuxTheme.border(a, 28));
         frame.addView(border, new FrameLayout.LayoutParams(-1, -1));

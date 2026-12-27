@@ -2824,7 +2824,8 @@ public final class MainActivity extends Activity {
         long age = displayedWeather == null ? Long.MAX_VALUE : wallNow - displayedWeather.fetchedAtMs;
         boolean forcedByNewLocality = weatherRefreshForNewLocality;
         boolean refreshDue = forcedByNewLocality || displayedWeather == null
-                || age < 0L || age >= WEATHER_REFRESH_MS;
+                || age < 0L || age >= WEATHER_REFRESH_MS
+                || displayedWeather.week.length < 7; // Cache aus älterer Version: Woche nachladen
         if (!refreshDue || (!forcedByNewLocality && lastWeatherAttemptElapsed > 0L
                 && elapsedNow - lastWeatherAttemptElapsed < WEATHER_RETRY_MS)) return;
         weatherRefreshForNewLocality = false;
