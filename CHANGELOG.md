@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.3.1 / versionCode 329**. Basis v1.3.0.
+- Wetterkarte und Tankstellen-Popup schließen mit einem Tipp irgendwo darauf; der Schließen-Button entfällt.
+
 - Version: **1.3.0 / versionCode 328**. Basis v1.2.0.
 - Große Wetterkarte: Tipp auf die Wetter-Kachel öffnet eine große Karte mit demselben animierten Hintergrund (Sonne, Wolken, Regen, Schnee, Nebel, Sterne, Tag/Nacht), aktuellem Wetter, Sonnenauf-/untergang und der Vorhersage für 7 Tage (Wetter, Regenwahrscheinlichkeit, Höchst-/Tiefstwert). Die kleine Kachel bleibt unverändert. Nach dem Update füllt sich die Woche mit dem nächsten Wetterabruf; bis dahin zeigt die Karte heute plus drei Tage.
 

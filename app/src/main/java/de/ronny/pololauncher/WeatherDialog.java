@@ -41,12 +41,6 @@ final class WeatherDialog {
         top.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = text(a, place == null || place.isEmpty() ? "Wetter" : place, 17, MbuxTheme.TEXT, Typeface.BOLD);
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView close = text(a, "SCHLIESSEN", 13, GlassSkin.TEXT, Typeface.BOLD);
-        close.setGravity(Gravity.CENTER);
-        close.setPadding(px(d, 16), px(d, 8), px(d, 16), px(d, 8));
-        close.setBackground(GlassSkin.chip(a));
-        close.setOnClickListener(v -> dialog.dismiss());
-        top.addView(close, new LinearLayout.LayoutParams(-2, px(d, 38)));
         content.addView(top, new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout now = new LinearLayout(a);
@@ -110,6 +104,13 @@ final class WeatherDialog {
         shadow(title, d);
         shadow(temp, d);
 
+        // Ein Tipp irgendwo schließt die Karte (auch auf der scrollbaren Liste).
+        View.OnClickListener closer = v -> dialog.dismiss();
+        frame.setOnClickListener(closer);
+        content.setOnClickListener(closer);
+        scroll.setOnClickListener(closer);
+        list.setOnClickListener(closer);
+        dialog.setCanceledOnTouchOutside(true);
         dialog.setOnDismissListener(v -> background.setRunning(false));
         dialog.setView(frame);
         dialog.show();

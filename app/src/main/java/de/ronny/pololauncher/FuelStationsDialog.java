@@ -31,12 +31,6 @@ final class FuelStationsDialog {
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = text(a, "Tankstellen · E10", 19, GlassSkin.TEXT, Typeface.BOLD);
         head.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView close = text(a, "SCHLIESSEN", 13, GlassSkin.TEXT, Typeface.BOLD);
-        close.setGravity(Gravity.CENTER);
-        close.setPadding(px(d, 16), px(d, 8), px(d, 16), px(d, 8));
-        close.setBackground(GlassSkin.chip(a));
-        close.setOnClickListener(v -> dialog.dismiss());
-        head.addView(close, new LinearLayout.LayoutParams(-2, px(d, 38)));
         shell.addView(head, new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout cols = new LinearLayout(a);
@@ -112,6 +106,11 @@ final class FuelStationsDialog {
         note.setPadding(px(d, 4), px(d, 10), px(d, 4), 0);
         shell.addView(note, new LinearLayout.LayoutParams(-1, -2));
 
+        // Ein Tipp irgendwo schließt das Popup.
+        View.OnClickListener closer = v -> dialog.dismiss();
+        shell.setOnClickListener(closer);
+        for (int i = 0; i < shell.getChildCount(); i++) shell.getChildAt(i).setOnClickListener(closer);
+        dialog.setCanceledOnTouchOutside(true);
         dialog.setView(shell);
         dialog.show();
         Window window = dialog.getWindow();
