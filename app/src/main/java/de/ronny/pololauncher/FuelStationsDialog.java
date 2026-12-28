@@ -7,11 +7,15 @@ import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** Popup with all petrol stations and their current E10 price. */
 final class FuelStationsDialog {
+    /** Logo drawables per station (0 = none, a letter badge is shown instead). */
+    private static final int[] LOGOS = {0, R.drawable.logo_hem, 0, 0, 0};
+
     private FuelStationsDialog() {}
 
     static void show(Activity a) {
@@ -52,10 +56,23 @@ final class FuelStationsDialog {
             row.setPadding(px(d, 10), px(d, 7), px(d, 10), px(d, 7));
             row.setBackground(GlassSkin.chip(a));
 
-            TextView badge = text(a, FuelPriceLogic.ALL_SHORT[i], 12, GlassSkin.TEXT, Typeface.BOLD);
-            badge.setGravity(Gravity.CENTER);
-            badge.setBackground(MbuxTheme.tile(a, 8));
-            row.addView(badge, new LinearLayout.LayoutParams(px(d, 36), px(d, 36)));
+            if (LOGOS[i] != 0) {
+                ImageView logo = new ImageView(a);
+                logo.setImageResource(LOGOS[i]);
+                logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                logo.setPadding(px(d, 3), px(d, 3), px(d, 3), px(d, 3));
+                android.graphics.drawable.GradientDrawable white = new android.graphics.drawable.GradientDrawable();
+                white.setColor(Color.WHITE);
+                white.setCornerRadius(px(d, 8));
+                logo.setBackground(white);
+                logo.setContentDescription(FuelPriceLogic.ALL_NAMES[i]);
+                row.addView(logo, new LinearLayout.LayoutParams(px(d, 36), px(d, 36)));
+            } else {
+                TextView badge = text(a, FuelPriceLogic.ALL_SHORT[i], 12, GlassSkin.TEXT, Typeface.BOLD);
+                badge.setGravity(Gravity.CENTER);
+                badge.setBackground(MbuxTheme.tile(a, 8));
+                row.addView(badge, new LinearLayout.LayoutParams(px(d, 36), px(d, 36)));
+            }
 
             LinearLayout name = new LinearLayout(a);
             name.setOrientation(LinearLayout.VERTICAL);

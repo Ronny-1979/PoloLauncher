@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.3.5 / versionCode 333**. Basis v1.3.4.
+- Test: Tankstellen-Popup zeigt bei HEM das vom Nutzer gelieferte Logo (Bilddatei unverändert, auf weißer Kachel); die anderen Stationen zeigen weiter Kürzel.
+
 - Version: **1.3.4 / versionCode 332**. Basis v1.3.3.
 - Tankstellen-Popup: Spalte „Vortag niedrigster“ und die zugehörige Preisaufzeichnung entfernt (nur Radiolaufzeit, daher unvollständig). Das Popup zeigt nur noch die aktuellen E10-Preise.
 
