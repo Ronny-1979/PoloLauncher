@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.3.4 / versionCode 332**. Basis v1.3.3.
+- Tankstellen-Popup: Spalte „Vortag niedrigster“ und die zugehörige Preisaufzeichnung entfernt (nur Radiolaufzeit, daher unvollständig). Das Popup zeigt nur noch die aktuellen E10-Preise.
+
 - Version: **1.3.3 / versionCode 331**. Basis v1.3.2.
 - Fahrzeug-Popup (Tipp auf die Tankanzeige): das ✕ entfällt, ein Tipp irgendwo schließt es. Der Knopf „Polo CAN öffnen“ bleibt aktiv.
 

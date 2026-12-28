@@ -38,21 +38,11 @@ final class FuelPriceStore {
         return id;
     }
 
-    /** Price history of a station for the "Vortag" lowest price (only changes are stored). */
-    static String history(Context c, int i) { return p(c).getString("hist_" + i, ""); }
-
     static void setStationId(Context c, int i, String id) { p(c).edit().putString("id_" + i, id).apply(); }
 
     static void savePrice(Context c, int i, double e10, boolean open) {
-        long now = System.currentTimeMillis();
-        SharedPreferences.Editor e = p(c).edit().putString("price_" + i, Double.toString(e10)).putBoolean("open_" + i, open)
-                .putLong("at_" + i, now);
-        if (open && FuelPriceLogic.hasPrice(e10)) {
-            String old = p(c).getString("hist_" + i, "");
-            String next = FuelHistory.append(old, now, e10);
-            if (!next.equals(old)) e.putString("hist_" + i, next);
-        }
-        e.apply();
+        p(c).edit().putString("price_" + i, Double.toString(e10)).putBoolean("open_" + i, open)
+                .putLong("at_" + i, System.currentTimeMillis()).apply();
     }
 
     /** NaN if never fetched. */

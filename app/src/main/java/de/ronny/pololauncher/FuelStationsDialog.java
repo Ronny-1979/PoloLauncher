@@ -10,16 +10,12 @@ import android.view.Window;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.util.TimeZone;
-
-/** Popup with all petrol stations: current E10 price and yesterday's lowest price with its time. */
+/** Popup with all petrol stations and their current E10 price. */
 final class FuelStationsDialog {
     private FuelStationsDialog() {}
 
     static void show(Activity a) {
         final float d = a.getResources().getDisplayMetrics().density;
-        final TimeZone zone = TimeZone.getDefault();
-        final long now = WeatherStore.wallTimeMs();
         final AlertDialog dialog = GlassSkin.dialog(a).create();
 
         LinearLayout shell = new LinearLayout(a);
@@ -40,9 +36,6 @@ final class FuelStationsDialog {
         TextView nowHead = text(a, "Jetzt", 12, GlassSkin.MUTED, Typeface.NORMAL);
         nowHead.setGravity(Gravity.RIGHT);
         cols.addView(nowHead, new LinearLayout.LayoutParams(px(d, 90), -2));
-        TextView lowHead = text(a, "Vortag niedrigster", 12, GlassSkin.MUTED, Typeface.NORMAL);
-        lowHead.setGravity(Gravity.RIGHT);
-        cols.addView(lowHead, new LinearLayout.LayoutParams(px(d, 150), -2));
         shell.addView(cols, new LinearLayout.LayoutParams(-1, -2));
 
         int cheapest = -1;
@@ -81,21 +74,6 @@ final class FuelStationsDialog {
             current.setGravity(Gravity.RIGHT);
             row.addView(current, new LinearLayout.LayoutParams(px(d, 90), -2));
 
-            LinearLayout low = new LinearLayout(a);
-            low.setOrientation(LinearLayout.VERTICAL);
-            low.setGravity(Gravity.RIGHT);
-            FuelHistory.Low l = FuelHistory.yesterdayLow(FuelPriceStore.history(a, i), now, zone);
-            TextView lowPrice = text(a, l == null ? "--" : FuelPriceLogic.price(l.price), 14,
-                    l == null ? GlassSkin.MUTED : GlassSkin.GREEN, Typeface.BOLD);
-            lowPrice.setGravity(Gravity.RIGHT);
-            low.addView(lowPrice);
-            if (l != null) {
-                TextView at = text(a, "gestern " + FuelHistory.clock(l.timeMs, zone), 11, GlassSkin.MUTED, Typeface.NORMAL);
-                at.setGravity(Gravity.RIGHT);
-                low.addView(at);
-            }
-            row.addView(low, new LinearLayout.LayoutParams(px(d, 150), -2));
-
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.topMargin = px(d, 6);
             shell.addView(row, lp);
@@ -116,7 +94,7 @@ final class FuelStationsDialog {
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            window.setLayout(px(d, 560), -2);
+            window.setLayout(px(d, 460), -2);
         }
     }
 
