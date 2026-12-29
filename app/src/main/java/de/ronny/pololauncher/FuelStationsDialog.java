@@ -14,7 +14,8 @@ import android.widget.TextView;
 /** Popup with all petrol stations and their current E10 price. */
 final class FuelStationsDialog {
     /** Logo drawables per station (0 = none, a letter badge is shown instead). */
-    private static final int[] LOGOS = {0, R.drawable.logo_hem, 0, 0, 0};
+    private static final int[] LOGOS = {R.drawable.logo_marktkauf, R.drawable.logo_hem, R.drawable.logo_aral,
+            R.drawable.logo_total, R.drawable.logo_bft};
 
     private FuelStationsDialog() {}
 

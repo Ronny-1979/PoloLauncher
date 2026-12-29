@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.3.6 / versionCode 334**. Basis v1.3.5.
+- Tankstellen-Popup: alle fünf Stationen zeigen jetzt die vom Nutzer gelieferten Logos (Bilddateien unverändert, auf weißer Kachel).
+
 - Version: **1.3.5 / versionCode 333**. Basis v1.3.4.
 - Test: Tankstellen-Popup zeigt bei HEM das vom Nutzer gelieferte Logo (Bilddatei unverändert, auf weißer Kachel); die anderen Stationen zeigen weiter Kürzel.
 
