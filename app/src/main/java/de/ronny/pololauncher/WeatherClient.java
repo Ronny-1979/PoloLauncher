@@ -17,7 +17,7 @@ final class WeatherClient {
             throw new IOException("Ungültige GPS-Position");
         String endpoint = String.format(Locale.US,
                 "https://api.open-meteo.com/v1/forecast?latitude=%.5f&longitude=%.5f"
-                        + "&current=temperature_2m,weather_code,is_day"
+                        + "&current=temperature_2m,weather_code,is_day,precipitation"
                         + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
                         + "&timezone=auto&forecast_days=7", latitude, longitude);
         HttpURLConnection connection = (HttpURLConnection) new URL(endpoint).openConnection();
@@ -58,7 +58,10 @@ final class WeatherClient {
             }
             WeatherForecast result = new WeatherForecast(latitude, longitude,
                     System.currentTimeMillis(), current.getDouble("temperature_2m"),
-                    current.getInt("weather_code"), current.optInt("is_day", 1) == 1,
+                    WeatherForecast.currentCodeChecked(current.getInt("weather_code"),
+                            current.has("precipitation") && !current.isNull("precipitation")
+                                    ? current.optDouble("precipitation", Double.NaN) : Double.NaN),
+                    current.optInt("is_day", 1) == 1,
                     maximum.getDouble(0), minimum.getDouble(0), precipitation.optInt(0, -1),
                     sunrise.optString(0, ""), sunset.optString(0, ""), days, week);
             if (!result.usable()) throw new IOException("Wetterdaten ungültig");

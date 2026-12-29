@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.3.7 / versionCode 335**. Basis v1.3.6.
+- Wetter: Meldet das Wettermodell Nieselregen/Regen/Schauer, die gemessene aktuelle Niederschlagsmenge ist aber unter 0,1 mm, zeigt die App „Bewölkt“ statt Regen (Kachel, Karteneffekt, große Karte). Die Vorhersage der Folgetage bleibt unverändert.
+
 - Version: **1.3.6 / versionCode 334**. Basis v1.3.5.
 - Tankstellen-Popup: alle fünf Stationen zeigen jetzt die vom Nutzer gelieferten Logos (Bilddateien unverändert, auf weißer Kachel).
 

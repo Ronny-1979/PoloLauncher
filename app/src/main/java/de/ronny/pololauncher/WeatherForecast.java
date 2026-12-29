@@ -126,6 +126,16 @@ final class WeatherForecast {
      */
     enum IconKind { SUN, MOON, SUN_CLOUD, MOON_CLOUD, CLOUD, FOG, RAIN, SNOW, THUNDER, UNKNOWN }
 
+    /**
+     * The weather model often reports drizzle or rain although nothing falls. If the measured current precipitation
+     * is known and below 0.1 mm, a rain code (51-67, 80-82) is shown as "Bewölkt" instead. NaN keeps the code.
+     */
+    static int currentCodeChecked(int code, double currentPrecipitationMm) {
+        boolean rain = (code >= 51 && code <= 67) || (code >= 80 && code <= 82);
+        if (rain && !Double.isNaN(currentPrecipitationMm) && currentPrecipitationMm < 0.1d) return 3;
+        return code;
+    }
+
     static IconKind iconKind(int code, boolean daylight) {
         if (code == 0) return daylight ? IconKind.SUN : IconKind.MOON;
         if (code == 1 || code == 2) return daylight ? IconKind.SUN_CLOUD : IconKind.MOON_CLOUD;
