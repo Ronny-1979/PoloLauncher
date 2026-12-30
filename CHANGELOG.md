@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.0.2 / versionCode 340**. Basis v2.0.1.
+- Nur neuer Build: Der Release von 2.0.1 war auf GitHub nicht entstanden. Inhalt unverändert.
+
 - Version: **2.0.1 / versionCode 339**. Basis v2.0.0.
 - Dock: Fester Webradio-Knopf auf dem ersten freien Platz (öffnet die Webradio-Seite). Ein Platz bleibt frei.
 
