@@ -1,5 +1,12 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.0.0 / versionCode 338**. Basis v1.4.0 (Rückfall jederzeit möglich).
+- Neu: Webradio. Eigene Seite „Webradio“ (erster Eintrag in der App-Liste, auch einem Dock-Platz zuweisbar): Reiter Favoriten / Suche / Zuletzt, Senderlogos, Suche im Verzeichnis radio-browser.info, Stern = Favorit, Player-Leiste mit Zurück / Play-Pause / Weiter.
+- Wiedergabe als Hintergrunddienst mit Benachrichtigung (Audiofokus, automatische Wiederverbindung, Titelanzeige aus dem Stream).
+- Die DAB-Kachel zeigt bei laufendem Webradio Sender, Logo und Titel; Zurück/Weiter = vorheriger/nächster Favorit, Play = Pause; Kachel antippen öffnet die Webradio-Seite. Webradio startet pausiert DAB+ und endet, sobald DAB+ übernimmt.
+- Klartext-HTTP ist jetzt erlaubt (viele Radiostreams gibt es nur per http); die Abrufe der App selbst bleiben HTTPS. Neue Berechtigung FOREGROUND_SERVICE_MEDIA_PLAYBACK.
+- Diagnose: Abschnitt „DABdream+ Schnittstellen“ (Media-Session-Aktionen, Komponenten).
+
 - Version: **1.4.0 / versionCode 337**. Basis v1.3.8.
 - Popups öffnen animiert: Wetterkarte, Tankstellen-Popup und Fahrzeug-Popup wachsen aus der angetippten Kachel (ca. 0,34 s) und schrumpfen beim Schließen wieder dorthin (ca. 0,26 s); der Hintergrund dunkelt dabei ab. Es werden nur Größe, Lage und Transparenz animiert.
 

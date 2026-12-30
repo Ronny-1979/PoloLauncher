@@ -468,6 +468,10 @@ public final class SourceAuditTest {
                 "Offline panel stops the local tile server on destroy");
         requires(Files.readString(java.nio.file.Paths.get("app/src/main/AndroidManifest.xml")), "network_security_config",
                 "Cleartext HTTP is allowed for 127.0.0.1 only through a network security config");
+        requires(Files.readString(java.nio.file.Paths.get("app/src/main/AndroidManifest.xml")), "foregroundServiceType=\"mediaPlayback\"",
+                "Web radio service runs as a media-playback foreground service");
+        requires(source("WebRadioService"), "AUDIOFOCUS_LOSS", "Web radio ends when DAB+ or another app takes the audio focus");
+        requires(source("WebRadioService"), "pauseDab(context)", "Starting the web radio pauses a running DAB+ playback");
         requires(Files.readString(java.nio.file.Paths.get("app/src/main/res/xml/network_security_config.xml")), "127.0.0.1",
                 "Network security config names the loopback address");
         requires(source("GermanyOfflineStyle"), "offline_style/",

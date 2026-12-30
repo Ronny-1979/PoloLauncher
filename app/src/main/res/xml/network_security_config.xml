@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Klartext-HTTP nur zum eigenen Kachelserver der Offline-Karte (127.0.0.1); alles andere bleibt HTTPS.
+<!-- Klartext-HTTP: Webradio-Streams sind oft nur per http erreichbar (Version 2.0.0); alle Abrufe der App selbst (Wetter, Preise, Karten, Sperrungen) laufen weiter über HTTPS.
      Sperrungsdaten Sachsen: Das Wurzelzertifikat "SwissSign RSA TLS Root CA 2022 - 1" fehlt im Zertifikatsspeicher
      mancher Autoradios; es wird nur für diesen einen Host zusätzlich zum System vertraut. -->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false" />
+    <base-config cleartextTrafficPermitted="true" />
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">127.0.0.1</domain>
         <domain includeSubdomains="false">localhost</domain>

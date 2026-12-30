@@ -800,7 +800,7 @@ public final class MainActivity extends Activity {
         card.setPadding(dp(14), dp(10), dp(14), dp(8));
         card.setBackground(MbuxTheme.card(this, 28));
         card.setElevation(dp(10));
-        card.setOnClickListener(v -> AppLauncher.launchDab(this));
+        card.setOnClickListener(v -> openRadioSource());
 
         LinearLayout head = row();
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -880,7 +880,7 @@ public final class MainActivity extends Activity {
         frame.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
         frame.setClipToOutline(true);
         frame.setElevation(dp(10));
-        frame.setOnClickListener(v -> AppLauncher.launchDab(this));
+        frame.setOnClickListener(v -> openRadioSource());
         dabCoverCard = frame;
         dabLight = new FxLightView(this);
         dabLight.setVisibility(View.INVISIBLE);
@@ -996,6 +996,10 @@ public final class MainActivity extends Activity {
      * Rückgabe: {Sender, Titel, Interpret}.
      */
     private static String[] dabDisplayTexts() {
+        if (WebRadioState.active() && WebRadioState.station() != null) {
+            String webTitle = WebRadioState.title();
+            return new String[]{WebRadioState.station().name, webTitle.isEmpty() ? "Webradio" : webTitle, ""};
+        }
         String station = MediaInfo.station();
         String title = MediaInfo.title();
         String artist = MediaInfo.artist();
@@ -1168,10 +1172,10 @@ public final class MainActivity extends Activity {
         if (dabLight != null) dabLight.setRunning(on);
         if (dabLevel != null) dabLevel.setMode(MbuxTheme.levelMode(this));
         if (dabLevel != null) dabLevel.setGain(LevelMeter.gainForStep(MbuxTheme.levelStep(this)));
-        if (dabLevel != null) dabLevel.setRunning(on && dabCoverBuilt && MbuxTheme.levelMode(this) != LevelMeter.MODE_OFF && MediaInfo.playing());
+        if (dabLevel != null) dabLevel.setRunning(on && dabCoverBuilt && MbuxTheme.levelMode(this) != LevelMeter.MODE_OFF && radioPlaying());
         if (weatherBackground != null) weatherBackground.setRunning(on);
         if (mapWeatherOverlay != null) mapWeatherOverlay.setRunning(on);
-        boolean pulse = on && dabCoverBuilt && dabPlayPause != null && MediaInfo.playing();
+        boolean pulse = on && dabCoverBuilt && dabPlayPause != null && radioPlaying();
         if (pulse && dabPulse == null) {
             dabPulse = Fx.pulse(dabPlayPause, dp(2), dp(12));
             dabPulse.start();
@@ -1730,6 +1734,11 @@ public final class MainActivity extends Activity {
             return;
         }
         holder.setContentDescription("Eigene App");
+        if (isWebRadioComponent(saved)) {
+            holder.setContentDescription("Webradio");
+            holder.addView(new RadioIconView(this, RadioIconView.RADIO), new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+            return;
+        }
         ImageView image = new ImageView(this);
         image.setScaleType(ImageView.ScaleType.FIT_CENTER);
         image.setPadding(dp(1), dp(1), dp(1), dp(1));
@@ -1787,7 +1796,8 @@ public final class MainActivity extends Activity {
             LinearLayout rowView = row();
             rowView.setGravity(Gravity.CENTER_VERTICAL);
             rowView.setPadding(dp(8), dp(6), dp(8), dp(6));
-            ComponentName component = new ComponentName(app.info.activityInfo.packageName, app.info.activityInfo.name);
+            ComponentName component = app.webRadio ? new ComponentName(this, WebRadioActivity.class)
+                    : new ComponentName(app.info.activityInfo.packageName, app.info.activityInfo.name);
             boolean selected = component.equals(current);
             if (selected) rowView.setBackground(GlassSkin.chip(this));
             ImageView icon = new ImageView(this);
@@ -1802,6 +1812,7 @@ public final class MainActivity extends Activity {
                 dialog.dismiss();
             });
             list.addView(rowView, lp(-1, dp(48), 0));
+            if (app.webRadio) { icon.setImageDrawable(radioIconDrawable(dp(36))); continue; }
             try {
                 iconLoader.execute(() -> {
                     Drawable drawable;
@@ -2061,10 +2072,34 @@ public final class MainActivity extends Activity {
     private static final class AppEntry {
         final ResolveInfo info;
         final String label;
+        /** Own "Webradio" page (no ResolveInfo). */
+        final boolean webRadio;
         AppEntry(ResolveInfo info, String label) {
             this.info = info;
             this.label = label;
+            this.webRadio = false;
         }
+        private AppEntry() {
+            this.info = null;
+            this.label = "Webradio";
+            this.webRadio = true;
+        }
+        static AppEntry webRadioEntry() { return new AppEntry(); }
+    }
+
+    /** Draws the web radio symbol into a bitmap drawable (app tile, dock picker). */
+    private Drawable radioIconDrawable(int sizePx) {
+        RadioIconView view = new RadioIconView(this, RadioIconView.RADIO);
+        view.measure(View.MeasureSpec.makeMeasureSpec(sizePx, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(sizePx, View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, sizePx, sizePx);
+        android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888);
+        view.draw(new android.graphics.Canvas(bitmap));
+        return new android.graphics.drawable.BitmapDrawable(getResources(), bitmap);
+    }
+
+    private static boolean isWebRadioComponent(ComponentName component) {
+        return component != null && WebRadioActivity.class.getName().equals(component.getClassName());
     }
 
     private List<AppEntry> loadLaunchableApps() {
@@ -2087,12 +2122,14 @@ public final class MainActivity extends Activity {
         }
         Collator collator = Collator.getInstance(Locale.GERMANY);
         result.sort((a, b) -> collator.compare(a.label, b.label));
+        result.add(0, AppEntry.webRadioEntry());
         return result;
     }
 
     private String appSignature(List<AppEntry> apps) {
         StringBuilder signature = new StringBuilder(apps.size() * 64);
         for (AppEntry app : apps) {
+            if (app.info == null) { signature.append("webradio\n"); continue; }
             signature.append(app.info.activityInfo.packageName).append('/')
                     .append(app.info.activityInfo.name).append(':')
                     .append(app.label).append('\n');
@@ -2197,7 +2234,8 @@ public final class MainActivity extends Activity {
 
         ImageView icon = new ImageView(this);
         icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        loadIconAsync(app.info, icon);
+        if (app.webRadio) icon.setImageDrawable(radioIconDrawable(dp(56)));
+        else loadIconAsync(app.info, icon);
         tile.addView(icon, lp(dp(80), 0, 1f));
 
         TextView name = label(app.label, 12, GlassSkin.TEXT, Typeface.BOLD);
@@ -2206,7 +2244,12 @@ public final class MainActivity extends Activity {
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         name.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
         tile.addView(name, lp(-1, dp(38), 0));
-        tile.setOnClickListener(v -> launchResolvedApp(app.info));
+        tile.setOnClickListener(v -> {
+            if (app.webRadio) {
+                if (pager != null) pager.setCurrentPage(0, false);
+                startActivity(new Intent(this, WebRadioActivity.class));
+            } else launchResolvedApp(app.info);
+        });
         return tile;
     }
 
@@ -2304,7 +2347,7 @@ public final class MainActivity extends Activity {
             restackBanners();
             // Event-driven: the watcher only retries registration here (cheap), no Binder call per tick.
             dabWatcher.poll();
-            dabControlsStatus = dabWatcher.status();
+            dabControlsStatus = radioStatus();
             updateDabButtons();
             if (dabCoverBuilt) {
                 String[] texts = dabDisplayTexts();
@@ -2321,7 +2364,7 @@ public final class MainActivity extends Activity {
             applyFxState();
             updateEveningDimIfDue();
             showTripSummaryIfPending();
-            Bitmap artwork = MediaInfo.artwork();
+            Bitmap artwork = radioArtwork();
             if (lastDabArtwork != artwork) {
                 Bitmap previousArtwork = lastDabArtwork;
                 boolean firstArtwork = previousArtwork == null;
@@ -2482,6 +2525,12 @@ public final class MainActivity extends Activity {
         button.setBackground(GlassSkin.touch(this, command == DabControls.TOGGLE));
         button.setElevation(dp(4));
         button.setOnClickListener(v -> {
+            if (WebRadioState.active()) {
+                if (command == DabControls.TOGGLE) WebRadioService.toggle(this);
+                else if (!WebRadioService.skip(this, command == DabControls.NEXT ? 1 : -1))
+                    android.widget.Toast.makeText(this, "Noch keine Webradio-Favoriten", android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
             if (command == DabControls.TOGGLE && startDabFromGrayedPlayButton()) return;
             if (!DabControls.send(this, command)) {
                 android.widget.Toast.makeText(this, "DABdream+ bietet diesen Befehl gerade nicht an – Diagnose prüfen", android.widget.Toast.LENGTH_SHORT).show();
@@ -2491,6 +2540,33 @@ public final class MainActivity extends Activity {
             updateDabButtons();
         });
         return button;
+    }
+
+    /** True while DAB+ or the web radio is audibly playing (level meter, pulsing play button). */
+    private static boolean radioPlaying() {
+        return WebRadioState.active() ? WebRadioState.playing() : MediaInfo.playing();
+    }
+
+    /** Button state of the radio tile: web radio while it is active, otherwise DABdream+. */
+    private DabControls.Status radioStatus() {
+        if (WebRadioState.active())
+            return DabControls.webStatus(WebRadioState.playing(), !WebRadioStore.favorites(this).isEmpty());
+        return dabWatcher.status();
+    }
+
+    /** Station logo of the web radio (loaded in the background), otherwise the DAB artwork. */
+    private Bitmap radioArtwork() {
+        WebStation web = WebRadioState.active() ? WebRadioState.station() : null;
+        if (web == null) return MediaInfo.artwork();
+        Bitmap logo = LogoCache.peek(web);
+        if (logo == null) LogoCache.load(this, web, bitmap -> { });
+        return logo;
+    }
+
+    /** Tap on the radio tile: the web radio page while the web radio is the source, otherwise DABdream+. */
+    private void openRadioSource() {
+        if (WebRadioState.active()) startActivity(new Intent(this, WebRadioActivity.class));
+        else AppLauncher.launchDab(this);
     }
 
     private void updateDabButtons() {

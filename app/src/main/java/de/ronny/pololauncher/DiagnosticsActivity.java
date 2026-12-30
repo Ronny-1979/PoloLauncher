@@ -179,6 +179,10 @@ public final class DiagnosticsActivity extends Activity {
         b.append("DAB Interpret: ").append(MediaInfo.artist()).append("\n");
         b.append("DAB spielt: ").append(MediaInfo.playing()).append("\n");
         b.append("DAB letzte Daten: ").append(MediaInfo.updatedAt() == 0 ? "nie" : new Date(MediaInfo.updatedAt())).append("\n\n");
+        b.append("Webradio: ").append(WebRadioState.active() ? (WebRadioState.playing() ? "spielt " : "pausiert ")
+                + (WebRadioState.station() == null ? "" : WebRadioState.station().name) : "aus")
+                .append("  Favoriten: ").append(WebRadioStore.favorites(this).size()).append("\n\n");
+        b.append(DabInterfaceReport.build(this));
         DabControls.Status controls = DabControls.status(this);
         b.append("DAB-Steuerung: Session=").append(controls.found)
                 .append(" Zurück=").append(controls.previous)

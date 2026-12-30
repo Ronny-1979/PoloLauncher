@@ -33,6 +33,11 @@ public final class DabControls {
         }
     }
 
+    /** Tile state while the web radio is the active source: skip = next/previous favourite. */
+    public static Status webStatus(boolean playing, boolean hasFavorites) {
+        return new Status(true, playing, hasFavorites, true, hasFavorites, 0L);
+    }
+
     private static final Status NO_SESSION = new Status(false, false, false, false, false, 0L);
 
     private DabControls() {}
