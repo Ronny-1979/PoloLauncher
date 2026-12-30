@@ -746,14 +746,7 @@ public final class MainActivity extends Activity {
         bar.setGravity(Gravity.CENTER);
         bar.setPadding(0, dp(6), 0, dp(6));
         // Freistehende Symbole: weder Leisten-Kachel noch Kacheln hinter den einzelnen Plätzen.
-        addDockSlot(bar, 0, DockIconView.MAPS, "Google Maps", "com.google.android.apps.maps",
-                () -> AppLauncher.launchMaps(this));
-        addDockSlot(bar, 1, DockIconView.DAB, "DABdream+", AppLauncher.findDabPackage(this),
-                () -> AppLauncher.launchDab(this));
-        addDockSlot(bar, 2, DockIconView.CARPLAY, "CarPlay", AppLauncher.findCarPlayPackage(this),
-                () -> AppLauncher.launchCarPlay(this));
-        addDockSlot(bar, 3, DockIconView.YOUTUBE, "YouTube", "com.google.android.youtube",
-                () -> AppLauncher.launchFirst(this, "YouTube", "com.google.android.youtube"));
+        // Webradio: fester Platz ganz oben, nicht änderbar.
         FrameLayout webRadioButton = new FrameLayout(this);
         webRadioButton.setBackgroundColor(Color.TRANSPARENT);
         webRadioButton.setContentDescription("Webradio");
@@ -762,6 +755,14 @@ public final class MainActivity extends Activity {
         webRadioButton.setOnClickListener(v -> startActivity(new Intent(this, WebRadioActivity.class)));
         Fx.press(webRadioButton);
         bar.addView(webRadioButton, lp(dp(45), dp(45), 0));
+        addDockSlot(bar, 0, DockIconView.MAPS, "Google Maps", "com.google.android.apps.maps",
+                () -> AppLauncher.launchMaps(this));
+        addDockSlot(bar, 1, DockIconView.DAB, "DABdream+", AppLauncher.findDabPackage(this),
+                () -> AppLauncher.launchDab(this));
+        addDockSlot(bar, 2, DockIconView.CARPLAY, "CarPlay", AppLauncher.findCarPlayPackage(this),
+                () -> AppLauncher.launchCarPlay(this));
+        addDockSlot(bar, 3, DockIconView.YOUTUBE, "YouTube", "com.google.android.youtube",
+                () -> AppLauncher.launchFirst(this, "YouTube", "com.google.android.youtube"));
         addDockSlot(bar, 5, DockIconView.PLUS, "Freier App-Platz", null, null);
         for (int i = 0; i < bar.getChildCount(); i++) {
             View slot = bar.getChildAt(i);

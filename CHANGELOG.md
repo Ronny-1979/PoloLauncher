@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.3.2 / versionCode 348**. Basis v2.3.1.
+- Dock: Der feste Webradio-Knopf steht jetzt ganz oben; darunter bleiben fünf frei belegbare Plätze.
+
 - Version: **2.3.1 / versionCode 347**. Basis v2.3.0.
 - Favoriten-Popup: „Alle Sender …“ entfernt; bei vielen Favoriten scrollt die Liste. Der Hintergrund übernimmt die Farbe des laufenden Senders (aus dem Logo, wie die Medien-Kachel).
 
