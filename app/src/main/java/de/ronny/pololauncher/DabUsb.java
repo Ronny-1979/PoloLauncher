@@ -54,6 +54,20 @@ final class DabUsb {
         return manager != null && manager.hasPermission(d);
     }
 
+    private static long askedAt;
+
+    /** Called from a visible activity: Android shows the permission dialog only for foreground requests, not from the service. */
+    static void requestIfNeeded(Context c) {
+        if (!NativeDab.enabled(c)) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (askedAt != 0 && now - askedAt < 30_000) return;
+        UsbDevice d = find(c);
+        if (d == null || hasPermission(c, d)) return;
+        askedAt = now;
+        DiagLog.add("DAB: USB-Zugriff wird angefragt");
+        requestPermission(c, d);
+    }
+
     static void requestPermission(Context c, UsbDevice d) {
         UsbManager manager = (UsbManager) c.getSystemService(Context.USB_SERVICE);
         if (manager == null) return;

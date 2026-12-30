@@ -126,6 +126,7 @@ public final class WebRadioActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        DabUsb.requestIfNeeded(this);
         handler.removeCallbacks(refresh);
         handler.post(refresh);
     }

@@ -3210,6 +3210,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        DabUsb.requestIfNeeded(this);
         // Foreground fallback for head units that suppress automatic background service recreation.
         GermanyOfflineStore.autoResumePending(this);
         if (MbuxTheme.dabCoverStyle(this) != dabCoverBuilt && !isFinishing()) {
