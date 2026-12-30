@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.0.1 / versionCode 339**. Basis v2.0.0.
+- Dock: Fester Webradio-Knopf auf dem ersten freien Platz (öffnet die Webradio-Seite). Ein Platz bleibt frei.
+
 - Version: **2.0.0 / versionCode 338**. Basis v1.4.0 (Rückfall jederzeit möglich).
 - Neu: Webradio. Eigene Seite „Webradio“ (erster Eintrag in der App-Liste, auch einem Dock-Platz zuweisbar): Reiter Favoriten / Suche / Zuletzt, Senderlogos, Suche im Verzeichnis radio-browser.info, Stern = Favorit, Player-Leiste mit Zurück / Play-Pause / Weiter.
 - Wiedergabe als Hintergrunddienst mit Benachrichtigung (Audiofokus, automatische Wiederverbindung, Titelanzeige aus dem Stream).

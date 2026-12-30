@@ -754,7 +754,14 @@ public final class MainActivity extends Activity {
                 () -> AppLauncher.launchCarPlay(this));
         addDockSlot(bar, 3, DockIconView.YOUTUBE, "YouTube", "com.google.android.youtube",
                 () -> AppLauncher.launchFirst(this, "YouTube", "com.google.android.youtube"));
-        addDockSlot(bar, 4, DockIconView.PLUS, "Freier App-Platz", null, null);
+        FrameLayout webRadioButton = new FrameLayout(this);
+        webRadioButton.setBackgroundColor(Color.TRANSPARENT);
+        webRadioButton.setContentDescription("Webradio");
+        webRadioButton.addView(new RadioIconView(this, RadioIconView.RADIO),
+                new FrameLayout.LayoutParams(dp(31), dp(31), Gravity.CENTER));
+        webRadioButton.setOnClickListener(v -> startActivity(new Intent(this, WebRadioActivity.class)));
+        Fx.press(webRadioButton);
+        bar.addView(webRadioButton, lp(dp(45), dp(45), 0));
         addDockSlot(bar, 5, DockIconView.PLUS, "Freier App-Platz", null, null);
         for (int i = 0; i < bar.getChildCount(); i++) {
             View slot = bar.getChildAt(i);
