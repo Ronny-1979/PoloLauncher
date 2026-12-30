@@ -1004,8 +1004,8 @@ public final class MainActivity extends Activity {
      */
     private static String[] dabDisplayTexts() {
         if (WebRadioState.active() && WebRadioState.station() != null) {
-            String webTitle = WebRadioState.title();
-            return new String[]{WebRadioState.station().name, webTitle.isEmpty() ? "Webradio" : webTitle, ""};
+            String[] parts = IcyMetadata.splitArtistTitle(WebRadioState.title());
+            return new String[]{WebRadioState.station().name, parts[1].isEmpty() ? "Webradio" : parts[1], parts[0]};
         }
         String station = MediaInfo.station();
         String title = MediaInfo.title();

@@ -19,10 +19,6 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.List;
 
 /** Plays one web radio stream in the background (foreground service with notification). */
@@ -303,9 +299,15 @@ public final class WebRadioService extends Service {
 
     private void startIcyPolling(WebStation s, int gen) {
         Thread t = new Thread(() -> {
+            boolean loggedIcy = false;
             while (gen == generation) {
                 String title = null;
-                try { title = fetchIcyTitle(s.url); } catch (Throwable ignored) { /* not every stream has titles */ }
+                try {
+                    title = IcyClient.fetchTitle(s.url);
+                    if (!loggedIcy) { loggedIcy = true; DiagLog.add("Webradio: Titeldaten " + (title == null ? "nicht vorhanden" : "ok: " + title)); }
+                } catch (Throwable error) {
+                    if (!loggedIcy) { loggedIcy = true; DiagLog.add("Webradio: Titelabruf fehlgeschlagen (" + error.getClass().getSimpleName() + ": " + error.getMessage() + ")"); }
+                }
                 if (gen != generation) return;
                 final String shown = title;
                 handler.post(() -> {
@@ -320,23 +322,6 @@ public final class WebRadioService extends Service {
         }, "WebRadio-Icy");
         t.setDaemon(true);
         t.start();
-    }
-
-    private static String fetchIcyTitle(String address) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(6_000);
-        c.setReadTimeout(8_000);
-        c.setRequestProperty("Icy-MetaData", "1");
-        c.setRequestProperty("User-Agent", "PoloLauncher/" + BuildConfig.VERSION_NAME);
-        try {
-            int metaInt;
-            try { metaInt = Integer.parseInt(c.getHeaderField("icy-metaint")); } catch (Throwable none) { return null; }
-            try (InputStream in = c.getInputStream()) {
-                return IcyMetadata.readTitle(in, metaInt);
-            }
-        } finally {
-            c.disconnect();
-        }
     }
 
     // ---- Benachrichtigung / Wakelock ----

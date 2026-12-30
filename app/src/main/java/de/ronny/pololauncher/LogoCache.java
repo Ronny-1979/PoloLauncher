@@ -51,7 +51,10 @@ final class LogoCache {
                             try (FileOutputStream out = new FileOutputStream(file)) { bitmap.compress(Bitmap.CompressFormat.PNG, 90, out); }
                         }
                     }
-                } catch (Throwable ignored) { bitmap = null; }
+                } catch (Throwable error) {
+                    bitmap = null;
+                    DiagLog.add("Webradio: Logo " + station.name + " nicht geladen (" + error.getClass().getSimpleName() + ": " + error.getMessage() + ")");
+                }
                 final Bitmap result = bitmap;
                 if (result == null) return;
                 MEMORY.put(station.id, result);
@@ -62,21 +65,39 @@ final class LogoCache {
         }
     }
 
+    private static HttpURLConnection open(String address) throws Exception {
+        String current = address;
+        for (int hop = 0; hop < 5; hop++) {
+            HttpURLConnection c = (HttpURLConnection) new URL(current).openConnection();
+            c.setConnectTimeout(6_000);
+            c.setReadTimeout(8_000);
+            c.setInstanceFollowRedirects(false);
+            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) PoloLauncher/" + BuildConfig.VERSION_NAME);
+            c.setRequestProperty("Accept", "image/*,*/*;q=0.5");
+            int status = c.getResponseCode();
+            if (status >= 300 && status < 400) {
+                String location = c.getHeaderField("Location");
+                c.disconnect();
+                if (location == null) throw new java.io.IOException("Weiterleitung ohne Ziel");
+                current = new URL(new URL(current), location).toString();
+                continue;
+            }
+            if (status != HttpURLConnection.HTTP_OK) { c.disconnect(); throw new java.io.IOException("HTTP " + status); }
+            return c;
+        }
+        throw new java.io.IOException("zu viele Weiterleitungen");
+    }
+
     private static Bitmap download(String address) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(6_000);
-        c.setReadTimeout(8_000);
-        c.setInstanceFollowRedirects(true);
-        c.setRequestProperty("User-Agent", "PoloLauncher/" + BuildConfig.VERSION_NAME);
+        HttpURLConnection c = open(address);
         try {
-            if (c.getResponseCode() != HttpURLConnection.HTTP_OK) return null;
             byte[] data;
             try (InputStream in = c.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream(16_384)) {
                 byte[] buffer = new byte[8_192];
                 int total = 0;
                 for (int n; (n = in.read(buffer)) >= 0;) {
                     total += n;
-                    if (total > MAX_DOWNLOAD) return null;
+                    if (total > MAX_DOWNLOAD) throw new java.io.IOException("Bild zu groß");
                     out.write(buffer, 0, n);
                 }
                 data = out.toByteArray();
@@ -84,11 +105,11 @@ final class LogoCache {
             BitmapFactory.Options bounds = new BitmapFactory.Options();
             bounds.inJustDecodeBounds = true;
             BitmapFactory.decodeByteArray(data, 0, data.length, bounds);
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw new java.io.IOException("Bildformat nicht lesbar");
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inSampleSize = Math.max(1, Math.min(bounds.outWidth, bounds.outHeight) / (SIZE * 2));
             Bitmap raw = BitmapFactory.decodeByteArray(data, 0, data.length, options);
-            if (raw == null) return null;
+            if (raw == null) throw new java.io.IOException("Bildformat nicht lesbar");
             float scale = Math.min(1f, (float) SIZE / Math.max(raw.getWidth(), raw.getHeight()));
             if (scale >= 1f) return raw;
             return Bitmap.createScaledBitmap(raw, Math.max(1, Math.round(raw.getWidth() * scale)),

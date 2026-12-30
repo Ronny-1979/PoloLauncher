@@ -61,6 +61,13 @@ public class WebRadioTest {
         check(threw, "short stream throws");
         check(IcyMetadata.readTitle(new ByteArrayInputStream(out.toByteArray()), 0) == null, "no metaint");
 
+        check("Artist".equals(IcyMetadata.splitArtistTitle("Artist - Song - Live")[0]) && "Song - Live".equals(IcyMetadata.splitArtistTitle("Artist - Song - Live")[1]), "split artist/title");
+        check("".equals(IcyMetadata.splitArtistTitle("Nur Titel")[0]) && "Nur Titel".equals(IcyMetadata.splitArtistTitle("Nur Titel")[1]), "split without separator");
+        java.util.List<String> h = java.util.Arrays.asList("icy-name:Test", "Icy-MetaInt: 16000", "Location: /x");
+        check(IcyMetadata.parseMetaInt(h) == 16000 && IcyMetadata.parseMetaInt(java.util.Arrays.asList("a:b")) == 0, "metaint header");
+        check("/x".equals(IcyMetadata.header(h, "location")) && IcyMetadata.header(h, "nope") == null, "header lookup");
+        check(IcyMetadata.statusCode("ICY 200 OK") == 200 && IcyMetadata.statusCode("HTTP/1.1 302 Found") == 302 && IcyMetadata.statusCode("x") == 0, "status codes");
+
         System.out.println(fails == 0 ? "WebRadioTest OK" : "WebRadioTest FAILED");
         if (fails != 0) System.exit(1);
     }

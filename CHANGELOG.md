@@ -1,5 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.1.0 / versionCode 341**. Basis v2.0.2.
+- Webradio: Radiotext (Titel und Interpret) wird jetzt über eine eigene Verbindung gelesen, die auch ICY-Sender und Weiterleitungen sicher versteht; die Kachel zeigt Titel und Interpret getrennt.
+- Webradio: Senderlogos folgen jetzt Weiterleitungen (auch zwischen http und https) und sehen wie ein Browser aus; Fehler beim Laden stehen in der Diagnose.
+
 - Version: **2.0.2 / versionCode 340**. Basis v2.0.1.
 - Nur neuer Build: Der Release von 2.0.1 war auf GitHub nicht entstanden. Inhalt unverändert.
 

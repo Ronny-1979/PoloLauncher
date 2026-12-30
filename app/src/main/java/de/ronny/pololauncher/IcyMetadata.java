@@ -54,6 +54,43 @@ final class IcyMetadata {
         return streamTitle(text);
     }
 
+    /** Value of the icy-metaint header (0 if missing/invalid). Header lines are given without line breaks. */
+    static int parseMetaInt(java.util.List<String> headerLines) {
+        for (String line : headerLines) {
+            int colon = line.indexOf(':');
+            if (colon <= 0) continue;
+            if (line.substring(0, colon).trim().toLowerCase(java.util.Locale.ROOT).equals("icy-metaint")) {
+                try { return Integer.parseInt(line.substring(colon + 1).trim()); } catch (NumberFormatException e) { return 0; }
+            }
+        }
+        return 0;
+    }
+
+    /** Value of a header (case-insensitive) or null. */
+    static String header(java.util.List<String> headerLines, String name) {
+        for (String line : headerLines) {
+            int colon = line.indexOf(':');
+            if (colon > 0 && line.substring(0, colon).trim().equalsIgnoreCase(name)) return line.substring(colon + 1).trim();
+        }
+        return null;
+    }
+
+    /** Status code from "HTTP/1.1 200 OK" or "ICY 200 OK"; 0 if unreadable. */
+    static int statusCode(String statusLine) {
+        if (statusLine == null) return 0;
+        String[] parts = statusLine.trim().split("\\s+");
+        if (parts.length < 2) return 0;
+        try { return Integer.parseInt(parts[1]); } catch (NumberFormatException e) { return 0; }
+    }
+
+    /** {artist, title} from "Artist - Title"; without separator {"", whole text}. */
+    static String[] splitArtistTitle(String text) {
+        if (text == null) return new String[]{"", ""};
+        int i = text.indexOf(" - ");
+        if (i <= 0 || i + 3 >= text.length()) return new String[]{"", text};
+        return new String[]{text.substring(0, i).trim(), text.substring(i + 3).trim()};
+    }
+
     private static void skipFully(InputStream in, long count) throws IOException {
         byte[] sink = new byte[4096];
         long left = count;
