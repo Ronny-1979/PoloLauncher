@@ -46,6 +46,7 @@ public final class WebRadioActivity extends Activity {
     private int searchToken;
 
     private ImageView barLogo;
+    private TextView barInitials;
     private TextView barName;
     private TextView barTitle;
     private RadioIconView barPlay;
@@ -90,7 +91,7 @@ public final class WebRadioActivity extends Activity {
         searchInput.setTextColor(GlassSkin.TEXT);
         searchInput.setTextSize(17);
         searchInput.setInputType(InputType.TYPE_CLASS_TEXT);
-        searchInput.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        searchInput.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI | EditorInfo.IME_FLAG_NO_FULLSCREEN);
         searchInput.setPadding(dp(14), 0, dp(14), 0);
         searchInput.setBackground(MbuxTheme.tile(this, 14));
         searchInput.setOnEditorActionListener((v, action, event) -> { runSearch(); return true; });
@@ -243,7 +244,16 @@ public final class WebRadioActivity extends Activity {
 
     // ---- Suche ----
 
+    private void hideKeyboard() {
+        try {
+            android.view.inputmethod.InputMethodManager imm = getSystemService(android.view.inputmethod.InputMethodManager.class);
+            if (imm != null) imm.hideSoftInputFromWindow(searchInput.getWindowToken(), 0);
+            searchInput.clearFocus();
+        } catch (Throwable ignored) { /* keyboard already gone */ }
+    }
+
     private void runSearch() {
+        hideKeyboard();
         final int token = ++searchToken;
         final String query = searchInput.getText().toString();
         final boolean germany = onlyGermany;
@@ -290,8 +300,11 @@ public final class WebRadioActivity extends Activity {
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(0xfff2f5fa);
         bg.setCornerRadius(dp(10));
-        barLogo.setBackground(bg);
+        logoHolder.setBackground(bg);
         barLogo.setPadding(dp(4), dp(4), dp(4), dp(4));
+        barInitials = label("", 18, 0xff1a2a44, true);
+        barInitials.setGravity(Gravity.CENTER);
+        logoHolder.addView(barInitials, new FrameLayout.LayoutParams(-1, -1));
         logoHolder.addView(barLogo, new FrameLayout.LayoutParams(-1, -1));
         bar.addView(logoHolder, new LinearLayout.LayoutParams(dp(56), dp(56)));
 
@@ -353,12 +366,15 @@ public final class WebRadioActivity extends Activity {
         if (!id.equals(barStationId)) {
             barStationId = id;
             barLogo.setImageBitmap(null);
+            barInitials.setText(shown == null ? "" : shown.initials());
             if (shown != null) {
                 Bitmap cached = LogoCache.peek(shown);
-                if (cached != null) barLogo.setImageBitmap(cached);
+                if (cached != null) { barLogo.setImageBitmap(cached); barInitials.setText(""); }
                 else {
                     final String expected = id;
-                    LogoCache.load(this, shown, bitmap -> { if (expected.equals(barStationId)) barLogo.setImageBitmap(bitmap); });
+                    LogoCache.load(this, shown, bitmap -> {
+                        if (expected.equals(barStationId)) { barLogo.setImageBitmap(bitmap); barInitials.setText(""); }
+                    });
                 }
             }
             if (!id.equals(shownHighlightId)) { shownHighlightId = id; if (tab != TAB_SEARCH || !searchResults.isEmpty()) showList(); }

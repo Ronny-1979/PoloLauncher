@@ -117,6 +117,13 @@ public final class SettingsActivity extends Activity {
             addButton(root, "Android-Einstellungen", () -> AppLauncher.openAndroidSettings(this));
             section(root, "INFO");
             addButton(root, "Polo-Launcher-Diagnose", () -> startActivity(new Intent(this, DiagnosticsActivity.class)));
+            addButton(root, "Für Update beenden", () -> {
+                stopService(new Intent(this, WebRadioService.class));
+                stopService(new Intent(this, RangeTrackingService.class));
+                finishAffinity();
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                        () -> android.os.Process.killProcess(android.os.Process.myPid()), 400L);
+            });
             TextView version = text("Version " + appVersion(), 15, GlassSkin.ACCENT, Typeface.BOLD);
             version.setGravity(Gravity.CENTER_VERTICAL);
             version.setPadding(dp(16), 0, dp(16), 0);

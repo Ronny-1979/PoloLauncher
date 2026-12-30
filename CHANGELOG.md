@@ -1,5 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.1.2 / versionCode 343**. Basis v2.1.1.
+- Webradio-Suche: Tastatur ohne Vollbild-Eingabe; „Suchen“ startet die Suche und schließt die Tastatur, die Treffer sind sofort sichtbar.
+- Webradio-Logos: Hat der Sender im Verzeichnis kein (lesbares) Logo, wird das Symbol der Sender-Webseite verwendet; in der Player-Leiste erscheinen sonst die Anfangsbuchstaben.
+- Einstellungen → System & Diagnose: neuer Knopf „Für Update beenden“ (stoppt Webradio und Hintergrunddienst und beendet die App), damit sich Updates ohne manuelles Beenden installieren lassen.
+
 - Version: **2.1.1 / versionCode 342**. Basis v2.1.0.
 - Webradio: Der Radiotext (Interpret/Titel) wird über eine dauerhaft offene Verbindung gelesen und wechselt mit jedem neuen Lied (vorher nur alle 20 s der erste Block, oft nur der Sendername). Jeder Titel steht in der Diagnose. Zusätzlicher Datenverbrauch: etwa so viel wie der Stream selbst.
 

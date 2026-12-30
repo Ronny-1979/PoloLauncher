@@ -34,7 +34,7 @@ final class LogoCache {
 
     /** Delivers the logo on the UI thread; never called if there is none. */
     static void load(Context context, WebStation station, Callback callback) {
-        if (station == null || station.favicon.isEmpty()) return;
+        if (station == null) return;
         Bitmap cached = MEMORY.get(station.id);
         if (cached != null) { callback.onLogo(cached); return; }
         File dir = new File(context.getCacheDir(), "radio_logos");
@@ -45,7 +45,13 @@ final class LogoCache {
                 try {
                     if (file.isFile()) bitmap = BitmapFactory.decodeFile(file.getAbsolutePath());
                     if (bitmap == null) {
-                        bitmap = download(station.favicon);
+                        if (!station.favicon.isEmpty()) {
+                            try { bitmap = download(station.favicon); }
+                            catch (Throwable error) {
+                                DiagLog.add("Webradio: Logo " + station.name + " nicht geladen (" + error.getClass().getSimpleName() + ": " + error.getMessage() + ")");
+                            }
+                        }
+                        if (bitmap == null) bitmap = fallbackIcon(station);
                         if (bitmap != null) {
                             dir.mkdirs();
                             try (FileOutputStream out = new FileOutputStream(file)) { bitmap.compress(Bitmap.CompressFormat.PNG, 90, out); }
@@ -62,6 +68,20 @@ final class LogoCache {
             });
         } catch (Throwable stopped) {
             DiagLog.add("Webradio: Logo nicht geladen (" + stopped.getClass().getSimpleName() + ")");
+        }
+    }
+
+    /** Site icon of the stream's domain (e.g. sunshine-live.de) when the directory has no usable logo; tiny default icons are rejected. */
+    private static Bitmap fallbackIcon(WebStation station) {
+        try {
+            String host = new URL(station.url).getHost();
+            if (host == null || host.isEmpty() || host.matches("[0-9.:]+")) return null;
+            String[] labels = host.split("\\.");
+            String domain = labels.length > 2 ? labels[labels.length - 2] + "." + labels[labels.length - 1] : host;
+            Bitmap icon = download("https://www.google.com/s2/favicons?domain=" + domain + "&sz=128");
+            return icon != null && Math.max(icon.getWidth(), icon.getHeight()) >= 32 ? icon : null;
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 
