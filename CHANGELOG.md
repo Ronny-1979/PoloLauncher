@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **1.4.0 / versionCode 337**. Basis v1.3.8.
+- Popups öffnen animiert: Wetterkarte, Tankstellen-Popup und Fahrzeug-Popup wachsen aus der angetippten Kachel (ca. 0,34 s) und schrumpfen beim Schließen wieder dorthin (ca. 0,26 s); der Hintergrund dunkelt dabei ab. Es werden nur Größe, Lage und Transparenz animiert.
+
 - Version: **1.3.8 / versionCode 336**. Basis v1.3.7.
 - Wetter: Änderung aus v1.3.7 zurückgenommen (Regen wird wieder nach dem Wettercode des Modells angezeigt, ohne Prüfung der Niederschlagsmenge).
 

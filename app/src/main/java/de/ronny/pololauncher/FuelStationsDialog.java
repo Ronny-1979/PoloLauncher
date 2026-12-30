@@ -19,7 +19,7 @@ final class FuelStationsDialog {
 
     private FuelStationsDialog() {}
 
-    static void show(Activity a) {
+    static void show(Activity a, View source) {
         final float d = a.getResources().getDisplayMetrics().density;
         final AlertDialog dialog = GlassSkin.dialog(a).create();
 
@@ -103,12 +103,13 @@ final class FuelStationsDialog {
         shell.addView(note, new LinearLayout.LayoutParams(-1, -2));
 
         // Ein Tipp irgendwo schließt das Popup.
-        View.OnClickListener closer = v -> dialog.dismiss();
+        View.OnClickListener closer = v -> PopupAnim.closeDialog(dialog, shell, source);
         shell.setOnClickListener(closer);
         for (int i = 0; i < shell.getChildCount(); i++) shell.getChildAt(i).setOnClickListener(closer);
         dialog.setCanceledOnTouchOutside(true);
         dialog.setView(shell);
         dialog.show();
+        PopupAnim.showDialog(dialog, shell, source);
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));

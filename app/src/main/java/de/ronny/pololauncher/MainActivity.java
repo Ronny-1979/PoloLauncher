@@ -550,6 +550,9 @@ public final class MainActivity extends Activity {
     private TextView mbuxObd;
     private TextView dabLive;
     private FrameLayout mbuxSheet;
+    private LinearLayout mbuxSheetCard;
+    private View mbuxSheetSource;
+    private boolean mbuxSheetClosing;
 
     private void buildUi() {
         FrameLayout host = new FrameLayout(this);
@@ -1221,7 +1224,7 @@ public final class MainActivity extends Activity {
         frame.setOnClickListener(v -> {
             if (displayedWeather != null && displayedWeather.usable())
                 WeatherDialog.show(this, displayedWeather,
-                        mbuxTopLocation != null ? mbuxTopLocation.getText().toString() : "");
+                        mbuxTopLocation != null ? mbuxTopLocation.getText().toString() : "", v);
         });
 
         // Keine Überschrift; der Ortsname steht oben in der Statuszeile. Das Feld bleibt nur für den
@@ -1319,7 +1322,7 @@ public final class MainActivity extends Activity {
         values.addView(slash, lp(-2, -1, 0));
         values.addView(estimatedRange, lp(-2, -1, 0));
         cell.addView(values, lp(-1, dp(20), 0));
-        cell.setOnClickListener(v -> showMbuxSheet(true));
+        cell.setOnClickListener(v -> showMbuxSheet(true, v));
         return cell;
     }
 
@@ -1346,7 +1349,7 @@ public final class MainActivity extends Activity {
         value.setTextSize(valueSp);
         value.setMaxLines(1);
         cell.addView(value, lp(-1, dp(20), 0));
-        cell.setOnClickListener(v -> showMbuxSheet(true));
+        cell.setOnClickListener(v -> showMbuxSheet(true, v));
         return cell;
     }
 
@@ -1370,7 +1373,7 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < fuelValue.length; i++) {
             fuelValue[i] = metricValue("--", GlassSkin.MUTED, 1);
             LinearLayout fuelCell = mbuxCell(FuelPriceLogic.LABELS[i], fuelValue[i], null, MBUX_BAR_VALUE_SP);
-            fuelCell.setOnClickListener(v -> FuelStationsDialog.show(this));
+            fuelCell.setOnClickListener(v -> FuelStationsDialog.show(this, v));
             bar.addView(fuelCell, lp(0, -1, 1f));
             addMbuxDivider(bar);
         }
@@ -1383,8 +1386,27 @@ public final class MainActivity extends Activity {
         return bar;
     }
 
-    private void showMbuxSheet(boolean show) {
-        if (mbuxSheet != null) mbuxSheet.setVisibility(show ? View.VISIBLE : View.GONE);
+    private void showMbuxSheet(boolean show, View source) {
+        if (mbuxSheet == null || mbuxSheetCard == null) return;
+        final android.graphics.drawable.Drawable scrimBackground = mbuxSheet.getBackground().mutate();
+        java.util.function.Consumer<Float> dim = p -> scrimBackground.setAlpha(Math.round(255f * p));
+        if (show) {
+            mbuxSheetSource = source;
+            mbuxSheetClosing = false;
+            mbuxSheetCard.setAlpha(0f);
+            scrimBackground.setAlpha(0);
+            mbuxSheet.setVisibility(View.VISIBLE);
+            mbuxSheet.post(() -> PopupAnim.play(mbuxSheetCard, mbuxSheetSource, true, dim, null));
+        } else {
+            if (mbuxSheetClosing || mbuxSheet.getVisibility() != View.VISIBLE) return;
+            mbuxSheetClosing = true;
+            PopupAnim.play(mbuxSheetCard, mbuxSheetSource, false, dim, () -> {
+                mbuxSheet.setVisibility(View.GONE);
+                scrimBackground.setAlpha(255);
+                mbuxSheetCard.setAlpha(1f);
+                mbuxSheetClosing = false;
+            });
+        }
     }
 
     private FrameLayout buildMbuxSheet() {
@@ -1392,13 +1414,13 @@ public final class MainActivity extends Activity {
         scrim.setBackgroundColor(0xaa000000);
         scrim.setVisibility(View.GONE);
         scrim.setClickable(true);
-        scrim.setOnClickListener(v -> showMbuxSheet(false));
+        scrim.setOnClickListener(v -> showMbuxSheet(false, null));
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(22), dp(16), dp(22), dp(18));
         card.setBackground(MbuxTheme.card(this, 28));
-        card.setOnClickListener(v -> showMbuxSheet(false)); // Tipp irgendwo schließt (außer „Polo CAN öffnen“)
+        card.setOnClickListener(v -> showMbuxSheet(false, null)); // Tipp irgendwo schließt (außer „Polo CAN öffnen“)
 
         LinearLayout head = row();
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -1441,6 +1463,7 @@ public final class MainActivity extends Activity {
         card.addView(can, canLp);
 
         scrim.addView(card, new FrameLayout.LayoutParams(dp(520), -2, Gravity.CENTER));
+        mbuxSheetCard = card;
         return scrim;
     }
 

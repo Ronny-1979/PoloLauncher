@@ -19,7 +19,7 @@ final class WeatherDialog {
 
     private WeatherDialog() {}
 
-    static void show(Activity a, WeatherForecast forecast, String place) {
+    static void show(Activity a, WeatherForecast forecast, String place, View source) {
         final float d = a.getResources().getDisplayMetrics().density;
         final AlertDialog dialog = GlassSkin.dialog(a).create();
         WeatherForecast.IconKind kind = WeatherForecast.iconKind(forecast.currentCode, forecast.daylight);
@@ -111,7 +111,7 @@ final class WeatherDialog {
         shadow(temp, d);
 
         // Ein Tipp irgendwo schließt die Karte (auch auf der scrollbaren Liste).
-        View.OnClickListener closer = v -> dialog.dismiss();
+        View.OnClickListener closer = v -> PopupAnim.closeDialog(dialog, frame, source);
         frame.setOnClickListener(closer);
         content.setOnClickListener(closer);
         scroll.setOnClickListener(closer);
@@ -120,6 +120,7 @@ final class WeatherDialog {
         dialog.setOnDismissListener(v -> background.setRunning(false));
         dialog.setView(frame);
         dialog.show();
+        PopupAnim.showDialog(dialog, frame, source);
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
