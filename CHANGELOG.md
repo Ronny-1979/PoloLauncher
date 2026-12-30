@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.5.2 / versionCode 353**. Basis v2.5.1.
+- Eigener DAB+-Empfang nur, wenn der passende Stick (Si4684) erkannt wird; sonst bleibt die Kachel bei DABdream+.
+
 - Version: **2.5.1 / versionCode 352**. Basis v2.5.0.
 - DAB+-Logos werden automatisch gesucht (Name im Webradio-Verzeichnis) und gespeichert, nach dem Sendersuchlauf und beim Anzeigen. Eigene Logos aus der Galerie haben weiter Vorrang.
 

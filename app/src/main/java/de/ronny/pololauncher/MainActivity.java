@@ -2539,7 +2539,7 @@ public final class MainActivity extends Activity {
                     android.widget.Toast.makeText(this, "Noch keine Webradio-Favoriten", android.widget.Toast.LENGTH_SHORT).show();
                 return;
             }
-            if (NativeDab.enabled(this) && !MediaInfo.playing()) {
+            if (NativeDab.active(this) && !MediaInfo.playing()) {
                 // eigener DAB+-Empfang: Wiedergabe/Wechsel über die Favoriten, ohne DABdream+
                 boolean any = !WebRadioStore.favorites(this).isEmpty() || WebRadioStore.last(this) != null;
                 if (!any) startActivity(new Intent(this, WebRadioActivity.class).putExtra("dab", true));
@@ -2567,7 +2567,7 @@ public final class MainActivity extends Activity {
     private DabControls.Status radioStatus() {
         if (WebRadioState.active())
             return DabControls.webStatus(WebRadioState.playing(), !WebRadioStore.favorites(this).isEmpty());
-        if (NativeDab.enabled(this) && !MediaInfo.playing()) return DabControls.webStatus(false, true);
+        if (NativeDab.active(this) && !MediaInfo.playing()) return DabControls.webStatus(false, true);
         return dabWatcher.status();
     }
 
@@ -2594,7 +2594,7 @@ public final class MainActivity extends Activity {
     /** Tap on the radio tile: favourites popup while the web radio is the source, otherwise DABdream+. */
     private void openRadioSource(View source) {
         if (WebRadioState.active()) RadioFavoritesDialog.show(this, source);
-        else if (NativeDab.enabled(this) && !MediaInfo.playing()) startActivity(new Intent(this, WebRadioActivity.class).putExtra("dab", true));
+        else if (NativeDab.active(this) && !MediaInfo.playing()) startActivity(new Intent(this, WebRadioActivity.class).putExtra("dab", true));
         else AppLauncher.launchDab(this);
     }
 
