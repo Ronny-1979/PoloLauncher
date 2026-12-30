@@ -7,7 +7,6 @@ import android.app.Dialog;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.Window;
-import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 
 import java.util.function.Consumer;
@@ -15,7 +14,7 @@ import java.util.function.Consumer;
 /** Grows a popup out of the tile that opened it (and shrinks it back when closing). Only transforms are animated. */
 final class PopupAnim {
     static final long OPEN_MS = 340L;
-    static final long CLOSE_MS = 260L;
+    static final long CLOSE_MS = 320L;
     private static final java.util.Map<View, Boolean> CLOSING = new java.util.WeakHashMap<>();
 
     private PopupAnim() {}
@@ -76,7 +75,7 @@ final class PopupAnim {
         content.setPivotY(0f);
         ValueAnimator animator = ValueAnimator.ofFloat(opening ? 0f : 1f, opening ? 1f : 0f);
         animator.setDuration(opening ? OPEN_MS : CLOSE_MS);
-        animator.setInterpolator(opening ? new DecelerateInterpolator(1.6f) : new AccelerateInterpolator(1.3f));
+        animator.setInterpolator(opening ? new DecelerateInterpolator(1.6f) : new android.view.animation.AccelerateDecelerateInterpolator());
         animator.addUpdateListener(a -> {
             float p = (Float) a.getAnimatedValue();
             content.setScaleX(lerp(startScaleX, 1f, p));

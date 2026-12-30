@@ -189,7 +189,13 @@ public final class WebRadioActivity extends Activity {
         FrameLayout cell = new FrameLayout(this);
         boolean current = s.id.equals(barStationId);
         cell.setBackground(GlassSkin.touch(this, current));
-        cell.setOnClickListener(v -> { WebRadioService.play(this, s); barStationId = s.id; refreshBar(); });
+        cell.setOnClickListener(v -> {
+            WebRadioService.play(this, s);
+            // Aus den Favoriten gewählt: Seite schließen, der Sender läuft im Hintergrund weiter.
+            if (tab == TAB_FAVORITES) { finish(); return; }
+            barStationId = s.id;
+            refreshBar();
+        });
         cell.setOnLongClickListener(v -> { askLogo(s); return true; });
         Fx.press(cell);
 

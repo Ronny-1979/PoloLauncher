@@ -1,5 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.3.0 / versionCode 346**. Basis v2.2.0.
+- Medien-Kachel: Bei laufendem Webradio öffnet ein Tipp ein Favoriten-Popup (wächst aus der Kachel, Sender antippen = abspielen und schließen, „Alle Sender …“ öffnet die Webradio-Seite). Bei DAB+ weiter DABdream+.
+- Webradio-Seite: Ein Sender aus dem Reiter „Favoriten“ schließt die Seite.
+- Popups (Wetter, Tankstellen, Favoriten): Tipp neben das Popup oder Zurück-Taste schließt jetzt ebenfalls animiert; Schließ-Animation etwas länger und weicher.
+
 - Version: **2.2.0 / versionCode 345**. Basis v2.1.3.
 - Webradio läuft nach Neustart/Standby des Radios weiter, wenn es vorher lief (nicht, wenn es pausiert/beendet wurde oder DAB+ übernommen hat). Start über Boot-Empfänger und beim ersten Öffnen des Launchers; Wiederverbindung bis zu 8 Versuche (Netz kann beim Start noch fehlen).
 

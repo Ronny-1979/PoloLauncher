@@ -21,7 +21,7 @@ final class FuelStationsDialog {
 
     static void show(Activity a, View source) {
         final float d = a.getResources().getDisplayMetrics().density;
-        final AlertDialog dialog = GlassSkin.dialog(a).create();
+        final PopupDialog dialog = new PopupDialog(a);
 
         LinearLayout shell = new LinearLayout(a);
         shell.setOrientation(LinearLayout.VERTICAL);
@@ -107,6 +107,7 @@ final class FuelStationsDialog {
         shell.setOnClickListener(closer);
         for (int i = 0; i < shell.getChildCount(); i++) shell.getChildAt(i).setOnClickListener(closer);
         dialog.setCanceledOnTouchOutside(true);
+        dialog.setCancelAnimation(() -> PopupAnim.closeDialog(dialog, shell, source));
         dialog.setView(shell);
         dialog.show();
         PopupAnim.showDialog(dialog, shell, source);

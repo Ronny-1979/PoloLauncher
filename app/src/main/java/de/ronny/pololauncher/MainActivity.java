@@ -807,7 +807,7 @@ public final class MainActivity extends Activity {
         card.setPadding(dp(14), dp(10), dp(14), dp(8));
         card.setBackground(MbuxTheme.card(this, 28));
         card.setElevation(dp(10));
-        card.setOnClickListener(v -> openRadioSource());
+        card.setOnClickListener(v -> openRadioSource(v));
 
         LinearLayout head = row();
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -887,7 +887,7 @@ public final class MainActivity extends Activity {
         frame.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
         frame.setClipToOutline(true);
         frame.setElevation(dp(10));
-        frame.setOnClickListener(v -> openRadioSource());
+        frame.setOnClickListener(v -> openRadioSource(v));
         dabCoverCard = frame;
         dabLight = new FxLightView(this);
         dabLight.setVisibility(View.INVISIBLE);
@@ -2570,9 +2570,9 @@ public final class MainActivity extends Activity {
         return logo;
     }
 
-    /** Tap on the radio tile: the web radio page while the web radio is the source, otherwise DABdream+. */
-    private void openRadioSource() {
-        if (WebRadioState.active()) startActivity(new Intent(this, WebRadioActivity.class));
+    /** Tap on the radio tile: favourites popup while the web radio is the source, otherwise DABdream+. */
+    private void openRadioSource(View source) {
+        if (WebRadioState.active()) RadioFavoritesDialog.show(this, source);
         else AppLauncher.launchDab(this);
     }
 

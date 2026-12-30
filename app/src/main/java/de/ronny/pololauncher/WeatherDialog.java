@@ -21,7 +21,7 @@ final class WeatherDialog {
 
     static void show(Activity a, WeatherForecast forecast, String place, View source) {
         final float d = a.getResources().getDisplayMetrics().density;
-        final AlertDialog dialog = GlassSkin.dialog(a).create();
+        final PopupDialog dialog = new PopupDialog(a);
         WeatherForecast.IconKind kind = WeatherForecast.iconKind(forecast.currentCode, forecast.daylight);
 
         FrameLayout frame = new FrameLayout(a);
@@ -117,6 +117,7 @@ final class WeatherDialog {
         scroll.setOnClickListener(closer);
         list.setOnClickListener(closer);
         dialog.setCanceledOnTouchOutside(true);
+        dialog.setCancelAnimation(() -> PopupAnim.closeDialog(dialog, frame, source));
         dialog.setOnDismissListener(v -> background.setRunning(false));
         dialog.setView(frame);
         dialog.show();
