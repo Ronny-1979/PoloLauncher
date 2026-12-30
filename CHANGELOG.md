@@ -1,5 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.4.0 / versionCode 349**. Basis v2.3.2.
+- Webradio hat eine eigene Medien-Sitzung: Lenkradtasten Weiter/Zurück wechseln die Favoriten, Play/Pause schaltet um. Die Sitzung ist nur aktiv, solange Webradio läuft; danach gehen die Tasten wieder an DABdream+.
+- Diagnose-Log: „Webradio: Taste …“ zeigt, welche Taste ankommt.
+
 - Version: **2.3.2 / versionCode 348**. Basis v2.3.1.
 - Dock: Der feste Webradio-Knopf steht jetzt ganz oben; darunter bleiben fünf frei belegbare Plätze.
 

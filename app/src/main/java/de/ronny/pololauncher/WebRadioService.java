@@ -12,12 +12,16 @@ import android.graphics.drawable.Icon;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
+import android.media.MediaMetadata;
 import android.media.MediaPlayer;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.view.KeyEvent;
 
 import java.util.List;
 
@@ -39,6 +43,7 @@ public final class WebRadioService extends Service {
     private AudioManager audio;
     private AudioFocusRequest focusRequest;
     private PowerManager.WakeLock wakeLock;
+    private MediaSession session;
     private boolean wantPlaying;
     private boolean pausedByFocus;
     private int retries;
@@ -122,6 +127,61 @@ public final class WebRadioService extends Service {
             channel.setShowBadge(false);
             manager.createNotificationChannel(channel);
         }
+        createSession();
+    }
+
+    // ---- Medien-Sitzung: Lenkradtasten gehen an das, was gerade läuft ----
+
+    private void createSession() {
+        try {
+            session = new MediaSession(this, "webradio");
+            session.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
+            session.setCallback(new MediaSession.Callback() {
+                @Override public boolean onMediaButtonEvent(Intent intent) {
+                    KeyEvent e = null;
+                    if (intent != null) {
+                        if (Build.VERSION.SDK_INT >= 33) e = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent.class);
+                        else e = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
+                    }
+                    if (e != null && e.getAction() == KeyEvent.ACTION_DOWN) DiagLog.add("Webradio: Taste " + KeyEvent.keyCodeToString(e.getKeyCode()));
+                    return super.onMediaButtonEvent(intent);
+                }
+                @Override public void onPlay() { if (station != null && !wantPlaying) { retries = 0; startStation(station); } }
+                @Override public void onPause() { if (wantPlaying) pausePlayback(); }
+                @Override public void onStop() { shutDown(); }
+                @Override public void onSkipToNext() { skip(WebRadioService.this, 1); }
+                @Override public void onSkipToPrevious() { skip(WebRadioService.this, -1); }
+            });
+        } catch (Throwable error) {
+            session = null;
+            DiagLog.add("Webradio: MediaSession " + error.getClass().getSimpleName());
+        }
+    }
+
+    private void updateSession() {
+        MediaSession ms = session;
+        if (ms == null) return;
+        try {
+            if (station == null) { ms.setActive(false); return; }
+            int state = !WebRadioState.error().isEmpty() ? PlaybackState.STATE_ERROR
+                    : WebRadioState.buffering() ? PlaybackState.STATE_BUFFERING
+                    : wantPlaying ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED;
+            ms.setPlaybackState(new PlaybackState.Builder()
+                    .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
+                            | PlaybackState.ACTION_STOP | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS)
+                    .setState(state, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f).build());
+            String title = WebRadioState.title();
+            ms.setMetadata(new MediaMetadata.Builder()
+                    .putString(MediaMetadata.METADATA_KEY_TITLE, title.isEmpty() ? station.name : title)
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, station.name).build());
+            if (!ms.isActive()) ms.setActive(true);
+        } catch (Throwable ignored) { /* session is best effort */ }
+    }
+
+    private void releaseSession() {
+        MediaSession ms = session;
+        if (ms == null) return;
+        try { ms.setActive(false); } catch (Throwable ignored) { /* already gone */ }
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
@@ -155,6 +215,9 @@ public final class WebRadioService extends Service {
         abandonFocus();
         releaseWakeLock();
         WebRadioState.clear();
+        MediaSession ms = session;
+        session = null;
+        if (ms != null) { try { ms.setActive(false); ms.release(); } catch (Throwable ignored) { /* already gone */ } }
         super.onDestroy();
     }
 
@@ -253,6 +316,7 @@ public final class WebRadioService extends Service {
         abandonFocus();
         releaseWakeLock();
         WebRadioState.clear();
+        releaseSession();
         stopForeground(true);
         stopSelf();
     }
@@ -352,6 +416,7 @@ public final class WebRadioService extends Service {
     private void updateNotification() {
         NotificationManager manager = getSystemService(NotificationManager.class);
         if (manager != null) manager.notify(NOTIFICATION_ID, buildNotification());
+        updateSession();
     }
 
     private Notification buildNotification() {
