@@ -25,16 +25,20 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Web radio page: favourites, search (radio-browser.info), recently played, player bar at the bottom. */
+/** Radio page: favourites, web radio search (radio-browser.info), recently played, DAB+ stations of the USB stick, player bar at the bottom. */
 public final class WebRadioActivity extends Activity {
     private static final int TAB_FAVORITES = 0;
     private static final int TAB_SEARCH = 1;
     private static final int TAB_RECENT = 2;
+    private static final int TAB_DAB = 3;
     private static final int COLUMNS = 4;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
-    private final TextView[] tabs = new TextView[3];
+    private final TextView[] tabs = new TextView[4];
+    private TextView dabStatus;
+    private TextView dabScanChip;
+    private int shownScanVersion;
     private LinearLayout content;
     private LinearLayout searchBar;
     private EditText searchInput;
@@ -70,10 +74,10 @@ public final class WebRadioActivity extends Activity {
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = label("WEBRADIO", 22, GlassSkin.TEXT, true);
+        TextView title = label("RADIO", 22, GlassSkin.TEXT, true);
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
-        String[] names = {"Favoriten", "Suche", "Zuletzt"};
-        for (int i = 0; i < 3; i++) {
+        String[] names = {"Favoriten", "Suche", "Zuletzt", "DAB+"};
+        for (int i = 0; i < names.length; i++) {
             final int index = i;
             tabs[i] = chip(names[i], v -> selectTab(index));
             top.addView(tabs[i], chipParams());
@@ -116,7 +120,8 @@ public final class WebRadioActivity extends Activity {
 
         root.addView(buildPlayerBar(), new LinearLayout.LayoutParams(-1, dp(76)));
         setContentView(root);
-        selectTab(WebRadioStore.favorites(this).isEmpty() ? TAB_SEARCH : TAB_FAVORITES);
+        if (getIntent().getBooleanExtra("dab", false)) selectTab(TAB_DAB);
+        else selectTab(WebRadioStore.favorites(this).isEmpty() ? TAB_SEARCH : TAB_FAVORITES);
     }
 
     @Override protected void onResume() {
@@ -148,9 +153,15 @@ public final class WebRadioActivity extends Activity {
 
     private void showList() {
         content.removeAllViews();
+        dabStatus = null;
+        dabScanChip = null;
+        if (tab == TAB_DAB) addDabHeader();
         List<WebStation> list;
         String empty;
-        if (tab == TAB_FAVORITES) {
+        if (tab == TAB_DAB) {
+            list = DabStore.stations(this);
+            empty = "Noch keine DAB+-Sender.\nStick einstecken und „Sendersuche“ antippen.";
+        } else if (tab == TAB_FAVORITES) {
             list = WebRadioStore.favorites(this);
             empty = "Noch keine Favoriten.\nUnter „Suche“ den Stern eines Senders antippen.";
         } else if (tab == TAB_RECENT) {
@@ -183,6 +194,40 @@ public final class WebRadioActivity extends Activity {
         for (int fill = list.size() % COLUMNS; fill != 0 && fill < COLUMNS; fill++) {
             row.addView(new View(this), new LinearLayout.LayoutParams(0, -1, 1f));
         }
+    }
+
+    // ---- DAB+ ----
+
+    private void addDabHeader() {
+        shownScanVersion = DabState.scanVersion();
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        dabStatus = label("", 15, GlassSkin.MUTED, false);
+        row.addView(dabStatus, new LinearLayout.LayoutParams(0, -2, 1f));
+        dabScanChip = chip("Sendersuche", v -> {
+            if (DabState.scanning()) return;
+            DabService.scan(this);
+            Toast.makeText(this, "Sendersuche läuft, das dauert etwa eine Minute", Toast.LENGTH_SHORT).show();
+        });
+        row.addView(dabScanChip, chipParams());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(46));
+        lp.bottomMargin = dp(8);
+        content.addView(row, lp);
+        updateDabHeader();
+    }
+
+    private void updateDabHeader() {
+        if (dabStatus == null) return;
+        String text;
+        if (DabState.scanning()) text = "Sendersuche läuft … " + DabState.scanPercent() + " % · " + DabState.scanFound() + " Sender";
+        else if (!DabState.status().isEmpty()) text = DabState.status();
+        else {
+            int level = DabState.level();
+            text = DabStore.stations(this).size() + " Sender" + (WebRadioState.dab() && level >= 0 ? " · Empfang " + level + "/5" : "");
+        }
+        if (!text.contentEquals(dabStatus.getText())) dabStatus.setText(text);
+        if (dabScanChip != null) dabScanChip.setAlpha(DabState.scanning() ? 0.5f : 1f);
     }
 
     private View tile(WebStation s) {
@@ -417,6 +462,9 @@ public final class WebRadioActivity extends Activity {
 
     private void refreshBar() {
         if (barName == null) return;
+        if (tab == TAB_DAB) {
+            if (DabState.scanVersion() != shownScanVersion) showList(); else updateDabHeader();
+        }
         WebStation s = WebRadioState.active() ? WebRadioState.station() : null;
         WebStation shown = s != null ? s : WebRadioStore.last(this);
         String id = shown == null ? "" : shown.id;

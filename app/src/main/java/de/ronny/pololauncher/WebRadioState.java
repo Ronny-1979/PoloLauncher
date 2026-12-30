@@ -29,6 +29,16 @@ final class WebRadioState {
     static void setTitle(String t) { title = t == null ? "" : t; }
     static void setError(String e) { error = e == null ? "" : e; }
 
+    /** True while a DAB+ station is the current source. */
+    static boolean dab() { WebStation s = station; return s != null && s.isDab(); }
+
+    /** Clears the state, but only if the given source (DAB+ or web radio) still owns it; the other service may have taken over. */
+    static void clear(boolean dabService) {
+        WebStation s = station;
+        if (s != null && s.isDab() != dabService) return;
+        clear();
+    }
+
     static void clear() {
         active = false;
         playing = false;

@@ -87,6 +87,9 @@ public final class SettingsActivity extends Activity {
             addSwitch(root, "Abend-Dimmung", MbuxTheme.eveningDim(this),
                     (button, enabled) -> MbuxTheme.setEveningDim(this, enabled));
         } else if (page.equals("Medien & CarPlay")) {
+            section(root, "DAB+");
+            addSwitch(root, "DAB+ mit eigenem Empfang (Stick)", NativeDab.enabled(this),
+                    (button, enabled) -> NativeDab.setEnabled(this, enabled));
             section(root, "DABDREAM+");
             addSwitch(root, "DABdream beim Start öffnen",
                     getSharedPreferences("cockpit_media", MODE_PRIVATE).getBoolean("dab_start_and_return", false),
@@ -119,6 +122,7 @@ public final class SettingsActivity extends Activity {
             addButton(root, "Polo-Launcher-Diagnose", () -> startActivity(new Intent(this, DiagnosticsActivity.class)));
             addButton(root, "Für Update beenden", () -> {
                 stopService(new Intent(this, WebRadioService.class));
+                stopService(new Intent(this, DabService.class));
                 stopService(new Intent(this, RangeTrackingService.class));
                 finishAffinity();
                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(

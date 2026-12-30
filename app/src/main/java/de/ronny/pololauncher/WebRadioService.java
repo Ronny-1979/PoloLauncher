@@ -54,6 +54,8 @@ public final class WebRadioService extends Service {
     /** Starts the station. A running DAB+ playback is paused first so both never play at once. */
     static void play(Context context, WebStation s) {
         if (s == null || !s.playable()) return;
+        if (s.isDab()) { DabService.play(context, s); return; }
+        if (WebRadioState.active() && WebRadioState.dab()) DabService.stop(context);
         pauseDab(context);
         start(context, ACTION_PLAY, s);
     }
@@ -66,7 +68,7 @@ public final class WebRadioService extends Service {
             WebStation s = WebRadioStore.last(context);
             if (s == null) return;
             DiagLog.add("Webradio: setze " + s.name + " nach Neustart fort");
-            start(context, ACTION_PLAY, s);
+            if (s.isDab()) DabService.play(context, s); else start(context, ACTION_PLAY, s);
         } catch (Throwable error) {
             DiagLog.add("Webradio: Fortsetzen fehlgeschlagen (" + error.getClass().getSimpleName() + ")");
         }
@@ -74,7 +76,10 @@ public final class WebRadioService extends Service {
 
     /** Pause/play of the current station; without a running station the last one (or the first favourite) starts. */
     static void toggle(Context context) {
-        if (WebRadioState.active()) { start(context, ACTION_TOGGLE, null); return; }
+        if (WebRadioState.active()) {
+            if (WebRadioState.dab()) DabService.toggle(context); else start(context, ACTION_TOGGLE, null);
+            return;
+        }
         WebStation s = WebRadioStore.last(context);
         if (s == null) {
             List<WebStation> favorites = WebRadioStore.favorites(context);
@@ -95,10 +100,11 @@ public final class WebRadioService extends Service {
 
     static void stop(Context context) {
         if (!WebRadioState.active()) return;
+        if (WebRadioState.dab()) { DabService.stop(context); return; }
         start(context, ACTION_STOP, null);
     }
 
-    private static void pauseDab(Context context) {
+    static void pauseDab(Context context) {
         try {
             if (MediaInfo.playing()) DabControls.send(context, DabControls.TOGGLE);
         } catch (Throwable ignored) { /* DAB control is best effort */ }
@@ -214,7 +220,7 @@ public final class WebRadioService extends Service {
         releasePlayer();
         abandonFocus();
         releaseWakeLock();
-        WebRadioState.clear();
+        WebRadioState.clear(false);
         MediaSession ms = session;
         session = null;
         if (ms != null) { try { ms.setActive(false); ms.release(); } catch (Throwable ignored) { /* already gone */ } }
@@ -300,7 +306,7 @@ public final class WebRadioService extends Service {
     }
 
     private void pausePlayback() {
-        WebRadioStore.setResumeWanted(this, false);
+        if (!WebRadioState.dab()) WebRadioStore.setResumeWanted(this, false);
         wantPlaying = false;
         generation++;
         releasePlayer();
@@ -309,13 +315,13 @@ public final class WebRadioService extends Service {
     }
 
     private void shutDown() {
-        WebRadioStore.setResumeWanted(this, false);
+        if (!WebRadioState.dab()) WebRadioStore.setResumeWanted(this, false);
         wantPlaying = false;
         generation++;
         releasePlayer();
         abandonFocus();
         releaseWakeLock();
-        WebRadioState.clear();
+        WebRadioState.clear(false);
         releaseSession();
         stopForeground(true);
         stopSelf();

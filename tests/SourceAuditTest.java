@@ -472,6 +472,12 @@ public final class SourceAuditTest {
                 "Web radio service runs as a media-playback foreground service");
         requires(source("WebRadioService"), "AUDIOFOCUS_LOSS", "Web radio ends when DAB+ or another app takes the audio focus");
         requires(source("WebRadioService"), "pauseDab(context)", "Starting the web radio pauses a running DAB+ playback");
+        requires(source("DabService"), "AUDIOFOCUS_LOSS", "Built-in DAB+ ends when another app takes the audio focus");
+        requires(source("DabService"), "pauseDab(context)", "Starting built-in DAB+ pauses a running DABdream+ playback");
+        requires(Files.readString(java.nio.file.Paths.get("app/src/main/AndroidManifest.xml")), ".DabService",
+                "Manifest declares the DAB+ service");
+        requires(source("WebRadioService"), "DabService.play(context, s)", "Web radio routes DAB+ stations to the DAB+ service");
+        requires(source("DabTuner"), "0x48", "DAB+ driver sends the audio on/off command");
         requires(Files.readString(java.nio.file.Paths.get("app/src/main/res/xml/network_security_config.xml")), "127.0.0.1",
                 "Network security config names the loopback address");
         requires(source("GermanyOfflineStyle"), "offline_style/",

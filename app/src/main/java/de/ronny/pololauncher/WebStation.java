@@ -17,7 +17,10 @@ final class WebStation {
         this.meta = clean(meta);
     }
 
-    boolean playable() { return url.startsWith("http://") || url.startsWith("https://"); }
+    boolean playable() { return isDab() || url.startsWith("http://") || url.startsWith("https://"); }
+
+    /** A DAB+ station of the built-in receiver (url dab://sid/cid/freqIdx). */
+    boolean isDab() { return url.startsWith("dab://"); }
 
     String toLine() { return id + "\t" + name + "\t" + url + "\t" + favicon + "\t" + meta; }
 

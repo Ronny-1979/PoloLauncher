@@ -14,7 +14,7 @@ import java.util.Locale;
 
 /** Diagnose text: USB devices at the radio (e.g. the DAB stick) with IDs, interfaces and endpoints – shows which chip/protocol it uses. */
 final class UsbReport {
-    private static final String ACTION_PERMISSION = "de.ronny.pololauncher.USB_PERMISSION";
+    static final String ACTION_PERMISSION = "de.ronny.pololauncher.USB_PERMISSION";
     private static boolean asked;
 
     private UsbReport() {}

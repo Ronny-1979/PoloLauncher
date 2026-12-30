@@ -184,6 +184,12 @@ public final class DiagnosticsActivity extends Activity {
                 .append("  Favoriten: ").append(WebRadioStore.favorites(this).size()).append("\n\n");
         b.append(DabInterfaceReport.build(this));
         b.append(UsbReport.build(this));
+        b.append("DAB+ eigener Empfang: ").append(NativeDab.enabled(this) ? "an" : "aus")
+                .append("  Dienst: ").append(WebRadioState.dab() ? (WebRadioState.playing() ? "spielt " : "pausiert ")
+                        + (WebRadioState.station() == null ? "" : WebRadioState.station().name) : "aus")
+                .append("  Empfang: ").append(DabState.level()).append("/5")
+                .append("  Sender: ").append(DabStore.stations(this).size())
+                .append(DabState.status().isEmpty() ? "" : "  Status: " + DabState.status()).append("\n\n");
         DabControls.Status controls = DabControls.status(this);
         b.append("DAB-Steuerung: Session=").append(controls.found)
                 .append(" Zurück=").append(controls.previous)

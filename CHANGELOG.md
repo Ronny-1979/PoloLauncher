@@ -1,5 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.5.0 / versionCode 351**. Basis v2.4.1.
+- DAB+ mit eigenem Empfang über den USB-Stick (Si4684, Eonon A503), ohne DABdream+: Sendersuche, Sender in der Favoritenliste zusammen mit den Webradios, Kachel, Lenkradtasten, Radiotext und Bilder. Einstellung „DAB+ mit eigenem Empfang (Stick)“ unter Medien & CarPlay (aus = wie bisher DABdream+).
+- Radio-Seite heißt jetzt „RADIO“ und hat den Tab „DAB+“. Protokoll nach DABplay+ (MIT), siehe THIRD_PARTY.md.
+- Nicht am Radio getestet: Treiber nur gegen ein simuliertes Modul geprüft.
+
 - Version: **2.4.1 / versionCode 350**. Basis v2.4.0.
 - Diagnose: Abschnitt „USB-Geräte“ (Vendor-/Product-ID, Interfaces, Endpunkte des DAB-Sticks) als Vorbereitung für natives DAB+.
 

@@ -42,6 +42,26 @@ final class WebRadioStore {
 
     static synchronized WebStation last(Context c) { return WebStation.fromLine(prefs(c).getString("last", "")); }
 
+    /** Updates stored copies (favourites, recents, last) of stations that appear in the fresh list, e.g. after a DAB+ scan. */
+    static synchronized void refresh(Context c, List<WebStation> fresh) {
+        SharedPreferences.Editor edit = prefs(c).edit();
+        for (String key : new String[]{"favorites", "recents"}) {
+            List<WebStation> list = WebStationList.parse(prefs(c).getString(key, ""));
+            boolean changed = false;
+            for (int i = 0; i < list.size(); i++) {
+                int at = WebStationList.indexOf(fresh, list.get(i).id);
+                if (at >= 0 && !fresh.get(at).toLine().equals(list.get(i).toLine())) { list.set(i, fresh.get(at)); changed = true; }
+            }
+            if (changed) edit.putString(key, WebStationList.serialize(list));
+        }
+        WebStation last = WebStation.fromLine(prefs(c).getString("last", ""));
+        if (last != null) {
+            int at = WebStationList.indexOf(fresh, last.id);
+            if (at >= 0) edit.putString("last", fresh.get(at).toLine());
+        }
+        edit.apply();
+    }
+
     /** Next or previous favourite after the given station; null without favourites. */
     static WebStation neighbourFavorite(Context c, String currentId, int delta) {
         return WebStationList.neighbour(favorites(c), currentId, delta);

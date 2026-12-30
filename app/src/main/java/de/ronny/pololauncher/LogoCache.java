@@ -86,13 +86,15 @@ final class LogoCache {
                     if (custom.isFile()) bitmap = BitmapFactory.decodeFile(custom.getAbsolutePath());
                     if (bitmap == null && file.isFile()) bitmap = BitmapFactory.decodeFile(file.getAbsolutePath());
                     if (bitmap == null) {
-                        if (!station.favicon.isEmpty()) {
+                        if (station.isDab()) {
+                            // DAB+ stations have no web address: only an own logo from the gallery
+                        } else if (!station.favicon.isEmpty()) {
                             try { bitmap = download(station.favicon); }
                             catch (Throwable error) {
                                 DiagLog.add("Webradio: Logo " + station.name + " nicht geladen (" + error.getClass().getSimpleName() + ": " + error.getMessage() + ")");
                             }
                         }
-                        if (bitmap == null) bitmap = fallbackIcon(station);
+                        if (bitmap == null && !station.isDab()) bitmap = fallbackIcon(station);
                         if (bitmap != null) {
                             dir.mkdirs();
                             try (FileOutputStream out = new FileOutputStream(file)) { bitmap.compress(Bitmap.CompressFormat.PNG, 90, out); }
