@@ -1,7 +1,6 @@
 package de.ronny.pololauncher;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -30,6 +29,15 @@ final class RadioFavoritesDialog {
         shell.setOrientation(LinearLayout.VERTICAL);
         shell.setPadding(px(d, 18), px(d, 14), px(d, 18), px(d, 14));
         shell.setBackground(GlassSkin.panel(a, false));
+        // Hintergrund in der Farbe des laufenden Senders (wie die Medien-Kachel).
+        WebStation playing = WebRadioState.station();
+        Bitmap playingLogo = playing == null ? null : LogoCache.peek(playing);
+        if (playingLogo != null && !playingLogo.isRecycled()) {
+            try {
+                int tint = MbuxTheme.dominantColor(playingLogo);
+                if (tint != 0) shell.setBackground(MbuxTheme.coverTint(a, tint, 22));
+            } catch (RuntimeException ignored) { /* keep the normal panel */ }
+        }
         View.OnClickListener closer = v -> PopupAnim.closeDialog(dialog, shell, source);
 
         TextView title = text(a, "Webradio · Favoriten", 19, GlassSkin.TEXT, Typeface.BOLD);
@@ -69,18 +77,11 @@ final class RadioFavoritesDialog {
         ScrollView scroll = new ScrollView(a);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.addView(grid, new FrameLayout.LayoutParams(-1, -2));
-        shell.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
-
-        TextView all = text(a, "Alle Sender …", 15, GlassSkin.TEXT, Typeface.BOLD);
-        all.setGravity(Gravity.CENTER);
-        all.setBackground(GlassSkin.touch(a, false));
-        all.setOnClickListener(v -> {
-            a.startActivity(new Intent(a, WebRadioActivity.class));
-            dialog.dismiss();
-        });
-        LinearLayout.LayoutParams allLp = new LinearLayout.LayoutParams(-1, px(d, 44));
-        allLp.topMargin = px(d, 12);
-        shell.addView(all, allLp);
+        // Passt alles auf den Bildschirm, wird das Popup so hoch wie nötig; sonst scrollt die Liste.
+        int rows = Math.max(1, (favorites.size() + COLUMNS - 1) / COLUMNS);
+        int wanted = px(d, 112) * rows;
+        int available = a.getResources().getDisplayMetrics().heightPixels - px(d, 40) - px(d, 90);
+        shell.addView(scroll, new LinearLayout.LayoutParams(-1, favorites.isEmpty() ? -2 : Math.min(wanted, available)));
 
         // Ein Tipp auf den Rahmen oder daneben schließt das Popup; die Sender wählen und schließen.
         shell.setOnClickListener(closer);
@@ -95,8 +96,7 @@ final class RadioFavoritesDialog {
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            int height = Math.min(px(d, 420), a.getResources().getDisplayMetrics().heightPixels - px(d, 40));
-            window.setLayout(px(d, 560), Math.min(height, px(d, 120) + px(d, 112) * Math.max(1, (favorites.size() + COLUMNS - 1) / COLUMNS)));
+            window.setLayout(px(d, 560), -2);
         }
     }
 

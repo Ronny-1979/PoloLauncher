@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.3.1 / versionCode 347**. Basis v2.3.0.
+- Favoriten-Popup: „Alle Sender …“ entfernt; bei vielen Favoriten scrollt die Liste. Der Hintergrund übernimmt die Farbe des laufenden Senders (aus dem Logo, wie die Medien-Kachel).
+
 - Version: **2.3.0 / versionCode 346**. Basis v2.2.0.
 - Medien-Kachel: Bei laufendem Webradio öffnet ein Tipp ein Favoriten-Popup (wächst aus der Kachel, Sender antippen = abspielen und schließen, „Alle Sender …“ öffnet die Webradio-Seite). Bei DAB+ weiter DABdream+.
 - Webradio-Seite: Ein Sender aus dem Reiter „Favoriten“ schließt die Seite.
