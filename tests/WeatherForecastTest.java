@@ -29,11 +29,6 @@ public final class WeatherForecastTest {
         check("--".equals(WeatherForecast.dayLabel("kaputt")), "Malformed date is safe");
         check(!new WeatherForecast(0, 0, 1, 10, 0, true, Double.NaN, Double.NaN, -1, "", "",
                 new WeatherForecast.Day[0]).usable(), "Missing forecast days rejected");
-        check(WeatherForecast.currentCodeChecked(61, 0.0) == 3, "rain code without precipitation -> cloudy");
-        check(WeatherForecast.currentCodeChecked(80, 0.05) == 3, "showers below 0.1 mm -> cloudy");
-        check(WeatherForecast.currentCodeChecked(61, 0.4) == 61, "real rain stays");
-        check(WeatherForecast.currentCodeChecked(61, Double.NaN) == 61, "unknown precipitation keeps code");
-        check(WeatherForecast.currentCodeChecked(71, 0.0) == 71 && WeatherForecast.currentCodeChecked(95, 0.0) == 95, "snow/thunder untouched");
         WeatherForecast.Day[] weekDays = new WeatherForecast.Day[7];
         for (int i = 0; i < 7; i++) weekDays[i] = new WeatherForecast.Day("2026-09-" + (24 + i), 0, 10, 5, 30);
         WeatherForecast withWeek = new WeatherForecast(50.83, 12.92, 1L, 14, 2, true, 16, 8, 40, "", "", days, weekDays);
