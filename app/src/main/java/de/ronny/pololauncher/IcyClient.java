@@ -22,8 +22,17 @@ final class IcyClient {
 
     private IcyClient() {}
 
-    /** Title of the stream or null (no metadata). Throws IOException on connection problems. */
-    static String fetchTitle(String address) throws IOException {
+    /** An open stream connection positioned at the first audio byte. */
+    static final class Stream implements java.io.Closeable {
+        final Socket socket;
+        final InputStream in;
+        final int metaInt;
+        Stream(Socket socket, InputStream in, int metaInt) { this.socket = socket; this.in = in; this.metaInt = metaInt; }
+        @Override public void close() { try { socket.close(); } catch (IOException ignored) { /* closed */ } }
+    }
+
+    /** Opens the stream (follows redirects). The caller closes it. */
+    static Stream open(String address, int readTimeoutMs) throws IOException {
         String current = address;
         for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
             URI uri = URI.create(current);
@@ -31,9 +40,11 @@ final class IcyClient {
             int port = uri.getPort() > 0 ? uri.getPort() : tls ? 443 : 80;
             String path = (uri.getRawPath() == null || uri.getRawPath().isEmpty() ? "/" : uri.getRawPath())
                     + (uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery());
-            try (Socket socket = tls ? SSLSocketFactory.getDefault().createSocket() : new Socket()) {
+            Socket socket = tls ? SSLSocketFactory.getDefault().createSocket() : new Socket();
+            boolean keep = false;
+            try {
                 socket.connect(new InetSocketAddress(uri.getHost(), port), 6_000);
-                socket.setSoTimeout(8_000);
+                socket.setSoTimeout(readTimeoutMs);
                 if (tls) ((javax.net.ssl.SSLSocket) socket).startHandshake();
                 OutputStream out = socket.getOutputStream();
                 String request = "GET " + path + " HTTP/1.0\r\nHost: " + uri.getHost()
@@ -56,12 +67,31 @@ final class IcyClient {
                     continue;
                 }
                 if (code != 200) throw new IOException("Stream HTTP " + code);
-                int metaInt = IcyMetadata.parseMetaInt(headers);
-                if (metaInt <= 0) return null;
-                return IcyMetadata.readTitle(in, metaInt);
+                keep = true;
+                return new Stream(socket, in, IcyMetadata.parseMetaInt(headers));
+            } finally {
+                if (!keep) try { socket.close(); } catch (IOException ignored) { /* closed */ }
             }
         }
         throw new IOException("Zu viele Weiterleitungen");
+    }
+
+    interface TitleSink { void title(String title); }
+
+    /**
+     * Stays connected and reports every new title until {@code stop} is true or the connection ends (IOException).
+     * Returns false if the stream carries no metadata at all.
+     */
+    static boolean watch(String address, TitleSink sink, java.util.function.BooleanSupplier stop) throws IOException {
+        try (Stream stream = open(address, 15_000)) {
+            if (stream.metaInt <= 0) return false;
+            String last = null;
+            while (!stop.getAsBoolean()) {
+                String title = IcyMetadata.readTitle(stream.in, stream.metaInt);
+                if (title != null && !title.equals(last)) { last = title; sink.title(title); }
+            }
+            return true;
+        }
     }
 
     private static String readLine(InputStream in) throws IOException {

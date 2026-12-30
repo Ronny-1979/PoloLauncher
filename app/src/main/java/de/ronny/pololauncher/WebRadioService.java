@@ -31,7 +31,6 @@ public final class WebRadioService extends Service {
     private static final String ACTION_NEXT = "de.ronny.pololauncher.WEB_NEXT";
     private static final String ACTION_PREVIOUS = "de.ronny.pololauncher.WEB_PREVIOUS";
     private static final String EXTRA_STATION = "station";
-    private static final long ICY_INTERVAL_MS = 20_000L;
     private static final int MAX_RETRIES = 3;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -297,27 +296,28 @@ public final class WebRadioService extends Service {
 
     // ---- Titel aus dem ICY-Datenstrom ----
 
+    /** Stays connected to the stream's metadata (reconnects on errors) and shows every new title. */
     private void startIcyPolling(WebStation s, int gen) {
         Thread t = new Thread(() -> {
-            boolean loggedIcy = false;
+            boolean loggedStart = false;
             while (gen == generation) {
-                String title = null;
                 try {
-                    title = IcyClient.fetchTitle(s.url);
-                    if (!loggedIcy) { loggedIcy = true; DiagLog.add("Webradio: Titeldaten " + (title == null ? "nicht vorhanden" : "ok: " + title)); }
-                } catch (Throwable error) {
-                    if (!loggedIcy) { loggedIcy = true; DiagLog.add("Webradio: Titelabruf fehlgeschlagen (" + error.getClass().getSimpleName() + ": " + error.getMessage() + ")"); }
-                }
-                if (gen != generation) return;
-                final String shown = title;
-                handler.post(() -> {
-                    if (gen != generation) return;
-                    if (shown != null && !shown.equals(WebRadioState.title())) {
-                        WebRadioState.setTitle(shown);
-                        updateNotification();
+                    boolean has = IcyClient.watch(s.url, title -> {
+                        DiagLog.add("Webradio: Titel: " + title);
+                        handler.post(() -> {
+                            if (gen != generation) return;
+                            WebRadioState.setTitle(title);
+                            updateNotification();
+                        });
+                    }, () -> gen != generation);
+                    if (!has) {
+                        DiagLog.add("Webradio: Sender liefert keine Titeldaten");
+                        return;
                     }
-                });
-                try { Thread.sleep(ICY_INTERVAL_MS); } catch (InterruptedException e) { return; }
+                } catch (Throwable error) {
+                    if (!loggedStart) { loggedStart = true; DiagLog.add("Webradio: Titelabruf unterbrochen (" + error.getClass().getSimpleName() + ": " + error.getMessage() + ")"); }
+                }
+                try { Thread.sleep(5_000L); } catch (InterruptedException e) { return; }
             }
         }, "WebRadio-Icy");
         t.setDaemon(true);

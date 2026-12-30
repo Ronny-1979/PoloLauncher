@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.1.1 / versionCode 342**. Basis v2.1.0.
+- Webradio: Der Radiotext (Interpret/Titel) wird über eine dauerhaft offene Verbindung gelesen und wechselt mit jedem neuen Lied (vorher nur alle 20 s der erste Block, oft nur der Sendername). Jeder Titel steht in der Diagnose. Zusätzlicher Datenverbrauch: etwa so viel wie der Stream selbst.
+
 - Version: **2.1.0 / versionCode 341**. Basis v2.0.2.
 - Webradio: Radiotext (Titel und Interpret) wird jetzt über eine eigene Verbindung gelesen, die auch ICY-Sender und Weiterleitungen sicher versteht; die Kachel zeigt Titel und Interpret getrennt.
 - Webradio: Senderlogos folgen jetzt Weiterleitungen (auch zwischen http und https) und sehen wie ein Browser aus; Fehler beim Laden stehen in der Diagnose.
