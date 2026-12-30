@@ -3,6 +3,7 @@ package de.ronny.pololauncher;
 import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
@@ -189,6 +190,7 @@ public final class WebRadioActivity extends Activity {
         boolean current = s.id.equals(barStationId);
         cell.setBackground(GlassSkin.touch(this, current));
         cell.setOnClickListener(v -> { WebRadioService.play(this, s); barStationId = s.id; refreshBar(); });
+        cell.setOnLongClickListener(v -> { askLogo(s); return true; });
         Fx.press(cell);
 
         LinearLayout column = new LinearLayout(this);
@@ -240,6 +242,56 @@ public final class WebRadioActivity extends Activity {
             initials.setVisibility(View.GONE);
         });
         return box;
+    }
+
+    // ---- Eigenes Logo aus der Galerie ----
+
+    private static final int REQUEST_LOGO = 4311;
+    private WebStation logoStation;
+
+    private void askLogo(WebStation s) {
+        logoStation = s;
+        boolean has = LogoCache.hasCustom(this, s);
+        android.app.AlertDialog.Builder b = GlassSkin.dialog(this).setTitle(s.name)
+                .setItems(has ? new String[]{"Logo aus Galerie wählen", "Eigenes Logo entfernen"} : new String[]{"Logo aus Galerie wählen"},
+                        (d, which) -> {
+                            if (which == 0) {
+                                try {
+                                    startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*")
+                                            .addCategory(Intent.CATEGORY_OPENABLE), REQUEST_LOGO);
+                                } catch (Throwable error) {
+                                    Toast.makeText(this, "Keine Galerie gefunden", Toast.LENGTH_SHORT).show();
+                                }
+                            } else {
+                                LogoCache.removeCustom(this, s);
+                                logoChanged();
+                            }
+                        })
+                .setNegativeButton("Abbrechen", null);
+        b.show();
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_LOGO || resultCode != RESULT_OK || data == null || data.getData() == null || logoStation == null) return;
+        final WebStation s = logoStation;
+        final android.net.Uri uri = data.getData();
+        try {
+            worker.execute(() -> {
+                boolean ok = LogoCache.setCustom(getApplicationContext(), s, uri);
+                handler.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (ok) logoChanged(); else Toast.makeText(this, "Bild nicht lesbar", Toast.LENGTH_SHORT).show();
+                });
+            });
+        } catch (Throwable stopped) { /* activity is closing */ }
+    }
+
+    private void logoChanged() {
+        barStationId = "-";
+        shownHighlightId = "-";
+        showList();
+        refreshBar();
     }
 
     // ---- Suche ----

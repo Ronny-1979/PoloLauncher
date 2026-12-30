@@ -28,6 +28,45 @@ final class LogoCache {
 
     private LogoCache() {}
 
+    private static File customFile(Context context, WebStation station) {
+        return new File(new File(context.getFilesDir(), "radio_logos_custom"), station.id.replaceAll("[^A-Za-z0-9_-]", "_") + ".png");
+    }
+
+    static boolean hasCustom(Context context, WebStation station) {
+        return station != null && customFile(context, station).isFile();
+    }
+
+    /** Own logo chosen from the gallery: decoded, scaled to 128 px and stored permanently. Not for the UI thread. */
+    static boolean setCustom(Context context, WebStation station, android.net.Uri uri) {
+        try {
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            try (InputStream in = context.getContentResolver().openInputStream(uri)) { BitmapFactory.decodeStream(in, null, bounds); }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return false;
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inSampleSize = Math.max(1, Math.max(bounds.outWidth, bounds.outHeight) / (SIZE * 2));
+            Bitmap raw;
+            try (InputStream in = context.getContentResolver().openInputStream(uri)) { raw = BitmapFactory.decodeStream(in, null, options); }
+            if (raw == null) return false;
+            float scale = Math.min(1f, (float) SIZE / Math.max(raw.getWidth(), raw.getHeight()));
+            Bitmap logo = scale >= 1f ? raw : Bitmap.createScaledBitmap(raw, Math.max(1, Math.round(raw.getWidth() * scale)),
+                    Math.max(1, Math.round(raw.getHeight() * scale)), true);
+            File file = customFile(context, station);
+            file.getParentFile().mkdirs();
+            try (FileOutputStream out = new FileOutputStream(file)) { logo.compress(Bitmap.CompressFormat.PNG, 95, out); }
+            MEMORY.put(station.id, logo);
+            return true;
+        } catch (Throwable error) {
+            DiagLog.add("Webradio: eigenes Logo nicht übernommen (" + error.getClass().getSimpleName() + ")");
+            return false;
+        }
+    }
+
+    static void removeCustom(Context context, WebStation station) {
+        customFile(context, station).delete();
+        MEMORY.remove(station.id);
+    }
+
     static Bitmap peek(WebStation station) {
         return station == null ? null : MEMORY.get(station.id);
     }
@@ -43,7 +82,9 @@ final class LogoCache {
             POOL.execute(() -> {
                 Bitmap bitmap = null;
                 try {
-                    if (file.isFile()) bitmap = BitmapFactory.decodeFile(file.getAbsolutePath());
+                    File custom = customFile(context, station);
+                    if (custom.isFile()) bitmap = BitmapFactory.decodeFile(custom.getAbsolutePath());
+                    if (bitmap == null && file.isFile()) bitmap = BitmapFactory.decodeFile(file.getAbsolutePath());
                     if (bitmap == null) {
                         if (!station.favicon.isEmpty()) {
                             try { bitmap = download(station.favicon); }

@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.1.3 / versionCode 344**. Basis v2.1.2.
+- Webradio: Sender lange drücken → „Logo aus Galerie wählen“ (oder „Eigenes Logo entfernen“). Eigene Logos bleiben dauerhaft gespeichert und haben Vorrang.
+
 - Version: **2.1.2 / versionCode 343**. Basis v2.1.1.
 - Webradio-Suche: Tastatur ohne Vollbild-Eingabe; „Suchen“ startet die Suche und schließt die Tastatur, die Treffer sind sofort sichtbar.
 - Webradio-Logos: Hat der Sender im Verzeichnis kein (lesbares) Logo, wird das Symbol der Sender-Webseite verwendet; in der Player-Leiste erscheinen sonst die Anfangsbuchstaben.
