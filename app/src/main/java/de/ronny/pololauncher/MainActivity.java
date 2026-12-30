@@ -3239,7 +3239,10 @@ public final class MainActivity extends Activity {
         super.onPause();
     }
 
+    private static boolean webRadioResumeChecked;
+
     @Override protected void onStart() {
+        if (!webRadioResumeChecked) { webRadioResumeChecked = true; WebRadioService.resumeIfWanted(this); }
         super.onStart();
         MapFollowDiagnostics.event("Hauptseite onStart");
         mapActivityStarted = true;

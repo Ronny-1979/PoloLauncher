@@ -31,7 +31,7 @@ public final class WebRadioService extends Service {
     private static final String ACTION_NEXT = "de.ronny.pololauncher.WEB_NEXT";
     private static final String ACTION_PREVIOUS = "de.ronny.pololauncher.WEB_PREVIOUS";
     private static final String EXTRA_STATION = "station";
-    private static final int MAX_RETRIES = 3;
+    private static final int MAX_RETRIES = 8;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private MediaPlayer player;
@@ -51,6 +51,20 @@ public final class WebRadioService extends Service {
         if (s == null || !s.playable()) return;
         pauseDab(context);
         start(context, ACTION_PLAY, s);
+    }
+
+    /** After a restart/boot: continues the last station if it was playing and nothing else is playing now. */
+    static void resumeIfWanted(Context context) {
+        try {
+            if (!WebRadioStore.resumeWanted(context) || WebRadioState.active()) return;
+            if (DabControls.status(context).playing) return;
+            WebStation s = WebRadioStore.last(context);
+            if (s == null) return;
+            DiagLog.add("Webradio: setze " + s.name + " nach Neustart fort");
+            start(context, ACTION_PLAY, s);
+        } catch (Throwable error) {
+            DiagLog.add("Webradio: Fortsetzen fehlgeschlagen (" + error.getClass().getSimpleName() + ")");
+        }
     }
 
     /** Pause/play of the current station; without a running station the last one (or the first favourite) starts. */
@@ -155,6 +169,7 @@ public final class WebRadioService extends Service {
         WebRadioState.setTitle("");
         WebRadioState.set(s, true, false, true);
         WebRadioStore.markPlayed(this, s);
+        WebRadioStore.setResumeWanted(this, true);
         if (!requestFocus()) {
             fail("Audio nicht verfügbar");
             return;
@@ -200,7 +215,7 @@ public final class WebRadioService extends Service {
             WebRadioState.set(station, true, false, true);
             final WebStation again = station;
             final int gen = generation;
-            handler.postDelayed(() -> { if (gen == generation && wantPlaying) startStationKeepRetries(again); }, 2_000L * retries);
+            handler.postDelayed(() -> { if (gen == generation && wantPlaying) startStationKeepRetries(again); }, Math.min(10_000L, 2_000L * retries));
         } else {
             fail("Sender nicht erreichbar");
         }
@@ -222,6 +237,7 @@ public final class WebRadioService extends Service {
     }
 
     private void pausePlayback() {
+        WebRadioStore.setResumeWanted(this, false);
         wantPlaying = false;
         generation++;
         releasePlayer();
@@ -230,6 +246,7 @@ public final class WebRadioService extends Service {
     }
 
     private void shutDown() {
+        WebRadioStore.setResumeWanted(this, false);
         wantPlaying = false;
         generation++;
         releasePlayer();

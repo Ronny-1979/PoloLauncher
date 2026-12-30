@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.2.0 / versionCode 345**. Basis v2.1.3.
+- Webradio läuft nach Neustart/Standby des Radios weiter, wenn es vorher lief (nicht, wenn es pausiert/beendet wurde oder DAB+ übernommen hat). Start über Boot-Empfänger und beim ersten Öffnen des Launchers; Wiederverbindung bis zu 8 Versuche (Netz kann beim Start noch fehlen).
+
 - Version: **2.1.3 / versionCode 344**. Basis v2.1.2.
 - Webradio: Sender lange drücken → „Logo aus Galerie wählen“ (oder „Eigenes Logo entfernen“). Eigene Logos bleiben dauerhaft gespeichert und haben Vorrang.
 

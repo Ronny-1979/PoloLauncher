@@ -35,6 +35,11 @@ final class WebRadioStore {
         prefs(c).edit().putString("recents", WebStationList.serialize(list)).putString("last", s.toLine()).apply();
     }
 
+    /** True while the web radio should continue after a restart (it was playing and not stopped by the user or taken over by DAB+). */
+    static boolean resumeWanted(Context c) { return prefs(c).getBoolean("resume", false); }
+
+    static void setResumeWanted(Context c, boolean wanted) { prefs(c).edit().putBoolean("resume", wanted).apply(); }
+
     static synchronized WebStation last(Context c) { return WebStation.fromLine(prefs(c).getString("last", "")); }
 
     /** Next or previous favourite after the given station; null without favourites. */
