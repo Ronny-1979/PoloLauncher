@@ -87,7 +87,7 @@ final class LogoCache {
                     if (bitmap == null && file.isFile()) bitmap = BitmapFactory.decodeFile(file.getAbsolutePath());
                     if (bitmap == null) {
                         if (station.isDab()) {
-                            // DAB+ stations have no web address: only an own logo from the gallery
+                            bitmap = dabLogo(dir, station);
                         } else if (!station.favicon.isEmpty()) {
                             try { bitmap = download(station.favicon); }
                             catch (Throwable error) {
@@ -112,6 +112,36 @@ final class LogoCache {
         } catch (Throwable stopped) {
             DiagLog.add("Webradio: Logo nicht geladen (" + stopped.getClass().getSimpleName() + ")");
         }
+    }
+
+    private static final long NO_LOGO_RETRY_MS = 3L * 24 * 60 * 60 * 1000;
+
+    /**
+     * Logo of a DAB+ station: looks the name up in the web radio directory and takes the logo of the matching entry.
+     * Without a match the lookup is not repeated for three days; without internet it is simply tried again later.
+     */
+    private static Bitmap dabLogo(File dir, WebStation station) {
+        File none = new File(dir, station.id.replaceAll("[^A-Za-z0-9_-]", "_") + ".none");
+        if (none.isFile() && System.currentTimeMillis() - none.lastModified() < NO_LOGO_RETRY_MS) return null;
+        try {
+            RadioBrowserClient client = new RadioBrowserClient();
+            WebStation match = DabLogoMatch.best(station.name, client.search(station.name, true));
+            if (match == null) match = DabLogoMatch.best(station.name, client.search(station.name, false));
+            if (match != null) {
+                try {
+                    Bitmap logo = download(match.favicon);
+                    if (logo != null) return logo;
+                } catch (Throwable error) {
+                    DiagLog.add("DAB: Logo " + station.name + " nicht geladen (" + error.getClass().getSimpleName() + ")");
+                    return null;
+                }
+            }
+            dir.mkdirs();
+            try { none.createNewFile(); none.setLastModified(System.currentTimeMillis()); } catch (java.io.IOException ignored) { /* retry next time */ }
+        } catch (java.io.IOException offline) {
+            /* no internet right now */
+        }
+        return null;
     }
 
     /** Site icon of the stream's domain (e.g. sunshine-live.de) when the directory has no usable logo; tiny default icons are rejected. */

@@ -339,6 +339,7 @@ public final class DabService extends Service {
                 if (now - lastScanNotification > 1000L) { lastScanNotification = now; handler.post(this::updateNotification); }
             }, 300_000L);
             DabStore.saveScan(this, found);
+            for (WebStation st : DabStore.stations(this)) LogoCache.load(getApplicationContext(), st, bitmap -> { });
             DabState.setStatus(found.isEmpty() ? "Keine Sender gefunden – Antenne prüfen" : "");
             DiagLog.add("DAB: Suchlauf beendet, " + found.size() + " Sender");
             ok = true;
