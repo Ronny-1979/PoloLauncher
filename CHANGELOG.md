@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.6.3 / versionCode 357**. Basis v2.6.2.
+- Der Launcher steht in Androids Auswahl „USB-Gerät geöffnet mit“ für den DAB+-Stick; mit „Immer“ entfällt die Frage nach dem Neustart.
+
 - Version: **2.6.2 / versionCode 356**. Basis v2.6.1.
 - Langer Druck auf das Bild der Medien-Kachel speichert es als Logo des laufenden Senders.
 
