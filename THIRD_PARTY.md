@@ -1,7 +1,7 @@
 # Fremdcode
 
 **DAB+-Empfang (Si4684-Stick)**: Protokoll und Ablauf nach dem Projekt DABplay+ von jvspier
-(https://github.com/jvspier/dabplayplus), in Java neu geschrieben (`DabFrames`, `DabTuner`, `DabText`, `DabEntry`).
+(https://github.com/jvspier/dabplayplus), in Java neu geschrieben (`DabFrames`, `DabTuner`, `DabText`, `DabEntry`) sowie C100/DTR-100-Treiber und Decoder (`DabC100*`, `DabRs`, `DabSuperframe`, `DabFic`, `DabPad`).
 
 MIT License
 

@@ -15,7 +15,7 @@ import java.util.function.BooleanSupplier;
  * second thread). Protocol and sequences are those documented by the DABplay+ project (MIT, docs/protocol-si4684.md).
  * Plain Java without Android types, so the JVM tests can drive it with a simulated module.
  */
-final class DabTuner {
+final class DabTuner extends DabReceiver {
     static final int VID = 0x1A86;
     static final int PID = 0x5537;
     static final int EP_COMMANDS = 0x01;
@@ -37,6 +37,10 @@ final class DabTuner {
         default void onServiceNotFound() {}
         default void onText(String text) {}
         default void onSlide(byte[] bytes) {}
+        /** One AAC access unit with its AudioSpecificConfig (sticks that deliver the raw broadcast). */
+        default void onAac(byte[] asc, byte[] accessUnit, int outputRate) {}
+        /** Audio that was lost on air: play this many milliseconds of silence to keep time. */
+        default void onSilence(int ms) {}
     }
 
     interface ScanProgress { void onProgress(int percent, int found); }

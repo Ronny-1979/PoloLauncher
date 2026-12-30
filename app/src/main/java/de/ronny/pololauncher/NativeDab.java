@@ -10,9 +10,9 @@ final class NativeDab {
         return c.getSharedPreferences("cockpit_media", Context.MODE_PRIVATE).getBoolean("native_dab", true);
     }
 
-    /** Native DAB+ is used only when the setting is on and the matching stick is plugged in; otherwise DABdream+. */
+    /** Native DAB+ is used whenever the setting is on (the stick is looked for when playing). */
     static boolean active(Context c) {
-        return enabled(c) && DabUsb.find(c) != null;
+        return enabled(c);
     }
 
     static void setEnabled(Context c, boolean on) {

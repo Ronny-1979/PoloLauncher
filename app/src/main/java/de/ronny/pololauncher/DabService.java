@@ -51,7 +51,7 @@ public final class DabService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService exec = Executors.newSingleThreadExecutor();
     private final Object tunerLock = new Object();
-    private DabTuner tuner;
+    private DabReceiver tuner;
     private DabUsb.Opened opened;
     private DabAudio audio = new DabAudio();
     private AudioManager audioManager;
@@ -192,7 +192,7 @@ public final class DabService extends Service {
         if (!ensureTuner(gen)) return;
         if (gen != generation) return;
         audioOn = true;
-        DabTuner t;
+        DabReceiver t;
         synchronized (tunerLock) { t = tuner; }
         if (t == null) return;
         try { t.play(entry, true); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
@@ -212,10 +212,12 @@ public final class DabService extends Service {
             return false;
         }
         DabUsb.Opened o = null;
-        DabTuner t = null;
+        DabReceiver t = null;
         try {
             o = DabUsb.open(this, device);
-            t = DabTuner.open(o, listener, DiagLog::add, () -> Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO));
+            Runnable audioPriority = () -> Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO);
+            t = DabUsb.isC100(device) ? DabC100Tuner.open(o, listener, DiagLog::add, audioPriority)
+                    : DabTuner.open(o, listener, DiagLog::add, audioPriority);
             DiagLog.add("DAB: " + t.description());
             synchronized (tunerLock) { tuner = t; opened = o; }
             return true;
@@ -230,7 +232,7 @@ public final class DabService extends Service {
     }
 
     private void closeTuner() {
-        DabTuner t;
+        DabReceiver t;
         DabUsb.Opened o;
         synchronized (tunerLock) { t = tuner; o = opened; tuner = null; opened = null; }
         if (t != null) t.close();
@@ -238,7 +240,7 @@ public final class DabService extends Service {
     }
 
     private void closeTunerAsync() {
-        final DabTuner t;
+        final DabReceiver t;
         final DabUsb.Opened o;
         synchronized (tunerLock) { t = tuner; o = opened; tuner = null; opened = null; }
         if (t == null && o == null) return;
@@ -275,6 +277,10 @@ public final class DabService extends Service {
         }
 
         @Override public void onSlide(byte[] bytes) { DabState.setSlide(bytes); }
+
+        @Override public void onAac(byte[] asc, byte[] accessUnit, int outputRate) { if (audioOn) audio.feedAac(asc, accessUnit, outputRate); }
+
+        @Override public void onSilence(int ms) { if (audioOn) audio.feedSilence(ms); }
     };
 
     private void pausePlayback() {
@@ -282,7 +288,7 @@ public final class DabService extends Service {
         wantPlaying = false;
         audioOn = false;
         if (resumeOwnedByDab()) WebRadioStore.setResumeWanted(this, false);
-        DabTuner t;
+        DabReceiver t;
         synchronized (tunerLock) { t = tuner; }
         if (t != null) t.stop();
         audio.release();
@@ -330,7 +336,7 @@ public final class DabService extends Service {
         boolean ok = false;
         try {
             if (!ensureTuner(generation)) { DabState.setStatus(WebRadioState.error().isEmpty() ? "DAB+-Stick nicht erreichbar" : WebRadioState.error()); return; }
-            DabTuner t;
+            DabReceiver t;
             synchronized (tunerLock) { t = tuner; }
             if (t == null) return;
             List<DabEntry> found = t.scan((percent, count) -> {
@@ -388,7 +394,7 @@ public final class DabService extends Service {
     /** Reception for the page and the link check: a silent module is a dead link, so reconnect and resume. */
     private final Runnable watchdog = new Runnable() {
         @Override public void run() {
-            DabTuner t;
+            DabReceiver t;
             synchronized (tunerLock) { t = tuner; }
             if (t != null) DabState.setReception(t.level(), t.following());
             WebStation s = station;

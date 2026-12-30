@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** USB access to the DAB stick (Si4684 module, 1a86:5537): find, ask for permission, claim interface 0 and its bulk endpoints. */
+/** USB access to the DAB stick (C100/DTR-100 16c0:05dc or Si4684 module 1a86:5537): find, ask for permission, claim interface 0 and its bulk endpoints. */
 final class DabUsb {
     private DabUsb() {}
 
@@ -28,7 +28,25 @@ final class DabUsb {
     }
 
     static boolean matches(UsbDevice d) {
+        return isSi4684(d) || isC100(d);
+    }
+
+    static boolean isSi4684(UsbDevice d) {
         return d != null && d.getVendorId() == DabTuner.VID && d.getProductId() == DabTuner.PID;
+    }
+
+    /** wRadio C100 / DTR-100 family: 16c0:05dc is a shared V-USB id, so the bulk endpoints 0x02 and 0x82 decide. */
+    static boolean isC100(UsbDevice d) {
+        if (d == null || d.getVendorId() != DabC100Chip.VID || d.getProductId() != DabC100Chip.PID || d.getInterfaceCount() == 0) return false;
+        UsbInterface intf = d.getInterface(0);
+        boolean out = false, in = false;
+        for (int i = 0; i < intf.getEndpointCount(); i++) {
+            UsbEndpoint e = intf.getEndpoint(i);
+            if (e.getType() != UsbConstants.USB_ENDPOINT_XFER_BULK) continue;
+            if (e.getAddress() == DabC100Chip.EP_OUT) out = true;
+            if (e.getAddress() == DabC100Chip.EP_IN) in = true;
+        }
+        return out && in;
     }
 
     static boolean hasPermission(Context c, UsbDevice d) {
@@ -84,7 +102,11 @@ final class DabUsb {
             UsbEndpoint e = intf.getEndpoint(i);
             if (e.getType() == UsbConstants.USB_ENDPOINT_XFER_BULK) eps.put(e.getAddress(), e);
         }
-        if (!eps.containsKey(DabTuner.EP_COMMANDS) || !eps.containsKey(DabTuner.EP_AUDIO) || !eps.containsKey(DabTuner.EP_REPLIES))
+        boolean c100 = isC100(d);
+        boolean endpointsOk = c100
+                ? eps.containsKey(DabC100Chip.EP_OUT) && eps.containsKey(DabC100Chip.EP_IN)
+                : eps.containsKey(DabTuner.EP_COMMANDS) && eps.containsKey(DabTuner.EP_AUDIO) && eps.containsKey(DabTuner.EP_REPLIES);
+        if (!endpointsOk)
             throw new IOException("Endpunkte passen nicht (gefunden: " + eps.keySet() + ")");
         UsbDeviceConnection connection = manager.openDevice(d);
         if (connection == null) throw new IOException("USB-Gerät nicht zu öffnen");

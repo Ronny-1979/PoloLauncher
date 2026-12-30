@@ -1,5 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.6.0 / versionCode 354**. Basis v2.5.2.
+- DAB+ komplett nativ mit dem Stick im Auto (USB 16c0:05dc, C100/DTR-100): Treiber, Sendersuche, Ton und Radiotext im Launcher, kein DABdream+ als Ersatz mehr.
+- Nicht am Radio getestet: nur gegen simulierten Stick und Testdaten geprüft.
+
 - Version: **2.5.2 / versionCode 353**. Basis v2.5.1.
 - Eigener DAB+-Empfang nur, wenn der passende Stick (Si4684) erkannt wird; sonst bleibt die Kachel bei DABdream+.
 
