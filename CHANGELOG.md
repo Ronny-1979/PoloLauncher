@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.6.2 / versionCode 356**. Basis v2.6.1.
+- Langer Druck auf das Bild der Medien-Kachel speichert es als Logo des laufenden Senders.
+
 - Version: **2.6.1 / versionCode 355**. Basis v2.6.0.
 - USB-Zugriff für den Stick wird jetzt aus dem sichtbaren Launcher angefragt (vom Dienst im Hintergrund zeigte Android keinen Dialog).
 

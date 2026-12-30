@@ -835,6 +835,7 @@ public final class MainActivity extends Activity {
         dabArtwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
         dabArtwork.setVisibility(View.INVISIBLE);
         coverFrame.addView(dabArtwork, new FrameLayout.LayoutParams(-1, -1));
+        coverFrame.setOnLongClickListener(v -> saveShownArtworkAsLogo());
         LinearLayout.LayoutParams coverLp = lp(dp(72), dp(72), 0);
         coverLp.rightMargin = dp(12);
         mid.addView(coverFrame, coverLp);
@@ -906,6 +907,7 @@ public final class MainActivity extends Activity {
         dabArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
         dabArtwork.setVisibility(View.INVISIBLE);
         coverFrame.addView(dabArtwork, new FrameLayout.LayoutParams(-1, -1));
+        coverFrame.setOnLongClickListener(v -> saveShownArtworkAsLogo());
         head.addView(coverFrame, lp(dp(64), dp(64), 0));
         dabStation = label("DABdream+", 13, MbuxTheme.TEXT, Typeface.BOLD);
         dabStation.setMaxLines(3);
@@ -2575,6 +2577,20 @@ public final class MainActivity extends Activity {
     private Bitmap artworkSlide;
 
     /** Station logo of the web radio (loaded in the background), otherwise the DAB artwork. */
+    /** Long press on the cover: the shown picture becomes the logo of the playing station. */
+    private boolean saveShownArtworkAsLogo() {
+        final WebStation web = WebRadioState.active() ? WebRadioState.station() : null;
+        final Bitmap shown = lastDabArtwork;
+        if (web == null || shown == null || shown.isRecycled()) return false;
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            boolean ok = LogoCache.setCustomBitmap(app, web, shown);
+            runOnUiThread(() -> android.widget.Toast.makeText(app, ok ? "Logo gespeichert" : "Logo nicht gespeichert",
+                    android.widget.Toast.LENGTH_SHORT).show());
+        }, "logo-save").start();
+        return true;
+    }
+
     private Bitmap radioArtwork() {
         WebStation web = WebRadioState.active() ? WebRadioState.station() : null;
         if (web == null) return MediaInfo.artwork();

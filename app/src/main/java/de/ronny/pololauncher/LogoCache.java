@@ -62,6 +62,24 @@ final class LogoCache {
         }
     }
 
+    /** Picture that is currently shown (e.g. a DAB slideshow image) kept as the station's own logo. Not for the UI thread. */
+    static boolean setCustomBitmap(Context context, WebStation station, Bitmap raw) {
+        try {
+            if (raw == null || raw.isRecycled() || raw.getWidth() <= 0 || raw.getHeight() <= 0) return false;
+            float scale = Math.min(1f, (float) SIZE / Math.max(raw.getWidth(), raw.getHeight()));
+            Bitmap logo = scale >= 1f ? raw : Bitmap.createScaledBitmap(raw, Math.max(1, Math.round(raw.getWidth() * scale)),
+                    Math.max(1, Math.round(raw.getHeight() * scale)), true);
+            File file = customFile(context, station);
+            file.getParentFile().mkdirs();
+            try (FileOutputStream out = new FileOutputStream(file)) { logo.compress(Bitmap.CompressFormat.PNG, 95, out); }
+            MEMORY.put(station.id, logo);
+            return true;
+        } catch (Throwable error) {
+            DiagLog.add("Webradio: Logo nicht gespeichert (" + error.getClass().getSimpleName() + ")");
+            return false;
+        }
+    }
+
     static void removeCustom(Context context, WebStation station) {
         customFile(context, station).delete();
         MEMORY.remove(station.id);
