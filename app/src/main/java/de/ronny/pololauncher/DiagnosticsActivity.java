@@ -183,6 +183,7 @@ public final class DiagnosticsActivity extends Activity {
                 + (WebRadioState.station() == null ? "" : WebRadioState.station().name) : "aus")
                 .append("  Favoriten: ").append(WebRadioStore.favorites(this).size()).append("\n\n");
         b.append(DabInterfaceReport.build(this));
+        b.append(UsbReport.build(this));
         DabControls.Status controls = DabControls.status(this);
         b.append("DAB-Steuerung: Session=").append(controls.found)
                 .append(" Zurück=").append(controls.previous)

@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.4.1 / versionCode 350**. Basis v2.4.0.
+- Diagnose: Abschnitt „USB-Geräte“ (Vendor-/Product-ID, Interfaces, Endpunkte des DAB-Sticks) als Vorbereitung für natives DAB+.
+
 - Version: **2.4.0 / versionCode 349**. Basis v2.3.2.
 - Webradio hat eine eigene Medien-Sitzung: Lenkradtasten Weiter/Zurück wechseln die Favoriten, Play/Pause schaltet um. Die Sitzung ist nur aktiv, solange Webradio läuft; danach gehen die Tasten wieder an DABdream+.
 - Diagnose-Log: „Webradio: Taste …“ zeigt, welche Taste ankommt.
