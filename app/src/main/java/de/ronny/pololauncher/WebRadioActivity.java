@@ -32,7 +32,6 @@ public final class WebRadioActivity extends Activity {
     private static final int TAB_DAB = 3;
     private static final int TAB_SOUND = 4;
     private int columns = 3;
-    private boolean classic;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -67,29 +66,10 @@ public final class WebRadioActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        // Von der Medien-Kachel geöffnet (Extra "dab"): alte Ansicht mit Reitern oben und Kachelraster.
-        classic = getIntent().getBooleanExtra("dab", false);
-        columns = 4;
         LinearLayout root = new LinearLayout(this);
         root.setBackground(GlassSkin.background(this));
         LinearLayout main;
-        String[] names = {"Favoriten", "Suche", "Zuletzt", "DAB+", "Ton"};
-        if (classic) {
-            root.setOrientation(LinearLayout.VERTICAL);
-            root.setPadding(dp(24), dp(14), dp(24), dp(12));
-            main = root;
-            LinearLayout top = new LinearLayout(this);
-            top.setOrientation(LinearLayout.HORIZONTAL);
-            top.setGravity(Gravity.CENTER_VERTICAL);
-            top.addView(label("RADIO", 22, GlassSkin.TEXT, true), new LinearLayout.LayoutParams(0, -2, 1f));
-            for (int i = 0; i < names.length; i++) {
-                final int index = i;
-                tabs[i] = chip(names[i], v -> selectTab(index));
-                top.addView(tabs[i], chipParams());
-            }
-            top.addView(chip("Zurück", v -> finish()), chipParams());
-            root.addView(top, new LinearLayout.LayoutParams(-1, dp(46)));
-        } else {
+        {
             root.setOrientation(LinearLayout.HORIZONTAL);
             root.setPadding(dp(16), dp(14), dp(24), dp(12));
             LinearLayout side = new LinearLayout(this);

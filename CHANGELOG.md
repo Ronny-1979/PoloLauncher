@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.10.0 / versionCode 374**. Basis v2.9.9.
+- Alte Radio-Ansicht (Reiter oben) entfernt: auch die Medien-Kachel ohne Favoriten öffnet jetzt die Radio-Seite mit der Leiste links (DAB+-Reiter).
+
 - Version: **2.9.9 / versionCode 373**. Basis v2.9.8.
 - Radio-Seitenleiste: Reihenfolge Favoriten, Zuletzt, Webradio (früher „Suche“), DAB+, Ton.
 
