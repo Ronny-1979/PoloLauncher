@@ -19,12 +19,20 @@ final class CarPlayReturnGate {
 
     private static final long REARM_AFTER_ABSENT_MS = 60_000L;
 
+    private long minWaitMs = MIN_WAIT_MS;
+    private long maxWaitMs = MAX_WAIT_MS;
     private boolean handled;
     private boolean scheduled;
     private long absentSince = -1L;
     private long scheduledAt = -1L;
     private long connectedSince = -1L;
     private boolean lastReturnTimedOut;
+
+    /** Earliest return in seconds (the timeout stays at least 15 s behind it). */
+    void setMinWaitSeconds(int seconds) {
+        minWaitMs = Math.max(MIN_WAIT_MS, seconds * 1000L);
+        maxWaitMs = Math.max(MAX_WAIT_MS, minWaitMs + 15_000L);
+    }
 
     Action update(long nowMs, boolean carPlayForeground, boolean manualSuppressed) {
         if (carPlayForeground) {
@@ -70,8 +78,8 @@ final class CarPlayReturnGate {
         }
         long waited = nowMs - scheduledAt;
         boolean stable = connectedSince >= 0L && nowMs - connectedSince >= CONNECTED_STABLE_MS
-                && waited >= MIN_WAIT_MS;
-        boolean timedOut = waited >= MAX_WAIT_MS;
+                && waited >= minWaitMs;
+        boolean timedOut = waited >= maxWaitMs;
         if (!stable && !timedOut) return Result.WAIT;
         lastReturnTimedOut = !stable;
         scheduled = false;

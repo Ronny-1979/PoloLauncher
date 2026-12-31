@@ -277,6 +277,7 @@ public final class RangeTrackingService extends Service {
                         return;
                     }
                     boolean carPlayForeground = packageName.equals(foreground);
+                    carPlayReturnGate.setMinWaitSeconds(CarPlayAutoReturn.waitSeconds(RangeTrackingService.this));
                     CarPlayReturnGate.Result result = carPlayReturnGate.confirmReturn(
                             SystemClock.elapsedRealtime(), carPlayForeground, manual, connection.connected());
                     String state = connection.describe();

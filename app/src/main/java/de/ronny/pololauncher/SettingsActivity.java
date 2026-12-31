@@ -103,6 +103,7 @@ public final class SettingsActivity extends Activity {
                         refreshStatus();
                     });
             carPlayUsageStatus = addStatusButton(root, this::openUsageAccessSettings);
+            addWaitSlider(root);
         } else if (page.equals("System & Diagnose")) {
             section(root, "BERECHTIGUNGEN");
             homeStatus = addStatusButton(root, this::requestHomeRole);
@@ -356,6 +357,32 @@ public final class SettingsActivity extends Activity {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.topMargin = dp(5);
         root.addView(toggle, params);
+    }
+
+    private void addWaitSlider(LinearLayout root) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(14), dp(8), dp(14), dp(8));
+        box.setBackground(GlassSkin.panel(this, false));
+        final TextView label = text("", 14, GlassSkin.TEXT, Typeface.NORMAL);
+        box.addView(label);
+        android.widget.SeekBar bar = new android.widget.SeekBar(this);
+        bar.setMax(25);
+        int current = CarPlayAutoReturn.waitSeconds(this);
+        bar.setProgress(current - 5);
+        label.setText("Wartezeit vor der Rückkehr: " + current + " s");
+        bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar b, int progress, boolean fromUser) {
+                label.setText("Wartezeit vor der Rückkehr: " + (progress + 5) + " s");
+                if (fromUser) CarPlayAutoReturn.setWaitSeconds(SettingsActivity.this, progress + 5);
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar b) { }
+            @Override public void onStopTrackingTouch(android.widget.SeekBar b) { }
+        });
+        box.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.topMargin = dp(5);
+        root.addView(box, params);
     }
 
     private TextView addStatusButton(LinearLayout root, Runnable action) {

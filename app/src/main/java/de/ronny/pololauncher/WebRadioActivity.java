@@ -210,6 +210,7 @@ public final class WebRadioActivity extends Activity {
         dabScanChip = null;
         focusActive = false;
         focusSub = null;
+        focusRow = null;
         if (tab == TAB_SOUND) { showSound(); return; }
         if (tab == TAB_DAB) addDabHeader();
         List<WebStation> list;
@@ -317,83 +318,65 @@ public final class WebRadioActivity extends Activity {
 
     // ---- Fokus-Ansicht: ein Sender groß, Nachbarn daneben ----
 
+    private FocusRow focusRow;
+    private TextView focusName;
+    private TextView focusCount;
+
     private void moveFocus(int step) {
-        if (!focusActive || focusList == null || focusList.isEmpty()) return;
-        int next = Math.max(0, Math.min(focusList.size() - 1, focusIndex + step));
-        if (next == focusIndex) return;
-        focusIndex = next;
-        showList();
+        if (focusActive && focusRow != null) focusRow.move(step);
     }
 
     private void showFocus(List<WebStation> list) {
         focusList = list;
-        if (focusIndex < 0) {
-            focusIndex = 0;
-            for (int i = 0; i < list.size(); i++) if (list.get(i).id.equals(barStationId)) { focusIndex = i; break; }
-        }
-        focusIndex = Math.max(0, Math.min(list.size() - 1, focusIndex));
+        int start = 0;
+        if (focusIndex >= 0) start = focusIndex;
+        else for (int i = 0; i < list.size(); i++) if (list.get(i).id.equals(barStationId)) { start = i; break; }
         focusActive = true;
-        int[] sizes = {64, 96, 150, 96, 64};
-        float[] alphas = {0.4f, 0.7f, 1f, 0.7f, 0.4f};
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER);
-        for (int k = 0; k < 5; k++) {
-            final int index = focusIndex + k - 2;
-            int size = sizes[k];
-            if (index < 0 || index >= list.size()) {
-                row.addView(new View(this), new LinearLayout.LayoutParams(dp(size), dp(size)));
-                continue;
-            }
-            final WebStation s = list.get(index);
-            FrameLayout cell = new FrameLayout(this);
-            if (k == 2) { cell.setBackground(GlassSkin.touch(this, true)); cell.setPadding(dp(5), dp(5), dp(5), dp(5)); }
-            cell.setAlpha(alphas[k]);
-            cell.addView(logoView(s, size), new FrameLayout.LayoutParams(-1, -1));
-            cell.setOnClickListener(v -> {
-                if (index != focusIndex) { focusIndex = index; showList(); return; }
-                WebRadioService.play(this, s);
+        focusName = label("", 26, GlassSkin.TEXT, true);
+        focusSub = label("", 17, GlassSkin.MUTED, false);
+        focusCount = label("", 14, GlassSkin.MUTED, false);
+        focusRow = new FocusRow(this, new int[]{64, 96, 150, 96, 64}, true, new FocusRow.Listener() {
+            @Override public void onPick(WebStation s, boolean center) {
+                WebRadioService.play(WebRadioActivity.this, s);
                 if (tab == TAB_FAVORITES) { finish(); return; }
                 barStationId = s.id;
                 refreshBar();
-            });
-            if (k == 2) cell.setOnLongClickListener(v -> { askLogo(s); return true; });
-            Fx.press(cell);
-            int box = k == 2 ? size + 10 : size;
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(box), dp(box));
-            if (k > 0) lp.leftMargin = dp(k == 2 || k == 3 ? 22 : 14);
-            row.addView(cell, lp);
-        }
+            }
+            @Override public void onLong(WebStation s) { askLogo(s); }
+            @Override public void onFocus(int index) {
+                focusIndex = index;
+                focusStation = focusList.get(index);
+                focusName.setText(focusStation.name);
+                focusCount.setText((index + 1) + " / " + focusList.size());
+                updateFocusSub();
+            }
+        });
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(170));
         rowLp.topMargin = dp(6);
-        content.addView(row, rowLp);
-
-        focusStation = list.get(focusIndex);
-        TextView name = label(focusStation.name, 26, GlassSkin.TEXT, true);
-        name.setGravity(Gravity.CENTER);
-        name.setSingleLine(true);
-        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        content.addView(focusRow, rowLp);
+        focusName.setGravity(Gravity.CENTER);
+        focusName.setSingleLine(true);
+        focusName.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(-1, -2);
         nameLp.topMargin = dp(8);
-        content.addView(name, nameLp);
-        focusSub = label("", 17, GlassSkin.MUTED, false);
+        content.addView(focusName, nameLp);
         focusSub.setGravity(Gravity.CENTER);
         focusSub.setSingleLine(true);
         focusSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-1, -2);
         subLp.topMargin = dp(6);
         content.addView(focusSub, subLp);
-        TextView count = label((focusIndex + 1) + " / " + list.size(), 14, GlassSkin.MUTED, false);
-        count.setGravity(Gravity.CENTER);
+        focusCount.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams countLp = new LinearLayout.LayoutParams(-1, -2);
         countLp.topMargin = dp(8);
-        content.addView(count, countLp);
-        updateFocusSub();
+        content.addView(focusCount, countLp);
+        focusRow.setStations(list, start);
     }
 
     private void updateFocusSub() {
         if (focusSub == null || focusStation == null) return;
-        String text = focusStation.id.equals(barStationId) && WebRadioState.active() ? String.valueOf(barTitle.getText()) : "Antippen zum Abspielen";
+        String text = focusStation.id.equals(barStationId) && WebRadioState.active() && barTitle != null
+                ? String.valueOf(barTitle.getText()) : "Antippen zum Abspielen";
         if (!text.contentEquals(focusSub.getText())) focusSub.setText(text);
     }
 

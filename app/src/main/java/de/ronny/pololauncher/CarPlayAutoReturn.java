@@ -10,6 +10,7 @@ import android.os.Process;
 final class CarPlayAutoReturn {
     private static final String PREFS = "carplay_auto_return";
     private static final String KEY_ENABLED = "enabled";
+    private static final String KEY_WAIT = "wait_seconds";
     private static final String KEY_MANUAL_SUPPRESS_UNTIL = "manual_suppress_until";
 
     /** Let an intentional CarPlay launch from Polo Launcher stay in the foreground. */
@@ -29,6 +30,18 @@ final class CarPlayAutoReturn {
     static void setEnabled(Context context, boolean enabled) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putBoolean(KEY_ENABLED, enabled)
+                .apply();
+    }
+
+    /** Seconds to wait after CarPlay came to the foreground before returning (5..30). */
+    static int waitSeconds(Context context) {
+        int value = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_WAIT, 5);
+        return Math.max(5, Math.min(30, value));
+    }
+
+    static void setWaitSeconds(Context context, int seconds) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putInt(KEY_WAIT, Math.max(5, Math.min(30, seconds)))
                 .apply();
     }
 
