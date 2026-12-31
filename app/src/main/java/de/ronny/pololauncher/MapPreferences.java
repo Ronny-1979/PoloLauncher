@@ -33,6 +33,7 @@ final class MapPreferences {
     private static final String MARKER_STYLE = "position_marker_style";
     private static final String COLOR_MODE = "color_mode";
     private static final String CLOSURES = "road_closures";
+    private static final String BACKGROUND_STYLE = "background_style";
     private static final String CLOSURE_RESTRICTIONS = "road_closure_restrictions";
 
     private MapPreferences() {}
@@ -88,6 +89,15 @@ final class MapPreferences {
     static void setSpeedCameraAlerts(Context context, boolean enabled) {
         context.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit()
                 .putBoolean(SPEED_CAMERA_ALERTS, enabled).apply();
+    }
+
+    /** Build the map style on a worker thread instead of the main thread (test option, off by default). */
+    static boolean backgroundStyle(Context context) {
+        return context.getSharedPreferences(NAME, Context.MODE_PRIVATE).getBoolean(BACKGROUND_STYLE, false);
+    }
+
+    static void setBackgroundStyle(Context context, boolean enabled) {
+        context.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit().putBoolean(BACKGROUND_STYLE, enabled).apply();
     }
 
     /** Road closures (Saxony) drawn on the map. On by default; no effect outside Saxony. */

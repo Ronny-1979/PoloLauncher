@@ -955,6 +955,7 @@ public final class MainActivity extends Activity {
     }
 
     private float dabStationSp = 13f;
+    private String dabStationFitKey = "";
 
     /** Sendername verkleinern, bis das längste Wort in die Zeile passt (kein Abschneiden mitten im Wort). */
     private void fitDabStationName() {
@@ -963,6 +964,9 @@ public final class MainActivity extends Activity {
         if (text == null || text.length() == 0) return;
         int width = v.getWidth() - v.getPaddingLeft() - v.getPaddingRight();
         if (width <= 0) return;
+        String stationKey = text + "|" + width;
+        if (stationKey.equals(dabStationFitKey)) return; // unchanged since the last measurement
+        dabStationFitKey = stationKey;
         String longest = "";
         for (String word : text.toString().split("[\\s]+")) if (word.length() > longest.length()) longest = word;
         android.graphics.Paint paint = new android.graphics.Paint(v.getPaint());
@@ -2082,8 +2086,12 @@ public final class MainActivity extends Activity {
         // On the dashboard a launcher stays open; it must not reveal the previous app.
     }
 
+    private final TickProfiler tickProfiler = new TickProfiler(
+            new String[] {"Fahrzeug", "Warnungen", "Radiotexte", "Effekte", "Cover"}, 180_000L);
+
     private final Runnable tick = new Runnable() {
         @Override public void run() {
+            tickProfiler.start(System.nanoTime());
             Date now = new Date();
             if (sidebarClock != null) setTextIfChanged(sidebarClock, timeFormat.format(now));
             if (sidebarDate != null) setTextIfChanged(sidebarDate, sidebarDateFormat.format(now));
@@ -2113,11 +2121,13 @@ public final class MainActivity extends Activity {
                     ? WeatherForecast.halfDegrees(s.outsideC) + " °C" : "-- °C ALT",
                     valid(s.outsideC), s.outsideUpdatedAtMs > 0L);
             updateSidebarStatus();
+            tickProfiler.mark(0, System.nanoTime());
 
             showDoorWarning(s);
             showSeatbeltWarning(s);
             showWaterWarning(s);
             restackBanners();
+            tickProfiler.mark(1, System.nanoTime());
             dabControlsStatus = radioStatus();
             updateDabButtons();
             String[] texts = dabDisplayTexts();
@@ -2126,9 +2136,11 @@ public final class MainActivity extends Activity {
             setTextFx(dabArtist, texts[2]);
             fitDabStationName();
             fitDabTexts();
+            tickProfiler.mark(2, System.nanoTime());
             applyFxState();
             updateEveningDimIfDue();
             showTripSummaryIfPending();
+            tickProfiler.mark(3, System.nanoTime());
             Bitmap artwork = radioArtwork();
             if (lastDabArtwork != artwork) {
                 Bitmap previousArtwork = lastDabArtwork;
@@ -2147,6 +2159,10 @@ public final class MainActivity extends Activity {
                 dabArtwork.setVisibility(artwork == null ? View.INVISIBLE : View.VISIBLE);
                 applyDabCoverTint(artwork);
             }
+            tickProfiler.mark(4, System.nanoTime());
+            tickProfiler.end(System.nanoTime());
+            String profile = tickProfiler.report(android.os.SystemClock.elapsedRealtime());
+            if (profile != null) DiagLog.add(profile);
             if (activityVisible) handler.postDelayed(this, 500L);
         }
     };

@@ -1,5 +1,10 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.13.0 / versionCode 382**. Basis v2.12.1.
+- Neu in den Einstellungen unter „Karte & GPS“: Schalter „Karte im Hintergrund laden (Test)“, Standard AUS. An: der Kartenstil (Dateien lesen, Ebenen zusammensetzen) wird in einem Hintergrundthread gebaut statt im Hauptthread; das merkt man beim Start und beim Wechsel des Bundeslands. Aus: alles wie bisher. Im Diagnose-Log steht dann „(Hintergrund)“ bei der Zeit „zusammengebaut in … ms“.
+- Diagnose: alle 3 Minuten eine Zeile „UI-Takt: Ø … ms, max … ms“ mit den Anteilen der 500-ms-Aktualisierung (Fahrzeug, Warnungen, Radiotexte, Effekte, Cover).
+- Sendername-Größe wird nur noch neu berechnet, wenn sich Name oder Breite ändern.
+
 - Version: **2.12.1 / versionCode 381**. Basis v2.12.0.
 - Webradio-Titel im Mobilfunknetz: Pause zwischen den kurzen Blicken in den Stream von 20 s auf 5 s. Neue Titel erscheinen nach spätestens etwa 5 s; es werden etwa 12 bis 20 MB pro Stunde zusätzlich verbraucht statt ca. 58 MB.
 

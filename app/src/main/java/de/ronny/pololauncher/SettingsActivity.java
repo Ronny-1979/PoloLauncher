@@ -60,6 +60,8 @@ public final class SettingsActivity extends Activity {
             gpsStatus = addStatusButton(root, this::requestGpsPermission);
             addButton(root, "Kartenstil, Zoom und Fahrtrichtung",
                     () -> startActivity(new Intent(this, MapSettingsActivity.class)));
+            addSwitch(root, "Karte im Hintergrund laden (Test)", MapPreferences.backgroundStyle(this),
+                    (button, enabled) -> MapPreferences.setBackgroundStyle(this, enabled));
         } else if (page.equals("Tank & Fahrzeug")) {
             section(root, "TANK UND VERBRAUCH");
             addButton(root, "Tank und Reichweite", () -> startActivity(new Intent(this, RangeSettingsActivity.class)));

@@ -74,6 +74,8 @@ final class GermanyOfflinePanel {
     private String styleClosureJson = "";
     private final Runnable hideClosureInfo = () -> { if (this.closureInfo != null) this.closureInfo.setVisibility(View.GONE); };
     private boolean styleReloading;
+    /** The style of the current attempt is still being put together on the worker thread (nothing loading in MapLibre yet). */
+    private boolean styleBuilding;
     private int level;                 // index into the attempt ladder
     private int workingLevel;
     private LocalTileServer server;
@@ -200,7 +202,7 @@ final class GermanyOfflinePanel {
         };
         view.addOnDidFailLoadingMapListener(message -> {
             if (destroyed || failed) return;
-            if (styleReloading) {
+            if (styleReloading && !styleBuilding) {
                 DiagLog.add("Offline-Karte Ladefehler (Versuch " + level + "): " + message);
                 advance("Ladefehler: " + message);
             } else if (loadErrorsLogged++ < 5) {
@@ -304,6 +306,7 @@ final class GermanyOfflinePanel {
     private void startAttempt(int lvl) {
         if (map == null || destroyed) return;
         level = lvl;
+        styleBuilding = false;
         final int gen = ++generation;
         if (attemptTick != null) surface.removeCallbacks(attemptTick);
         Location ref = lastLocation;
@@ -321,6 +324,9 @@ final class GermanyOfflinePanel {
         if (lvl >= ATT_PROBE) {
             built = null;
             json = OfflineStyleComposer.BACKGROUND_ONLY_STYLE;
+        } else if (MapPreferences.backgroundStyle(context)) {
+            startBackgroundAttempt(lvl, gen, hasPos, lat, lon, t0);
+            return;
         } else {
             try {
                 if (ATT_HTTP[lvl] && !ensureServer()) { advance("Kachelserver nicht startbar"); return; }
@@ -334,6 +340,54 @@ final class GermanyOfflinePanel {
             }
             json = built.json;
         }
+        applyAttempt(lvl, gen, built, json, SystemClock.elapsedRealtime() - t0, false);
+    }
+
+    /**
+     * The same attempt, but the style (reading files, composing about 600 layers of JSON) is put together on a worker
+     * thread; only handing it to MapLibre happens on the main thread. Optional (map settings), the old way stays.
+     */
+    private void startBackgroundAttempt(final int lvl, final int gen, final boolean hasPos, final double lat, final double lon,
+                                        final long t0) {
+        if (ATT_HTTP[lvl] && !ensureServer()) { advance("Kachelserver nicht startbar"); return; }
+        final int buildingHeight = MapPreferences.buildingHeight(context);
+        final boolean night = nightMode;
+        final int styleLevel = ATT_LEVEL[lvl];
+        final String base = ATT_HTTP[lvl] ? server.base() : null;
+        // Counts as "style is loading" right away, so position updates cannot start a second build meanwhile;
+        // load errors of the old style in this gap are not errors of the new attempt.
+        styleReloading = true;
+        styleBuilding = true;
+        Thread worker = new Thread(() -> {
+            GermanyOfflineStyle.Built result = null;
+            Throwable error = null;
+            try {
+                result = GermanyOfflineStyle.build(context, hasPos, lat, lon, buildingHeight, night, styleLevel, base);
+            } catch (Throwable t) {
+                error = t;
+            }
+            final GermanyOfflineStyle.Built built = result;
+            final Throwable failure = error;
+            surface.post(() -> {
+                if (gen != generation || destroyed || failed || map == null) return; // a newer attempt took over
+                styleBuilding = false;
+                if (failure != null) {
+                    styleReloading = false;
+                    fail("Stil nicht erstellbar: " + failure.getClass().getSimpleName() + " " + failure.getMessage());
+                    return;
+                }
+                styleBuildingHeight = buildingHeight;
+                styleNight = night;
+                applyAttempt(lvl, gen, built, built.json, SystemClock.elapsedRealtime() - t0, true);
+            });
+        }, "map-style-build");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    /** Main thread: starts the timeout watch and hands the finished style to MapLibre. */
+    private void applyAttempt(final int lvl, final int gen, final GermanyOfflineStyle.Built built, final String json,
+                              final long buildMs, final boolean background) {
         styleReloading = true;
         activeMs = 0L;
         lastStyleLoadMs = SystemClock.elapsedRealtime();
@@ -341,7 +395,7 @@ final class GermanyOfflinePanel {
                 + (built == null ? "" : ": " + built.layerCount + " Ebenen, Pakete " + built.regions
                 + (built.lite ? " (grob, keine Position)" : "")
                 + (styleNight ? ", Nacht" : ", Tag") + ", Neigung " + MapPreferences.tilt(context) + "°, Gebäude " + (styleBuildingHeight > 0 ? styleBuildingHeight + " m" : "flach")
-                + ", zusammengebaut in " + (lastStyleLoadMs - t0) + " ms, " + json.length() / 1024 + " kB"));
+                + ", zusammengebaut in " + buildMs + " ms" + (background ? " (Hintergrund)" : "") + ", " + json.length() / 1024 + " kB"));
         // Only time while the map is visible and started counts: a stopped MapView cannot load anything.
         attemptTick = new Runnable() {
             @Override public void run() {
