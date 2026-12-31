@@ -95,9 +95,12 @@ public final class WebRadioActivity extends Activity {
             LinearLayout side = new LinearLayout(this);
             side.setOrientation(LinearLayout.VERTICAL);
             side.addView(label("RADIO", 20, GlassSkin.MUTED, true), new LinearLayout.LayoutParams(-1, dp(40)));
-            for (int i = 0; i < names.length; i++) {
-                final int index = i;
-                tabs[i] = chip(names[i], v -> selectTab(index));
+            String[] sideNames = {"Favoriten", "Webradio", "Zuletzt", "DAB+", "Ton"};
+            int[] order = {TAB_FAVORITES, TAB_RECENT, TAB_SEARCH, TAB_DAB, TAB_SOUND};
+            for (int n = 0; n < order.length; n++) {
+                final int index = order[n];
+                int i = index;
+                tabs[i] = chip(sideNames[i], v -> selectTab(index));
                 tabs[i].setPadding(dp(8), 0, dp(8), 0);
                 LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, dp(50));
                 tp.bottomMargin = dp(8);

@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.9.9 / versionCode 373**. Basis v2.9.8.
+- Radio-Seitenleiste: Reihenfolge Favoriten, Zuletzt, Webradio (früher „Suche“), DAB+, Ton.
+
 - Version: **2.9.8 / versionCode 372**. Basis v2.9.7.
 - DAB+ Sendersuche: erst Rückfrage „Sendersuche starten?“, dann (wenn DAB+-Favoriten vorhanden) „DAB+-Favoriten behalten?“ – bei „Löschen“ werden nur DAB+-Favoriten entfernt, Webradio-Favoriten bleiben.
 
