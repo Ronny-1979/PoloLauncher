@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.9.3 / versionCode 367**. Basis v2.9.2.
+- Favoriten-Popup (Medien-Kachel) im Fokus-Stil: laufender Sender groß, zwei Nachbarn je Seite, Wischen oder Nachbarn antippen blättert, großes Logo spielt. Öffnet auch, wenn nichts läuft, solange es Favoriten gibt. Hintergrund in der Farbe des Senderlogos wie bisher. Nur am Code geprüft.
+
 - Version: **2.9.2 / versionCode 366**. Basis v2.9.1.
 - Neue Radio-Seite (Reiter links, Fokus-Ansicht) nur noch über den Radio-Knopf; von der Medien-Kachel geöffnet bleibt die alte Ansicht (Reiter oben, 4 Spalten). Medien-Kachel-Verhalten wieder wie vor v2.9.1.
 

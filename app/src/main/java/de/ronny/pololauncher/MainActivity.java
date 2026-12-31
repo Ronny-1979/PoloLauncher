@@ -2349,9 +2349,9 @@ public final class MainActivity extends Activity {
         return logo;
     }
 
-    /** Tap on the radio tile: favourites popup while a station runs, otherwise the station list. */
+    /** Tap on the radio tile: favourites popup while a station runs or favourites exist, otherwise the station list. */
     private void openRadioSource(View source) {
-        if (WebRadioState.active()) RadioFavoritesDialog.show(this, source);
+        if (WebRadioState.active() || !WebRadioStore.favorites(this).isEmpty()) RadioFavoritesDialog.show(this, source);
         else startActivity(new Intent(this, WebRadioActivity.class).putExtra("dab", true));
     }
 
