@@ -160,7 +160,6 @@ public final class WebRadioActivity extends Activity {
         tab = index;
         for (int i = 0; i < tabs.length; i++) tabs[i].setBackground(GlassSkin.touch(this, i == index));
         searchBar.setVisibility(index == TAB_SEARCH ? View.VISIBLE : View.GONE);
-        if (index == TAB_SEARCH && !searchLoaded) { runSearch(); return; }
         showList();
     }
 
@@ -183,7 +182,8 @@ public final class WebRadioActivity extends Activity {
             empty = "Noch kein Sender gespielt.";
         } else {
             list = searchResults;
-            empty = searchMessage.isEmpty() ? "Keine Sender gefunden." : searchMessage;
+            empty = !searchLoaded ? "Sendernamen eingeben und „Suchen“ antippen."
+                    : searchMessage.isEmpty() ? "Keine Sender gefunden." : searchMessage;
         }
         if (list.isEmpty()) {
             TextView t = label(empty, 17, GlassSkin.MUTED, false);
@@ -301,8 +301,6 @@ public final class WebRadioActivity extends Activity {
         cell.setBackground(GlassSkin.touch(this, current));
         cell.setOnClickListener(v -> {
             WebRadioService.play(this, s);
-            // Aus den Favoriten gewählt: Seite schließen, der Sender läuft im Hintergrund weiter.
-            if (tab == TAB_FAVORITES) { finish(); return; }
             barStationId = s.id;
             refreshBar();
         });

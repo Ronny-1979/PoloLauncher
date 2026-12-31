@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.10.1 / versionCode 375**. Basis v2.10.0.
+- Radio-Seite: Reiter „Webradio“ startet keine Suche mehr von selbst (erst mit „Suchen“). Einen Sender antippen schließt die Seite nicht mehr, auch nicht in den Favoriten; raus nur mit „Zurück“.
+
 - Version: **2.10.0 / versionCode 374**. Basis v2.9.9.
 - Alte Radio-Ansicht (Reiter oben) entfernt: auch die Medien-Kachel ohne Favoriten öffnet jetzt die Radio-Seite mit der Leiste links (DAB+-Reiter).
 
