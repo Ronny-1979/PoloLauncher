@@ -8,8 +8,6 @@ import android.view.View;
 
 /** Vector dock symbols: no icon-font dependency on the head unit. */
 final class DockIconView extends View {
-    static final int VEHICLE = 0;
-    static final int DAB = 1;
     static final int MAPS = 2;
     static final int CARPLAY = 3;
     static final int YOUTUBE = 4;
@@ -38,8 +36,6 @@ final class DockIconView extends View {
         paint.setStrokeJoin(Paint.Join.ROUND);
         paint.setStyle(Paint.Style.STROKE);
         switch (kind) {
-            case VEHICLE: car(canvas); break;
-            case DAB: dab(canvas); break;
             case MAPS: maps(canvas); break;
             case CARPLAY: phone(canvas); break;
             case YOUTUBE: youtube(canvas); break;
@@ -62,33 +58,6 @@ final class DockIconView extends View {
         paint.setColor(GlassSkin.TEXT);
         c.drawLine(24f, 15f, 24f, 33f, paint);
         c.drawLine(15f, 24f, 33f, 24f, paint);
-    }
-
-    private void car(Canvas c) {
-        Path outline = new Path();
-        outline.moveTo(7, 29);
-        outline.lineTo(11, 20);
-        outline.quadTo(12, 17, 16, 17);
-        outline.lineTo(32, 17);
-        outline.quadTo(36, 17, 37, 20);
-        outline.lineTo(41, 29);
-        outline.lineTo(41, 35);
-        outline.lineTo(7, 35);
-        outline.close();
-        c.drawPath(outline, paint);
-        c.drawLine(9, 29, 39, 29, paint);
-        c.drawLine(11, 35, 11, 39, paint);
-        c.drawLine(37, 35, 37, 39, paint);
-        c.drawCircle(15, 32, 1.1f, paint);
-        c.drawCircle(33, 32, 1.1f, paint);
-    }
-
-    private void dab(Canvas c) {
-        c.drawRoundRect(7, 19, 41, 37, 4, 4, paint);
-        c.drawLine(14, 18, 32, 10, paint);
-        c.drawLine(13, 25, 30, 25, paint);
-        c.drawLine(13, 30, 26, 30, paint);
-        c.drawCircle(34, 29, 3, paint);
     }
 
     private void maps(Canvas c) {

@@ -22,21 +22,21 @@ final class DabC100Tuner extends DabReceiver {
     private static final class StopCmd extends Cmd {}
     private static final class CloseCmd extends Cmd {}
     private static final class ScanCmd extends Cmd {
-        final DabTuner.ScanProgress progress;
+        final DabReceiver.ScanProgress progress;
         List<DabEntry> result;
         IOException error;
         boolean done;
-        ScanCmd(DabTuner.ScanProgress progress) { this.progress = progress; }
+        ScanCmd(DabReceiver.ScanProgress progress) { this.progress = progress; }
     }
 
     private final DabC100Chip chip;
-    private final DabTuner.Listener listener;
-    private final DabTuner.Log log;
-    private final DabTuner.Clock clock;
+    private final DabReceiver.Listener listener;
+    private final DabReceiver.Log log;
+    private final DabReceiver.Clock clock;
     private final int fw;
     private final LinkedBlockingQueue<Cmd> queue = new LinkedBlockingQueue<>();
     private final Runnable threadInit;
-    private final DabTuner.Sleeper sleeper;
+    private final DabReceiver.Sleeper sleeper;
     private Thread io;
     private volatile boolean closed;
     private volatile long lastRxAt;
@@ -52,8 +52,8 @@ final class DabC100Tuner extends DabReceiver {
     private int chipSig = -1;
     private long chipSigAt;
 
-    private DabC100Tuner(DabC100Chip chip, int fw, DabTuner.Listener listener, DabTuner.Log log, DabTuner.Clock clock,
-                         DabTuner.Sleeper sleeper, Runnable threadInit) {
+    private DabC100Tuner(DabC100Chip chip, int fw, DabReceiver.Listener listener, DabReceiver.Log log, DabReceiver.Clock clock,
+                         DabReceiver.Sleeper sleeper, Runnable threadInit) {
         this.sleeper = sleeper;
         this.chip = chip;
         this.fw = fw;
@@ -65,16 +65,16 @@ final class DabC100Tuner extends DabReceiver {
     }
 
     /** Opens the stick: init sequence (blocking, a few seconds), then starts the I/O thread. */
-    static DabC100Tuner open(DabTuner.Transport transport, DabTuner.Listener listener, DabTuner.Log log, Runnable threadInit)
+    static DabC100Tuner open(DabReceiver.Transport transport, DabReceiver.Listener listener, DabReceiver.Log log, Runnable threadInit)
             throws IOException {
         return open(transport, listener, log, threadInit, ms -> Thread.sleep(ms), System::currentTimeMillis);
     }
 
-    static DabC100Tuner open(DabTuner.Transport transport, DabTuner.Listener listener, DabTuner.Log log, Runnable threadInit,
-                             DabTuner.Sleeper sleeper, DabTuner.Clock clock) throws IOException {
+    static DabC100Tuner open(DabReceiver.Transport transport, DabReceiver.Listener listener, DabReceiver.Log log, Runnable threadInit,
+                             DabReceiver.Sleeper sleeper, DabReceiver.Clock clock) throws IOException {
         final DabC100Tuner[] self = new DabC100Tuner[1];
         final long[] lastRx = {clock.nowMs()};
-        DabTuner.Transport tracked = new DabTuner.Transport() {
+        DabReceiver.Transport tracked = new DabReceiver.Transport() {
             @Override public int write(int endpoint, byte[] data, int timeoutMs) throws IOException { return transport.write(endpoint, data, timeoutMs); }
             @Override public int read(int endpoint, byte[] buffer, int timeoutMs) throws IOException {
                 int n = transport.read(endpoint, buffer, timeoutMs);
@@ -108,7 +108,6 @@ final class DabC100Tuner extends DabReceiver {
 
     @Override int level() { return levelValue; }
 
-    @Override boolean following() { return false; }
 
     @Override long silentForMs() { return clock.nowMs() - lastRxAt; }
 
@@ -126,7 +125,7 @@ final class DabC100Tuner extends DabReceiver {
         }
     }
 
-    @Override List<DabEntry> scan(DabTuner.ScanProgress progress, long timeoutMs) throws IOException, InterruptedException {
+    @Override List<DabEntry> scan(DabReceiver.ScanProgress progress, long timeoutMs) throws IOException, InterruptedException {
         ScanCmd cmd = new ScanCmd(progress);
         queue.add(cmd);
         synchronized (scanLock) {
@@ -216,9 +215,9 @@ final class DabC100Tuner extends DabReceiver {
         IOException error = null;
         try {
             stopAudio();
-            int total = DabFrames.BAND3_KHZ.length;
+            int total = DabBand3.BAND3_KHZ.length;
             for (int i = 0; i < total && !closed; i++) {
-                int khz = DabFrames.BAND3_KHZ[i];
+                int khz = DabBand3.BAND3_KHZ[i];
                 cmd.progress.onProgress(i * 100 / total, found.size());
                 if (!tune(khz, true).locked()) continue;
                 DabFic fic = readFic();

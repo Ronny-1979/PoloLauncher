@@ -87,14 +87,7 @@ public final class SettingsActivity extends Activity {
             addSwitch(root, "Abend-Dimmung", MbuxTheme.eveningDim(this),
                     (button, enabled) -> MbuxTheme.setEveningDim(this, enabled));
         } else if (page.equals("Medien & CarPlay")) {
-            section(root, "DAB+");
-            addSwitch(root, "DAB+ mit eigenem Empfang (Stick)", NativeDab.enabled(this),
-                    (button, enabled) -> NativeDab.setEnabled(this, enabled));
-            section(root, "DABDREAM+");
-            addSwitch(root, "DABdream beim Start öffnen",
-                    getSharedPreferences("cockpit_media", MODE_PRIVATE).getBoolean("dab_start_and_return", false),
-                    (button, enabled) -> getSharedPreferences("cockpit_media", MODE_PRIVATE).edit()
-                            .putBoolean("dab_start_and_return", enabled).apply());
+            section(root, "MEDIEN");
             mediaStatus = addStatusButton(root, this::openNotificationAccessSettings);
             section(root, "CARPLAY");
             addSwitch(root, "CarPlay: nach Verbindung zurück zum Launcher",
@@ -245,7 +238,7 @@ public final class SettingsActivity extends Activity {
                 usage ? "✓ Erlaubt" : "⚠ Einmal erlauben");
 
         boolean media = DabNotificationListener.accessGranted(this);
-        updateStatus(mediaStatus, "DAB-Medienzugriff", media, media ? "✓ Erlaubt" : "⚠ Zugriff fehlt");
+        updateStatus(mediaStatus, "Medienzugriff (CarPlay-Erkennung)", media, media ? "✓ Erlaubt" : "⚠ Zugriff fehlt");
         boolean gps = gpsGranted();
         updateStatus(gpsStatus, "GPS-Zugriff", gps,
                 gps ? "✓ Erlaubt" : LocationAccess.any(this) ? "⚠ Nur ungefähr – „Genau“ erlauben" : "⚠ Zugriff fehlt");

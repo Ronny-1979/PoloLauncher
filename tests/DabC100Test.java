@@ -163,7 +163,7 @@ public class DabC100Test {
 
     // ---- simulated stick ------------------------------------------------------------------
 
-    static final class FakeStick implements DabTuner.Transport {
+    static final class FakeStick implements DabReceiver.Transport {
         final Map<Integer, Integer> regs = new HashMap<>();
         final byte[] fic = ficFrame();
         byte[] msc = new byte[0];
@@ -264,7 +264,7 @@ public class DabC100Test {
         return r;
     }
 
-    static final class Events implements DabTuner.Listener {
+    static final class Events implements DabReceiver.Listener {
         final AtomicInteger started = new AtomicInteger(), aus = new AtomicInteger(), silence = new AtomicInteger();
         final List<String> texts = Collections.synchronizedList(new ArrayList<>());
         volatile String asc;
@@ -376,11 +376,11 @@ public class DabC100Test {
         check(labels.size() == 1 && labels.get(0).equals("HELLO"), "DLS decoded: " + labels);
 
         // channel table and PLL words
-        for (int i = 0; i < DabFrames.BAND3_KHZ.length; i++) {
-            int khz = DabFrames.BAND3_KHZ[i];
-            check(DabC100Chip.band3Index(khz) == i, "channel index of " + DabFrames.BAND3_NAME[i]);
+        for (int i = 0; i < DabBand3.BAND3_KHZ.length; i++) {
+            int khz = DabBand3.BAND3_KHZ[i];
+            check(DabC100Chip.band3Index(khz) == i, "channel index of " + DabBand3.BAND3_NAME[i]);
             double ratio = (double) (DabC100Tables.BAND3_PLL[i] & 0xFFFFFFFFL) / khz;
-            check(ratio >= 341.0 && ratio <= 341.8, "PLL word plausible for " + DabFrames.BAND3_NAME[i]);
+            check(ratio >= 341.0 && ratio <= 341.8, "PLL word plausible for " + DabBand3.BAND3_NAME[i]);
         }
 
         // the whole driver against the simulated stick, no real waiting
@@ -430,7 +430,7 @@ public class DabC100Test {
         // a service that cannot be played (old id from another stick)
         Events ev3 = new Events();
         AtomicInteger missing = new AtomicInteger();
-        DabTuner.Listener l3 = new DabTuner.Listener() {
+        DabReceiver.Listener l3 = new DabReceiver.Listener() {
             @Override public void onPcm(byte[] d, int r, int c) {}
             @Override public void onServiceNotFound() { missing.incrementAndGet(); }
         };

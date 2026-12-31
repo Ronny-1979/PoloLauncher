@@ -32,7 +32,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Receives DAB+ with the USB stick (Si4684 module) and plays it in the background (foreground service with notification).
+ * Receives DAB+ with the USB stick (C100 / DTR-100) and plays it in the background (foreground service with notification).
  * The playing station is published through {@link WebRadioState}, so tile, favourites and steering-wheel keys treat it
  * like a web radio station; scan and reception details are in {@link DabState}.
  */
@@ -68,11 +68,10 @@ public final class DabService extends Service {
 
     // ---- Steuerung von außen ----
 
-    /** Plays the DAB+ station; a running web radio is stopped and DABdream+ paused first. */
+    /** Plays the DAB+ station; a running web radio is stopped first. */
     static void play(Context context, WebStation s) {
         if (s == null || !s.isDab()) return;
         if (WebRadioState.active() && !WebRadioState.dab()) WebRadioService.stop(context);
-        WebRadioService.pauseDab(context);
         start(context, ACTION_PLAY, s);
     }
 
@@ -216,13 +215,11 @@ public final class DabService extends Service {
         try {
             o = DabUsb.open(this, device);
             Runnable audioPriority = () -> Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO);
-            t = DabUsb.isC100(device) ? DabC100Tuner.open(o, listener, DiagLog::add, audioPriority)
-                    : DabTuner.open(o, listener, DiagLog::add, audioPriority);
+            t = DabC100Tuner.open(o, listener, DiagLog::add, audioPriority);
             DiagLog.add("DAB: " + t.description());
             synchronized (tunerLock) { tuner = t; opened = o; }
             return true;
-        } catch (IOException | InterruptedException | RuntimeException error) {
-            if (error instanceof InterruptedException) Thread.currentThread().interrupt();
+        } catch (IOException | RuntimeException error) {
             if (t != null) t.close();
             if (o != null) o.close();
             DiagLog.add("DAB: Stick nicht geöffnet (" + error.getClass().getSimpleName() + ": " + error.getMessage() + ")");
@@ -249,7 +246,7 @@ public final class DabService extends Service {
         closer.start();
     }
 
-    private final DabTuner.Listener listener = new DabTuner.Listener() {
+    private final DabReceiver.Listener listener = new DabReceiver.Listener() {
         @Override public void onPcm(byte[] data, int rate, int channels) { if (audioOn) audio.feedPcm(data, rate, channels); }
 
         @Override public void onStarted() {
@@ -396,7 +393,7 @@ public final class DabService extends Service {
         @Override public void run() {
             DabReceiver t;
             synchronized (tunerLock) { t = tuner; }
-            if (t != null) DabState.setReception(t.level(), t.following());
+            if (t != null) DabState.setReception(t.level());
             WebStation s = station;
             if (t != null && s != null && wantPlaying && !DabState.scanning() && !reconnecting && t.silentForMs() > LINK_TIMEOUT_MS) {
                 reconnecting = true;

@@ -15,16 +15,15 @@ final class DabC100Chip {
     static final int EP_OUT = 0x02;
     static final int EP_IN = 0x82;
     static final int SIGNAL_NONE = 2000;
-    static final int SIGNAL_WEAK = 700;
     private static final int INTERFACE_TRIES = 100;
     private static final int CLOCK_PLAN_FAILED = -14;
     private static final int CHIP_READ = 0x800;
     private static final byte[] EMPTY = new byte[0];
     private static final int[] MODE_1A = {0xB4, 0x44, 0x04, 0x84};
 
-    private final DabTuner.Transport t;
-    private final DabTuner.Sleeper sleeper;
-    private final DabTuner.Clock clock;
+    private final DabReceiver.Transport t;
+    private final DabReceiver.Sleeper sleeper;
+    private final DabReceiver.Clock clock;
 
     int firmwareLevel = -1;
     private int plan = -1;
@@ -67,13 +66,13 @@ final class DabC100Chip {
         boolean locked() { return rc == 0; }
     }
 
-    DabC100Chip(DabTuner.Transport t, DabTuner.Sleeper sleeper, DabTuner.Clock clock) {
+    DabC100Chip(DabReceiver.Transport t, DabReceiver.Sleeper sleeper, DabReceiver.Clock clock) {
         this.t = t;
         this.sleeper = sleeper;
         this.clock = clock;
     }
 
-    static DabC100Chip create(DabTuner.Transport t) {
+    static DabC100Chip create(DabReceiver.Transport t) {
         return new DabC100Chip(t, ms -> Thread.sleep(ms), System::currentTimeMillis);
     }
 

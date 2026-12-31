@@ -24,7 +24,6 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
         <package android:name="android.microntek.canbus" />
-        <package android:name="com.thf.dabplayer" />
         <package android:name="com.google.android.apps.maps" />
         <package android:name="com.google.android.youtube" />
         <package android:name="de.ronny.polocan" />

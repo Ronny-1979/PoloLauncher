@@ -56,44 +56,26 @@ public final class MainActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     static final String ACTION_DAB_QUICKSTART_WAKE =
             "de.ronny.pololauncher.action.DAB_QUICKSTART_WAKE";
-    private static final DabStartupGate dabStartupGate = new DabStartupGate();
-    private boolean dabWaitingLogged;
     private boolean dabScreenReceiverRegistered;
     private static volatile boolean dabScreenOff;
     static void dabScreenChanged(boolean off) {
         dabScreenOff = off;
-        if (off) dabStartupGate.screenOff();
     }
 
     /** Fallback for head units that freeze Android for quick-start without SCREEN_OFF. */
     static void dabQuickStartWakeDetected() {
         dabScreenOff = false;
-        dabStartupGate.screenOff();
     }
     private final BroadcastReceiver dabScreenReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
                 dabScreenChanged(true);
                 if (germanyMap != null) germanyMap.saveState();
-                dabWaitingLogged = false;
-                dabReturnPending = false;
-                handler.removeCallbacks(startDabAutomatically);
-                dabReturnGeneration++;
-                handler.removeCallbacks(dabReturnCheck);
             } else if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
                 dabScreenChanged(false);
                 onStandbyWake("Bildschirm an");
-                if (activityVisible) {
-                    handler.removeCallbacks(startDabAutomatically);
-                    handler.postDelayed(startDabAutomatically, 800L);
-                }
             } else if (ACTION_DAB_QUICKSTART_WAKE.equals(intent.getAction())) {
-                dabWaitingLogged = false;
                 onStandbyWake("Quick-Start");
-                if (activityVisible) {
-                    handler.removeCallbacks(startDabAutomatically);
-                    handler.postDelayed(startDabAutomatically, 800L);
-                }
             }
         }
     };
@@ -103,9 +85,6 @@ public final class MainActivity extends Activity {
     private boolean wakeMapRebuildPending;
     private final Runnable rebuildMapAfterWake = () -> {
         if (!this.wakeMapRebuildPending || isFinishing() || isDestroyed() || !this.activityVisible) return;
-        // Never rebuild while DABdream+ is starting: the return watch would be lost and
-        // DABdream+ would stay in front. onResume re-arms the rebuild after the return.
-        if (dabReturnPending) return;
         long now = android.os.SystemClock.elapsedRealtime();
         // Static cooldown: SCREEN_ON and the Quick-Start broadcast belong to the same wake.
         if (lastWakeMapRebuildMs != 0L && now - lastWakeMapRebuildMs < 15_000L) {
@@ -123,51 +102,6 @@ public final class MainActivity extends Activity {
         DiagLog.add("Standby-Aufwachen erkannt (" + reason + ")");
         handler.removeCallbacks(rebuildMapAfterWake);
         if (activityVisible) handler.postDelayed(rebuildMapAfterWake, 2_000L);
-    }
-
-    private final Runnable startDabAutomatically = () -> {
-        boolean enabled = getSharedPreferences("cockpit_media", MODE_PRIVATE)
-                .getBoolean("dab_start_and_return", false);
-        if (!this.activityVisible || dabScreenOff || isFinishing() || !dabStartupGate.pending(enabled)) return;
-        boolean internetReady = dabInternetAvailable();
-        if (!internetReady) {
-            if (!this.dabWaitingLogged) {
-                DiagLog.add("DAB-Autostart: wartet auf bestätigten Internetzugang");
-                this.dabWaitingLogged = true;
-            }
-            handler.postDelayed(this.startDabAutomatically, 2000L);
-            return;
-        }
-        if (!dabStartupGate.claim(enabled, internetReady)) return;
-        DiagLog.add("DAB-Autostart: Internet bestätigt");
-        if (AppLauncher.launchFirst(this, "DABdream+", DabNotificationListener.DAB_PACKAGE)) {
-            DiagLog.add("DAB-Autostart: geöffnet, warte auf Vordergrund und laufenden Sender");
-            dabReturnGate.start(android.os.SystemClock.elapsedRealtime());
-            dabReturnPending = true;
-            this.dabReturnGeneration++;
-            handler.removeCallbacks(this.dabReturnCheck);
-            handler.postDelayed(this.dabReturnCheck, 1000L);
-        } else DiagLog.add("DAB-Autostart: App nicht startbar");
-    };
-
-    /**
-     * Play button while greyed out and DABdream+ is really not playing: start DABdream+ and come back
-     * to the launcher once the station runs (same watch as the automatic start).
-     * @return true if the click was handled here
-     */
-    private boolean startDabFromGrayedPlayButton() {
-        DabControls.Status status = DabControls.status(this);
-        if (status.toggle || status.playing) return false;
-        if (dabReturnPending) return true;
-        if (!AppLauncher.launchFirst(this, "DABdream+", DabNotificationListener.DAB_PACKAGE)) return false;
-        DiagLog.add("DAB-Playtaste: DABdream+ läuft nicht, wird gestartet");
-        dabReturnForced = true;
-        dabReturnGate.start(android.os.SystemClock.elapsedRealtime());
-        dabReturnPending = true;
-        dabReturnGeneration++;
-        handler.removeCallbacks(dabReturnCheck);
-        handler.postDelayed(dabReturnCheck, 1000L);
-        return true;
     }
 
     private boolean dabInternetAvailable() {
@@ -200,9 +134,6 @@ public final class MainActivity extends Activity {
         if (now - mapUpdateResumedAt < MapUpdateSchedule.SETTLE_MS) return false;
         if (lastWakeMapRebuildMs != 0L && now - lastWakeMapRebuildMs < MapUpdateSchedule.SETTLE_MS) return false;
         if (wakeMapRebuildPending || dabScreenOff) return false;
-        boolean dabEnabled = getSharedPreferences("cockpit_media", MODE_PRIVATE)
-                .getBoolean("dab_start_and_return", false);
-        if (dabStartupGate.pending(dabEnabled)) return false;
         return dabInternetAvailable();
     }
 
@@ -265,79 +196,6 @@ public final class MainActivity extends Activity {
         }
     }
 
-    // Static: the return watch must survive recreate() (map rebuild after standby wake).
-    private static final DabReturnGate dabReturnGate = new DabReturnGate();
-    private static volatile boolean dabReturnPending;
-    /** Return to the launcher was requested by the play button (works without the "start and return" setting). */
-    private static volatile boolean dabReturnForced;
-    private int dabReturnGeneration;
-    private final java.util.concurrent.ExecutorService dabReturnExecutor =
-            java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
-                Thread t = new Thread(r, "dab-return-check");
-                t.setDaemon(true);
-                return t;
-            });
-    private String lastDabReturnLog = "";
-
-    /** Prüft jede Sekunde, ob DABdream+ vorn ist und der Sender läuft; erst dann geht es zurück. */
-    private final Runnable dabReturnCheck = () -> {
-        if (dabScreenOff || isFinishing() || isDestroyed()
-                || !(dabReturnForced || getSharedPreferences("cockpit_media", MODE_PRIVATE)
-                .getBoolean("dab_start_and_return", false))) return;
-        final int generation = dabReturnGeneration;
-        final Context app = getApplicationContext();
-        try {
-            dabReturnExecutor.execute(() -> {
-                boolean foregroundKnown = CarPlayAutoReturn.hasUsageAccess(app);
-                String foreground = foregroundKnown ? ForegroundAppDetector.currentPackage(app) : null;
-                boolean dabForeground = foreground != null
-                        && DabNotificationListener.isDabPackage(app, foreground);
-                if (foregroundKnown && foreground == null) foregroundKnown = false;
-                boolean playing = DabControls.status(app).playing;
-                final boolean known = foregroundKnown;
-                handler.post(() -> {
-                    if (generation != dabReturnGeneration || isDestroyed()) return;
-                    DabReturnGate.Result result = dabReturnGate.update(
-                            android.os.SystemClock.elapsedRealtime(), known, dabForeground, playing);
-                    String state = "DABdream+ vorn=" + (known ? (dabForeground ? "ja" : "nein") : "?")
-                            + ", Sender läuft=" + (playing ? "ja" : "nein");
-                    if (!state.equals(lastDabReturnLog)) {
-                        lastDabReturnLog = state;
-                        DiagLog.add("DAB-Autostart: " + state);
-                    }
-                    if (result == DabReturnGate.Result.WAIT) {
-                        handler.postDelayed(this.dabReturnCheck, 1000L);
-                    } else if (result == DabReturnGate.Result.RETURN) {
-                        if (dabReturnGate.timedOut())
-                            DiagLog.add("DAB-Autostart: Sender nicht erkannt, Rückkehr nach Zeitlimit");
-                        dabReturnPending = false;
-                        returnAfterDabStartup();
-                        dabReturnForced = false;
-                    } else {
-                        dabReturnPending = false;
-                        dabReturnForced = false;
-                        DiagLog.add("DAB-Autostart: DABdream+ wurde verlassen, keine automatische Rückkehr");
-                    }
-                });
-            });
-        } catch (java.util.concurrent.RejectedExecutionException shuttingDown) {
-            // activity is going away
-        }
-    };
-
-    private void returnAfterDabStartup() {
-        if (dabScreenOff || isFinishing() || isDestroyed()
-                || !(dabReturnForced || getSharedPreferences("cockpit_media", MODE_PRIVATE)
-                .getBoolean("dab_start_and_return", false))) return;
-        try {
-            startActivity(new Intent(this, MainActivity.class).addFlags(
-                    Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
-                            | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-            DiagLog.add("DAB-Autostart: Launcher-Rückkehr angefordert");
-        } catch (RuntimeException error) {
-            DiagLog.add("DAB-Autostart: Launcher-Rückkehr fehlgeschlagen: " + error);
-        }
-    }
     private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.GERMANY);
     private final SimpleDateFormat sidebarDateFormat = new SimpleDateFormat("d.M.yy", Locale.GERMANY);
     private final SimpleDateFormat sidebarWeekdayFormat = new SimpleDateFormat("EEEE", Locale.GERMANY);
@@ -447,7 +305,6 @@ public final class MainActivity extends Activity {
     private boolean localityRequestInFlight;
     private long lastLocalityAttemptElapsed;
     private boolean weatherRefreshForNewLocality;
-    private DabSessionWatcher dabWatcher;
     private DabControls.Status dabControlsStatus;
     /** User setting: the front-left door contact is defective, so its bit is ignored. */
     private boolean doorFlFault = true;
@@ -534,8 +391,6 @@ public final class MainActivity extends Activity {
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideSystemUi();
-        MediaInfo.restore(this);
-        dabWatcher = new DabSessionWatcher(this);
         doorFlFault = VehiclePreferences.doorFlFault(this);
         buildUi();
         registerAppChangeListener();
@@ -757,8 +612,7 @@ public final class MainActivity extends Activity {
         bar.addView(webRadioButton, lp(dp(45), dp(45), 0));
         addDockSlot(bar, 0, DockIconView.MAPS, "Google Maps", "com.google.android.apps.maps",
                 () -> AppLauncher.launchMaps(this));
-        addDockSlot(bar, 1, DockIconView.DAB, "DABdream+", AppLauncher.findDabPackage(this),
-                () -> AppLauncher.launchDab(this));
+        addDockSlot(bar, 1, DockIconView.PLUS, "Freier App-Platz", null, null);
         addDockSlot(bar, 2, DockIconView.CARPLAY, "CarPlay", AppLauncher.findCarPlayPackage(this),
                 () -> AppLauncher.launchCarPlay(this));
         addDockSlot(bar, 3, DockIconView.YOUTUBE, "YouTube", "com.google.android.youtube",
@@ -812,7 +666,7 @@ public final class MainActivity extends Activity {
 
         LinearLayout head = row();
         head.setGravity(Gravity.CENTER_VERTICAL);
-        dabStation = label("DABdream+", 12, MbuxTheme.MUTED, Typeface.BOLD);
+        dabStation = label("Radio", 12, MbuxTheme.MUTED, Typeface.BOLD);
         dabStation.setMaxLines(1);
         dabStation.setEllipsize(android.text.TextUtils.TruncateAt.END);
         head.addView(dabStation, lp(0, -2, 1f));
@@ -909,7 +763,7 @@ public final class MainActivity extends Activity {
         coverFrame.addView(dabArtwork, new FrameLayout.LayoutParams(-1, -1));
         coverFrame.setOnLongClickListener(v -> saveShownArtworkAsLogo());
         head.addView(coverFrame, lp(dp(64), dp(64), 0));
-        dabStation = label("DABdream+", 13, MbuxTheme.TEXT, Typeface.BOLD);
+        dabStation = label("Radio", 13, MbuxTheme.TEXT, Typeface.BOLD);
         dabStation.setMaxLines(3);
         dabStation.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams stationLp = lp(0, -2, 1f);
@@ -989,16 +843,6 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private static boolean noTrackText(String title) {
-        String t = title == null ? "" : title.trim();
-        return t.isEmpty() || t.equalsIgnoreCase("DABdream+") || t.equalsIgnoreCase("DABdream")
-                || t.equals("Noch keine Titeldaten");
-    }
-
-    private static String plain(String value) {
-        return value == null ? "" : value.toLowerCase(java.util.Locale.ROOT).replaceAll("\\s+", " ").trim();
-    }
-
     /**
      * Manche Sender liefern keine Titeldaten: Dann steht der Sendername im Interpret-Feld und die
      * gemerkte Station ist noch die vom vorherigen Sender. Für den Cover-Stil wird das so geordnet:
@@ -1010,18 +854,7 @@ public final class MainActivity extends Activity {
             String[] parts = IcyMetadata.splitArtistTitle(WebRadioState.title());
             return new String[]{WebRadioState.station().name, parts[1].isEmpty() ? (WebRadioState.dab() ? "DAB+" : "Webradio") : parts[1], parts[0]};
         }
-        String station = MediaInfo.station();
-        String title = MediaInfo.title();
-        String artist = MediaInfo.artist();
-        boolean artistKnown = artist != null && !artist.trim().isEmpty()
-                && !artist.equals("Interpret nicht verfügbar");
-        if (artistKnown && noTrackText(title)) {
-            return new String[]{artist, "Keine Titeldaten", ""};
-        }
-        if (artistKnown && !plain(title).equals(plain(artist)) && plain(title).contains(plain(artist))) {
-            return new String[]{artist, title, ""};
-        }
-        return new String[]{station, title, artist};
+        return new String[]{"Radio", "Sender wählen", ""};
     }
 
     private LinearLayout dabTextsBox;
@@ -2360,21 +2193,19 @@ public final class MainActivity extends Activity {
             showSeatbeltWarning(s);
             showWaterWarning(s);
             restackBanners();
-            // Event-driven: the watcher only retries registration here (cheap), no Binder call per tick.
-            dabWatcher.poll();
             dabControlsStatus = radioStatus();
             updateDabButtons();
+            String[] texts = dabDisplayTexts();
             if (dabCoverBuilt) {
-                String[] texts = dabDisplayTexts();
                 setTextFx(dabStation, texts[0]);
                 setTextFx(dabTitle, texts[1]);
                 setTextFx(dabArtist, texts[2]);
                 fitDabStationName();
                 fitDabTexts();
             } else {
-                setTextIfChanged(dabStation, MediaInfo.station());
-                setTextIfChanged(dabTitle, MediaInfo.title());
-                setTextIfChanged(dabArtist, MediaInfo.artist());
+                setTextIfChanged(dabStation, texts[0]);
+                setTextIfChanged(dabTitle, texts[1]);
+                setTextIfChanged(dabArtist, texts[2]);
             }
             applyFxState();
             updateEveningDimIfDue();
@@ -2546,36 +2377,25 @@ public final class MainActivity extends Activity {
                     android.widget.Toast.makeText(this, "Noch keine Webradio-Favoriten", android.widget.Toast.LENGTH_SHORT).show();
                 return;
             }
-            if (NativeDab.active(this) && !MediaInfo.playing()) {
-                // eigener DAB+-Empfang: Wiedergabe/Wechsel über die Favoriten, ohne DABdream+
-                boolean any = !WebRadioStore.favorites(this).isEmpty() || WebRadioStore.last(this) != null;
-                if (!any) startActivity(new Intent(this, WebRadioActivity.class).putExtra("dab", true));
-                else if (command == DabControls.TOGGLE) WebRadioService.toggle(this);
-                else WebRadioService.skip(this, command == DabControls.NEXT ? 1 : -1);
-                return;
-            }
-            if (command == DabControls.TOGGLE && startDabFromGrayedPlayButton()) return;
-            if (!DabControls.send(this, command)) {
-                android.widget.Toast.makeText(this, "DABdream+ bietet diesen Befehl gerade nicht an – Diagnose prüfen", android.widget.Toast.LENGTH_SHORT).show();
-            }
-            dabWatcher.refreshNow();
-            dabControlsStatus = dabWatcher.status();
-            updateDabButtons();
+            // Nichts läuft: Wiedergabe/Wechsel über die Favoriten, ohne Favoriten die Senderliste
+            boolean any = !WebRadioStore.favorites(this).isEmpty() || WebRadioStore.last(this) != null;
+            if (!any) startActivity(new Intent(this, WebRadioActivity.class).putExtra("dab", true));
+            else if (command == DabControls.TOGGLE) WebRadioService.toggle(this);
+            else WebRadioService.skip(this, command == DabControls.NEXT ? 1 : -1);
         });
         return button;
     }
 
     /** True while DAB+ or the web radio is audibly playing (level meter, pulsing play button). */
     private static boolean radioPlaying() {
-        return WebRadioState.active() ? WebRadioState.playing() : MediaInfo.playing();
+        return WebRadioState.active() && WebRadioState.playing();
     }
 
-    /** Button state of the radio tile: web radio while it is active, otherwise DABdream+. */
+    /** Button state of the radio tile: the running station, otherwise all buttons are ready to start one. */
     private DabControls.Status radioStatus() {
         if (WebRadioState.active())
             return DabControls.webStatus(WebRadioState.playing(), !WebRadioStore.favorites(this).isEmpty());
-        if (NativeDab.active(this) && !MediaInfo.playing()) return DabControls.webStatus(false, true);
-        return dabWatcher.status();
+        return DabControls.webStatus(false, true);
     }
 
     private byte[] artworkSlideBytes;
@@ -2598,7 +2418,7 @@ public final class MainActivity extends Activity {
 
     private Bitmap radioArtwork() {
         WebStation web = WebRadioState.active() ? WebRadioState.station() : null;
-        if (web == null) return MediaInfo.artwork();
+        if (web == null) return null;
         byte[] slide = web.isDab() ? DabState.slide() : null;
         if (slide != null) {
             if (slide != artworkSlideBytes) {
@@ -2612,11 +2432,10 @@ public final class MainActivity extends Activity {
         return logo;
     }
 
-    /** Tap on the radio tile: favourites popup while the web radio is the source, otherwise DABdream+. */
+    /** Tap on the radio tile: favourites popup while a station runs, otherwise the station list. */
     private void openRadioSource(View source) {
         if (WebRadioState.active()) RadioFavoritesDialog.show(this, source);
-        else if (NativeDab.active(this) && !MediaInfo.playing()) startActivity(new Intent(this, WebRadioActivity.class).putExtra("dab", true));
-        else AppLauncher.launchDab(this);
+        else startActivity(new Intent(this, WebRadioActivity.class).putExtra("dab", true));
     }
 
     private void updateDabButtons() {
@@ -3260,14 +3079,6 @@ public final class MainActivity extends Activity {
         if (germanyMap != null) germanyMap.applySavedZoom();
         if (germanyMap != null) germanyMap.applyHeadingMode();
         if (germanyMap != null) germanyMap.applyViewSettings();
-        handler.removeCallbacks(startDabAutomatically);
-        handler.postDelayed(startDabAutomatically, 800L);
-        if (dabReturnPending && !dabScreenOff) {
-            // A recreated Activity continues the DAB return watch of its predecessor.
-            dabReturnGeneration++;
-            handler.removeCallbacks(dabReturnCheck);
-            handler.postDelayed(dabReturnCheck, 1000L);
-        }
         mapUpdateResumedAt = android.os.SystemClock.elapsedRealtime();
         handler.removeCallbacks(mapUpdateWatch);
         handler.postDelayed(mapUpdateWatch, MapUpdateSchedule.SETTLE_MS);
@@ -3277,7 +3088,6 @@ public final class MainActivity extends Activity {
         applyFxState();
         if (lightProbe != null) lightProbe.stop();
         stopMapUpdateWatch();
-        handler.removeCallbacks(startDabAutomatically);
         mapActivityResumed = false;
         if (germanyMap != null) germanyMap.pause();
         super.onPause();
@@ -3293,7 +3103,6 @@ public final class MainActivity extends Activity {
         activityVisible = true;
         RangeTrackingService.ensureStarted(this);
         DabNotificationListener.requestReconnect(this);
-        dabWatcher.start();
         if (!runtimeActive) {
             VendorRuntime.acquire(getApplicationContext());
             runtimeActive = true;
@@ -3322,7 +3131,6 @@ public final class MainActivity extends Activity {
         handler.removeCallbacks(refreshMapTheme);
         handler.removeCallbacks(refreshNetworkState);
         handler.removeCallbacks(refreshAppPages);
-        dabWatcher.stop();
         if (runtimeActive) {
             VendorRuntime.release(getApplicationContext());
             runtimeActive = false;
@@ -3337,15 +3145,11 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onDestroy() {
         stopMapUpdateWatch();
-        dabReturnGeneration++;
-        handler.removeCallbacks(dabReturnCheck);
-        dabReturnExecutor.shutdownNow();
         if (seatbeltBlink != null) seatbeltBlink.cancel();
         MapFollowDiagnostics.event("Hauptseite onDestroy");
         iconLoader.shutdownNow();
         weatherLoader.shutdownNow();
         fuelLoader.shutdownNow();
-        if (dabWatcher != null) dabWatcher.stop();
         if (dabScreenReceiverRegistered) {
             unregisterReceiver(dabScreenReceiver);
             dabScreenReceiverRegistered = false;

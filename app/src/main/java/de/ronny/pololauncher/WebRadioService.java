@@ -56,7 +56,6 @@ public final class WebRadioService extends Service {
         if (s == null || !s.playable()) return;
         if (s.isDab()) { DabService.play(context, s); return; }
         if (WebRadioState.active() && WebRadioState.dab()) DabService.stop(context);
-        pauseDab(context);
         start(context, ACTION_PLAY, s);
     }
 
@@ -64,7 +63,6 @@ public final class WebRadioService extends Service {
     static void resumeIfWanted(Context context) {
         try {
             if (!WebRadioStore.resumeWanted(context) || WebRadioState.active()) return;
-            if (DabControls.status(context).playing) return;
             WebStation s = WebRadioStore.last(context);
             if (s == null) return;
             DiagLog.add("Webradio: setze " + s.name + " nach Neustart fort");
@@ -102,12 +100,6 @@ public final class WebRadioService extends Service {
         if (!WebRadioState.active()) return;
         if (WebRadioState.dab()) { DabService.stop(context); return; }
         start(context, ACTION_STOP, null);
-    }
-
-    static void pauseDab(Context context) {
-        try {
-            if (MediaInfo.playing()) DabControls.send(context, DabControls.TOGGLE);
-        } catch (Throwable ignored) { /* DAB control is best effort */ }
     }
 
     private static void start(Context context, String action, WebStation s) {

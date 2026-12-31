@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.Context;
-import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
@@ -46,20 +45,6 @@ public final class AppLauncher {
         }
     }
 
-
-    public static String findDabPackage(Context context) {
-        PackageManager pm = context.getPackageManager();
-        try {
-            if (pm.getLaunchIntentForPackage(DabNotificationListener.DAB_PACKAGE) != null)
-                return DabNotificationListener.DAB_PACKAGE;
-            for (ApplicationInfo info : pm.getInstalledApplications(0)) {
-                String value = (String.valueOf(pm.getApplicationLabel(info)) + " " + info.packageName).toLowerCase(Locale.ROOT);
-                if ((value.contains("dabdream") || value.contains("dab dream"))
-                        && pm.getLaunchIntentForPackage(info.packageName) != null) return info.packageName;
-            }
-        } catch (Throwable ignored) {}
-        return null;
-    }
 
     /**
      * Resolve the actual launcher activity used by the installed CarPlay/phone-link app.
@@ -151,12 +136,6 @@ public final class AppLauncher {
         } catch (Throwable ignored) {}
         try { return pm.getApplicationIcon(packageName); }
         catch (Throwable ignored) { return null; }
-    }
-
-    public static void launchDab(Activity a) {
-        String pkg = findDabPackage(a);
-        if (pkg != null && launchFirstSilent(a, pkg)) return;
-        Toast.makeText(a, "DABdream+ nicht gefunden", Toast.LENGTH_SHORT).show();
     }
 
     public static void launchCarPlay(Activity a) {

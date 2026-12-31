@@ -20,9 +20,9 @@ final class DabEntry {
         this.pty = pty;
     }
 
-    int freqKhz() { return freqIdx >= 0 && freqIdx < DabFrames.BAND3_KHZ.length ? DabFrames.BAND3_KHZ[freqIdx] : 0; }
+    int freqKhz() { return freqIdx >= 0 && freqIdx < DabBand3.BAND3_KHZ.length ? DabBand3.BAND3_KHZ[freqIdx] : 0; }
 
-    String channel() { return freqIdx >= 0 && freqIdx < DabFrames.BAND3_NAME.length ? DabFrames.BAND3_NAME[freqIdx] : "?"; }
+    String channel() { return freqIdx >= 0 && freqIdx < DabBand3.BAND3_NAME.length ? DabBand3.BAND3_NAME[freqIdx] : "?"; }
 
     static String id(long sid) { return String.format(Locale.US, "dab:%08x", sid); }
 
@@ -41,7 +41,7 @@ final class DabEntry {
             long sid = Long.parseLong(p[0], 16);
             int cid = Integer.parseInt(p[1], 16);
             int fi = Integer.parseInt(p[2]);
-            if (fi < 0 || fi >= DabFrames.BAND3_KHZ.length) return null;
+            if (fi < 0 || fi >= DabBand3.BAND3_KHZ.length) return null;
             return new DabEntry(fi, sid, cid, s.name, "", 0);
         } catch (NumberFormatException e) {
             return null;

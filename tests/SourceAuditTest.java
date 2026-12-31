@@ -137,13 +137,6 @@ public final class SourceAuditTest {
                 "Offline map management stays reachable from map settings");
         requires(settings, "navigateBack();", "Settings back navigation");
         requires(settings, "state.putString(\"settings_page\", page)", "Settings page restored after recreation");
-        requires(settings, ".getBoolean(\"dab_start_and_return\", false)", "DAB startup is opt-in");
-        // DAB autostart
-        requires(main, "dabStartupGate.claim(enabled, internetReady)", "DAB launch gate");
-        requires(main, "dabReturnGate.update(", "DAB return waits for foreground and playing station");
-        requires(main, "private static final DabReturnGate dabReturnGate", "DAB return state survives recreate()");
-        requires(main, "if (dabReturnPending) return;", "No map rebuild while DABdream+ is starting");
-        requires(main, "if (dabReturnPending && !dabScreenOff)", "Recreated Activity continues the DAB return watch");
         requires(source("RangeTrackingService"), "rearmCarPlayAfterWake();", "CarPlay return rearms after standby wake");
         String closureStore = source("RoadClosureStore");
         requires(closureStore, "https://www.list.smwa.sachsen.de/gdi/download/baustelleninfo/Baustelleninfo_Sachsen_geojson.zip", "Closure download uses the verified HTTPS address");
@@ -163,7 +156,6 @@ public final class SourceAuditTest {
                 check(saves == restores, f.getFileName() + ": canvas.save() x" + saves + " and canvas.restore() x" + restores + " must match");
             }
         }
-        requires(source("MainActivity"), "startDabFromGrayedPlayButton()", "Greyed play button starts DABdream+ when it is not running");
         requires(source("MainActivity"), "restackBanners()", "Map banners are stacked below each other");
         requires(source("Obd2Client"), "reviveInPlace(sinceData)", "A silent OBD adapter is reset in place before reconnecting");
         requires(source("Obd2Client"), "Socket.close() hängt", "OBD diagnosis reports a hanging socket close");
@@ -214,9 +206,8 @@ public final class SourceAuditTest {
         requires(source("GermanyOfflinePanel"), "addOnMapClickListener", "Tap shows closure details");
         requires(source("MapSettingsActivity"), "RoadClosures.SOURCE_NAME", "Closure source attribution (CC BY 4.0) in the map menu");
         requires(source("ForegroundAppDetector"), "LOOKBACK_MS", "Foreground lookback covers a quiet app after standby");
-        requires(main, "handler.removeCallbacks(startDabAutomatically)", "Pending DAB start is cancelled with the lifecycle");
-        String internetCheck = main.substring(main.indexOf("private boolean dabInternetAvailable()"), main.indexOf("private void returnAfterDabStartup()"));
-        requires(internetCheck, "NET_CAPABILITY_VALIDATED", "DAB waits for validated Internet");
+        String internetCheck = main.substring(main.indexOf("private boolean dabInternetAvailable()"), main.indexOf("// ---- Automatic weekly map-update check"));
+        requires(internetCheck, "NET_CAPABILITY_VALIDATED", "Map update check waits for validated Internet");
         forbids(internetCheck, "TRANSPORT_CELLULAR", "A SIM connection is not working Internet");
         // range / consumption plumbing
         requires(main, "Obd2Runtime.rangeAverage(this)", "Dashboard average is the gliding last-100-km window");
@@ -471,13 +462,10 @@ public final class SourceAuditTest {
         requires(Files.readString(java.nio.file.Paths.get("app/src/main/AndroidManifest.xml")), "foregroundServiceType=\"mediaPlayback\"",
                 "Web radio service runs as a media-playback foreground service");
         requires(source("WebRadioService"), "AUDIOFOCUS_LOSS", "Web radio ends when DAB+ or another app takes the audio focus");
-        requires(source("WebRadioService"), "pauseDab(context)", "Starting the web radio pauses a running DAB+ playback");
         requires(source("DabService"), "AUDIOFOCUS_LOSS", "Built-in DAB+ ends when another app takes the audio focus");
-        requires(source("DabService"), "pauseDab(context)", "Starting built-in DAB+ pauses a running DABdream+ playback");
         requires(Files.readString(java.nio.file.Paths.get("app/src/main/AndroidManifest.xml")), ".DabService",
                 "Manifest declares the DAB+ service");
         requires(source("WebRadioService"), "DabService.play(context, s)", "Web radio routes DAB+ stations to the DAB+ service");
-        requires(source("DabTuner"), "0x48", "DAB+ driver sends the audio on/off command");
         requires(Files.readString(java.nio.file.Paths.get("app/src/main/res/xml/network_security_config.xml")), "127.0.0.1",
                 "Network security config names the loopback address");
         requires(source("GermanyOfflineStyle"), "offline_style/",
@@ -557,12 +545,6 @@ public final class SourceAuditTest {
                 "Germany updater compares remote freshness without legacy Mapsforge baselines");
         requires(source("RangeTrackingService"), "carplay-foreground-check",
                 "UsageStats and CarPlay package probing run off the service main thread");
-        requires(source("DabSessionWatcher"), "catch (RuntimeException sessionRace)",
-                "MediaSession disappearing during bind cannot crash the main thread");
-        requires(source("MediaInfo"), "MAX_TEXT_CHARS = 512",
-                "DAB metadata is bounded before persistence and display");
-        requires(source("DabNotificationListener"), "value instanceof CharSequence",
-                "Notification metadata ignores arbitrary object toString payloads");
         forbids(source("RangeTrackingService"), "String foreground = ForegroundAppDetector.currentPackage(this)",
                 "Service main loop never performs UsageStats query synchronously");
         requires(main, "SolarDaylight.isNight", "Automatic map mode follows the GPS solar position");
@@ -624,13 +606,7 @@ public final class SourceAuditTest {
         requires(manifest, ".GermanyOfflineResumeReceiver",
                 "Manifest registers the Germany build recovery receiver");
         // DAB / media
-        String watcher = source("DabSessionWatcher");
-        requires(watcher, "MediaInfo.updateArtwork(artwork(m))", "Missing artwork clears the logo");
-        requires(watcher, "registerCallback(callback, handler)", "DAB state is event driven");
         forbids(main, "getActiveSessions", "The UI thread makes no MediaSession Binder query per tick");
-        requires(main, "dabWatcher.poll()", "Dashboard tick only retries watcher registration");
-        requires(source("MediaInfo"), "WeakReference<Bitmap> artworkSource", "Large source artwork is not retained beside the scaled copy");
-        requires(source("DabNotificationListener"), "LABEL_CHECKS", "Package label checks are cached");
         // CAN / vendor input
         String hctBinder = source("HctCanbusBinderRuntime");
         requires(hctBinder, "executeBinderTask(\"Verbindung initialisieren\"", "Binder setup stays off the main thread");

@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** USB access to the DAB stick (C100/DTR-100 16c0:05dc or Si4684 module 1a86:5537): find, ask for permission, claim interface 0 and its bulk endpoints. */
+/** USB access to the DAB stick (C100/DTR-100 16c0:05dc): find, ask for permission, claim interface 0 and its bulk endpoints. */
 final class DabUsb {
     private DabUsb() {}
 
@@ -28,11 +28,7 @@ final class DabUsb {
     }
 
     static boolean matches(UsbDevice d) {
-        return isSi4684(d) || isC100(d);
-    }
-
-    static boolean isSi4684(UsbDevice d) {
-        return d != null && d.getVendorId() == DabTuner.VID && d.getProductId() == DabTuner.PID;
+        return isC100(d);
     }
 
     /** wRadio C100 / DTR-100 family: 16c0:05dc is a shared V-USB id, so the bulk endpoints 0x02 and 0x82 decide. */
@@ -58,7 +54,6 @@ final class DabUsb {
 
     /** Called from a visible activity: Android shows the permission dialog only for foreground requests, not from the service. */
     static void requestIfNeeded(Context c) {
-        if (!NativeDab.enabled(c)) return;
         long now = android.os.SystemClock.elapsedRealtime();
         if (askedAt != 0 && now - askedAt < 30_000) return;
         UsbDevice d = find(c);
@@ -77,7 +72,7 @@ final class DabUsb {
     }
 
     /** Claimed connection; closing it releases the stick. */
-    static final class Opened implements DabTuner.Transport {
+    static final class Opened implements DabReceiver.Transport {
         private final UsbDeviceConnection connection;
         private final Map<Integer, UsbEndpoint> endpoints;
 
@@ -116,17 +111,13 @@ final class DabUsb {
             UsbEndpoint e = intf.getEndpoint(i);
             if (e.getType() == UsbConstants.USB_ENDPOINT_XFER_BULK) eps.put(e.getAddress(), e);
         }
-        boolean c100 = isC100(d);
-        boolean endpointsOk = c100
-                ? eps.containsKey(DabC100Chip.EP_OUT) && eps.containsKey(DabC100Chip.EP_IN)
-                : eps.containsKey(DabTuner.EP_COMMANDS) && eps.containsKey(DabTuner.EP_AUDIO) && eps.containsKey(DabTuner.EP_REPLIES);
-        if (!endpointsOk)
+        if (!eps.containsKey(DabC100Chip.EP_OUT) || !eps.containsKey(DabC100Chip.EP_IN))
             throw new IOException("Endpunkte passen nicht (gefunden: " + eps.keySet() + ")");
         UsbDeviceConnection connection = manager.openDevice(d);
         if (connection == null) throw new IOException("USB-Gerät nicht zu öffnen");
         if (!connection.claimInterface(intf, true)) {
             connection.close();
-            throw new IOException("USB-Interface belegt (DABdream+ beenden)");
+            throw new IOException("USB-Interface belegt (andere DAB-App beenden)");
         }
         return new Opened(connection, eps);
     }

@@ -1,5 +1,12 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.7.0 / versionCode 360**. Basis v2.6.5.
+- DABdream+ ausgebaut: kein Autostart, keine Rückkehr, keine Steuerung und keine Medien-Überwachung mehr; der Dock-Platz 2 ist ein freier App-Platz. DAB+ läuft nur noch über den Launcher.
+- Einstellungen „DAB+ mit eigenem Empfang“ und „DABdream beim Start öffnen“ entfallen; Medienzugriff (CarPlay-Erkennung) bleibt.
+- Kachel ohne laufenden Sender zeigt „Radio / Sender wählen“, Tipp öffnet die Senderliste; der Kachel-Stil ohne Cover zeigt jetzt auch Webradio und DAB+.
+- Alten Si4684-Treiber entfernt (passte nicht zum Stick) und weitere ungenutzte Teile.
+- Nicht am Radio geprüft.
+
 - Version: **2.6.5 / versionCode 359**. Basis v2.6.4.
 - Start: Spritpreis-Einstellungen werden im Hintergrund geladen, die Oberfläche wartet nicht mehr darauf (UI-Blockade 2,5 s laut Diagnose).
 

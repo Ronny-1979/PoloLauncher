@@ -172,30 +172,16 @@ public final class DiagnosticsActivity extends Activity {
                 .append(" l/100 km\n");
         Intent appQuery = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         b.append("Sichtbare startbare Apps: ").append(getPackageManager().queryIntentActivities(appQuery, 0).size()).append("\n\n");
-        b.append("DABdream+ Paket: ").append(installed(DabNotificationListener.DAB_PACKAGE) ? "JA" : "NEIN").append("  [").append(DabNotificationListener.DAB_PACKAGE).append("]\n");
-        b.append("Medienzugriff: ").append(DabNotificationListener.accessGranted(this) ? "ERLAUBT" : "NICHT ERLAUBT").append("\n");
-        b.append("DAB Sender: ").append(MediaInfo.station()).append("\n");
-        b.append("DAB Titel: ").append(MediaInfo.title()).append("\n");
-        b.append("DAB Interpret: ").append(MediaInfo.artist()).append("\n");
-        b.append("DAB spielt: ").append(MediaInfo.playing()).append("\n");
-        b.append("DAB letzte Daten: ").append(MediaInfo.updatedAt() == 0 ? "nie" : new Date(MediaInfo.updatedAt())).append("\n\n");
+        b.append("Medienzugriff: ").append(DabNotificationListener.accessGranted(this) ? "ERLAUBT" : "NICHT ERLAUBT").append("\n\n");
         b.append("Webradio: ").append(WebRadioState.active() ? (WebRadioState.playing() ? "spielt " : "pausiert ")
                 + (WebRadioState.station() == null ? "" : WebRadioState.station().name) : "aus")
                 .append("  Favoriten: ").append(WebRadioStore.favorites(this).size()).append("\n\n");
-        b.append(DabInterfaceReport.build(this));
         b.append(UsbReport.build(this));
-        b.append("DAB+ eigener Empfang: ").append(NativeDab.enabled(this) ? "an" : "aus")
-                .append("  Dienst: ").append(WebRadioState.dab() ? (WebRadioState.playing() ? "spielt " : "pausiert ")
+        b.append("DAB+ Dienst: ").append(WebRadioState.dab() ? (WebRadioState.playing() ? "spielt " : "pausiert ")
                         + (WebRadioState.station() == null ? "" : WebRadioState.station().name) : "aus")
                 .append("  Empfang: ").append(DabState.level()).append("/5")
                 .append("  Sender: ").append(DabStore.stations(this).size())
                 .append(DabState.status().isEmpty() ? "" : "  Status: " + DabState.status()).append("\n\n");
-        DabControls.Status controls = DabControls.status(this);
-        b.append("DAB-Steuerung: Session=").append(controls.found)
-                .append(" Zurück=").append(controls.previous)
-                .append(" Play/Pause=").append(controls.toggle)
-                .append(" Weiter=").append(controls.next)
-                .append(" Aktionen=0x").append(Long.toHexString(controls.actions)).append("\n\n");
         appendActiveMediaSessions(b);
 
         b.append("HCT CANBUS Binder: ").append(HctCanbusBinderRuntime.isConnected() ? "VERBUNDEN" : "NICHT VERBUNDEN").append("\n");
