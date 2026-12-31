@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.10.3 / versionCode 377**. Basis v2.10.2.
+- Silvester-Überraschung erweitert (nur 31.12. und 1.1.).
+
 - Version: **2.10.2 / versionCode 376**. Basis v2.10.1.
 - Kleine Überraschung am 31.12. und 1.1.
 
