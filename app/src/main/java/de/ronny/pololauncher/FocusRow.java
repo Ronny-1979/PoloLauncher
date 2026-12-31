@@ -109,11 +109,81 @@ final class FocusRow extends LinearLayout {
     int focus() { return focus; }
 
     void move(int step) {
+        slide(step, step > 0 ? px(34) : -px(34));
+    }
+
+    private void slide(int step, float from) {
         if (stations == null || stations.size() < 2) return;
         focus = wrap(focus + step, stations.size());
         bind();
-        setTranslationX(step > 0 ? px(34) : -px(34));
-        animate().translationX(0).setDuration(150).withLayer().start();
+        setTranslationX(from);
+        animate().cancel();
+        animate().translationX(0).setDuration(180)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator()).withLayer().start();
+    }
+
+    /** Finger drag: the row follows the finger. */
+    void drag(float dx) {
+        animate().cancel();
+        float limit = px(120);
+        setTranslationX(Math.max(-limit, Math.min(limit, dx * 0.7f)));
+    }
+
+    /** Finger lifted after a drag: switch station if pulled far enough, otherwise snap back. */
+    void release(float dx) {
+        float t = getTranslationX();
+        int step = dx < -px(50) ? 1 : dx > px(50) ? -1 : 0;
+        if (step == 0 || stations == null || stations.size() < 2) {
+            animate().cancel();
+            animate().translationX(0).setDuration(150).withLayer().start();
+        } else slide(step, t + step * px(100));
+    }
+
+    /** Horizontal swipe anywhere on the host view moves the row; other touches pass through. */
+    static final class Swiper {
+        interface Sender { boolean send(android.view.MotionEvent event); }
+        private final android.view.ViewConfiguration config;
+        private FocusRow row;
+        private float downX, downY;
+        private boolean tracking, dragging;
+
+        Swiper(Context context) { config = android.view.ViewConfiguration.get(context); }
+
+        void setRow(FocusRow row) { this.row = row; }
+
+        /** Returns true when the event was consumed by the drag. */
+        boolean handle(android.view.MotionEvent ev, Sender superDispatch) {
+            if (row == null) return false;
+            switch (ev.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    downX = ev.getX(); downY = ev.getY(); tracking = true; dragging = false;
+                    return false;
+                case android.view.MotionEvent.ACTION_MOVE: {
+                    if (!tracking) return dragging;
+                    float dx = ev.getX() - downX, dy = ev.getY() - downY;
+                    if (!dragging) {
+                        if (Math.abs(dx) > config.getScaledTouchSlop() * 2 && Math.abs(dx) > Math.abs(dy) * 1.3f) {
+                            dragging = true;
+                            android.view.MotionEvent cancel = android.view.MotionEvent.obtain(ev);
+                            cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);
+                            superDispatch.send(cancel);
+                            cancel.recycle();
+                        } else return false;
+                    }
+                    row.drag(dx);
+                    return true;
+                }
+                case android.view.MotionEvent.ACTION_UP:
+                case android.view.MotionEvent.ACTION_CANCEL: {
+                    boolean was = dragging;
+                    if (was) row.release(ev.getX() - downX);
+                    tracking = false; dragging = false;
+                    return was;
+                }
+                default:
+                    return dragging;
+            }
+        }
     }
 
     private void bind() {

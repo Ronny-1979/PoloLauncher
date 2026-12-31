@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.9.6 / versionCode 370**. Basis v2.9.5.
+- Sender-Reihe: Wischen auch auf Text und freien Flächen der Kachel (Kachel nimmt Berührungen an); die Reihe folgt jetzt dem Finger und rastet beim Loslassen ein, danach weiche Auslauf-Animation.
+
 - Version: **2.9.5 / versionCode 369**. Basis v2.9.4.
 - Favoriten-Popup: Wischen funktioniert auf der ganzen Kachel; ein Tipp in die Kachel schließt sie nicht mehr, nur das Wählen eines Senders (oder Tipp außerhalb / Zurück).
 

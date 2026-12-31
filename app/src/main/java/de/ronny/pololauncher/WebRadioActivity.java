@@ -65,7 +65,7 @@ public final class WebRadioActivity extends Activity {
     private TextView focusSub;
     private WebStation focusStation;
     private boolean focusActive;
-    private android.view.GestureDetector swipe;
+    private FocusRow.Swiper swiper;
 
     private final Runnable refresh = new Runnable() {
         @Override public void run() { refreshBar(); handler.postDelayed(this, 500L); }
@@ -154,24 +154,14 @@ public final class WebRadioActivity extends Activity {
         main.addView(scroll, scrollLp);
 
         main.addView(buildPlayerBar(), new LinearLayout.LayoutParams(-1, dp(76)));
-        swipe = new android.view.GestureDetector(this, new android.view.GestureDetector.SimpleOnGestureListener() {
-            @Override public boolean onFling(android.view.MotionEvent e1, android.view.MotionEvent e2, float vx, float vy) {
-                if (!focusActive || e1 == null || e2 == null) return false;
-                float dx = e2.getX() - e1.getX();
-                float dy = e2.getY() - e1.getY();
-                if (Math.abs(dx) < dp(60) || Math.abs(dx) < Math.abs(dy) * 1.5f) return false;
-                final int step = dx < 0 ? 1 : -1;
-                handler.post(() -> moveFocus(step));
-                return true;
-            }
-        });
+        swiper = new FocusRow.Swiper(this);
         setContentView(root);
         if (getIntent().getBooleanExtra("dab", false)) selectTab(TAB_DAB);
         else selectTab(WebRadioStore.favorites(this).isEmpty() ? TAB_SEARCH : TAB_FAVORITES);
     }
 
     @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
-        if (focusActive && swipe != null) swipe.onTouchEvent(ev);
+        if (focusActive && swiper != null && swiper.handle(ev, e -> super.dispatchTouchEvent(e))) return true;
         return super.dispatchTouchEvent(ev);
     }
 
@@ -370,6 +360,7 @@ public final class WebRadioActivity extends Activity {
         LinearLayout.LayoutParams countLp = new LinearLayout.LayoutParams(-1, -2);
         countLp.topMargin = dp(8);
         content.addView(focusCount, countLp);
+        swiper.setRow(focusRow);
         focusRow.setStations(list, start);
     }
 

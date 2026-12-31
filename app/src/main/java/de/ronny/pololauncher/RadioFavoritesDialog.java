@@ -34,22 +34,14 @@ final class RadioFavoritesDialog {
         final LinearLayout[] holder = new LinearLayout[1];
         final FocusRow[] rowRef = new FocusRow[1];
 
-        final android.view.GestureDetector swipe = new android.view.GestureDetector(a, new android.view.GestureDetector.SimpleOnGestureListener() {
-            @Override public boolean onFling(android.view.MotionEvent e1, android.view.MotionEvent e2, float vx, float vy) {
-                if (e1 == null || e2 == null || rowRef[0] == null) return false;
-                float dx = e2.getX() - e1.getX();
-                float dy = e2.getY() - e1.getY();
-                if (Math.abs(dx) < px(d, 60) || Math.abs(dx) < Math.abs(dy) * 1.5f) return false;
-                rowRef[0].move(dx < 0 ? 1 : -1);
-                return true;
-            }
-        });
+        final FocusRow.Swiper swiper = new FocusRow.Swiper(a);
         LinearLayout shell = new LinearLayout(a) {
             @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
-                swipe.onTouchEvent(ev);
+                if (swiper.handle(ev, e -> super.dispatchTouchEvent(e))) return true;
                 return super.dispatchTouchEvent(ev);
             }
         };
+        shell.setClickable(true);
         holder[0] = shell;
         shell.setOrientation(LinearLayout.VERTICAL);
         shell.setPadding(px(d, 18), px(d, 18), px(d, 18), px(d, 16));
@@ -88,6 +80,7 @@ final class RadioFavoritesDialog {
                 }
             });
             rowRef[0] = row;
+            swiper.setRow(row);
             shell.addView(row, new LinearLayout.LayoutParams(-1, px(d, 150)));
             name.setGravity(Gravity.CENTER);
             name.setEllipsize(android.text.TextUtils.TruncateAt.END);
