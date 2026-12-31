@@ -26,6 +26,11 @@ final class LogoCache {
     private static final ExecutorService POOL = Executors.newFixedThreadPool(3);
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
+    /** A logo that could not be fetched is not asked for again right away (the tile asks every 500 ms); one request per station at a time. */
+    private static final long FAIL_RETRY_MS = 5L * 60 * 1000;
+    private static final java.util.Map<String, java.util.List<Callback>> PENDING = new java.util.HashMap<>();
+    private static final java.util.Map<String, Long> FAILED_AT = new java.util.HashMap<>();
+
     private LogoCache() {}
 
     private static File customFile(Context context, WebStation station) {
@@ -55,6 +60,7 @@ final class LogoCache {
             file.getParentFile().mkdirs();
             try (FileOutputStream out = new FileOutputStream(file)) { logo.compress(Bitmap.CompressFormat.PNG, 95, out); }
             MEMORY.put(station.id, logo);
+            synchronized (PENDING) { FAILED_AT.remove(station.id); }
             return true;
         } catch (Throwable error) {
             DiagLog.add("Webradio: eigenes Logo nicht übernommen (" + error.getClass().getSimpleName() + ")");
@@ -73,6 +79,7 @@ final class LogoCache {
             file.getParentFile().mkdirs();
             try (FileOutputStream out = new FileOutputStream(file)) { logo.compress(Bitmap.CompressFormat.PNG, 95, out); }
             MEMORY.put(station.id, logo);
+            synchronized (PENDING) { FAILED_AT.remove(station.id); }
             return true;
         } catch (Throwable error) {
             DiagLog.add("Webradio: Logo nicht gespeichert (" + error.getClass().getSimpleName() + ")");
@@ -96,6 +103,15 @@ final class LogoCache {
         if (cached != null) { callback.onLogo(cached); return; }
         File dir = new File(context.getCacheDir(), "radio_logos");
         File file = new File(dir, station.id.replaceAll("[^A-Za-z0-9_-]", "_") + ".png");
+        synchronized (PENDING) {
+            Long failed = FAILED_AT.get(station.id);
+            if (failed != null && android.os.SystemClock.elapsedRealtime() - failed < FAIL_RETRY_MS && !hasCustom(context, station)) return;
+            java.util.List<Callback> waiting = PENDING.get(station.id);
+            if (waiting != null) { waiting.add(callback); return; }
+            waiting = new java.util.ArrayList<>();
+            waiting.add(callback);
+            PENDING.put(station.id, waiting);
+        }
         try {
             POOL.execute(() -> {
                 Bitmap bitmap = null;
@@ -123,11 +139,18 @@ final class LogoCache {
                     DiagLog.add("Webradio: Logo " + station.name + " nicht geladen (" + error.getClass().getSimpleName() + ": " + error.getMessage() + ")");
                 }
                 final Bitmap result = bitmap;
+                final java.util.List<Callback> done;
+                synchronized (PENDING) {
+                    done = PENDING.remove(station.id);
+                    if (result == null) FAILED_AT.put(station.id, android.os.SystemClock.elapsedRealtime());
+                    else FAILED_AT.remove(station.id);
+                }
                 if (result == null) return;
                 MEMORY.put(station.id, result);
-                MAIN.post(() -> callback.onLogo(result));
+                if (done != null) for (Callback c : done) MAIN.post(() -> c.onLogo(result));
             });
         } catch (Throwable stopped) {
+            synchronized (PENDING) { PENDING.remove(station.id); }
             DiagLog.add("Webradio: Logo nicht geladen (" + stopped.getClass().getSimpleName() + ")");
         }
     }
