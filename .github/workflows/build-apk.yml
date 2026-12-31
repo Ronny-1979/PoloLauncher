@@ -1,6 +1,6 @@
 name: Build APK
 
-# Baut die Debug-APK (wie BUILD_APK_WINDOWS.bat) und legt sie als GitHub-Release ab.
+# Baut die schnelle Release-APK (wie BUILD_APK_WINDOWS.bat; gleicher Paketname und Schlüssel wie die Debug-Version) und legt sie als GitHub-Release ab.
 # Start: automatisch bei jedem Push auf main (außer reinen Doku-Änderungen) oder von Hand
 # über Actions -> Build APK -> Run workflow.
 on:
@@ -49,7 +49,7 @@ jobs:
       - name: APK bauen
         run: |
           for i in 1 2 3; do
-            if sh gradlew assembleDebug --no-daemon --stacktrace; then exit 0; fi
+            if sh gradlew assembleRelease --no-daemon --stacktrace; then exit 0; fi
             echo "::warning::Bauversuch $i fehlgeschlagen, neuer Versuch nach Pause"
             sleep $((i * 60))
           done
@@ -59,32 +59,32 @@ jobs:
         continue-on-error: true
         run: |
           AS=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          FP=$("$AS" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep -E "SHA-256" | head -1)
+          FP=$("$AS" verify --print-certs app/build/outputs/apk/release/app-release.apk | grep -E "SHA-256" | head -1)
           echo "$FP"
           echo "::notice title=APK-Fingerabdruck::$FP"
           KP=$(keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android 2>&1 | grep -E "SHA256:|Fehler|error|exception" | head -2 | tr '\n' ' ')
           echo "::notice title=Keystore-Fingerabdruck::$KP"
 
       - name: APK umbenennen
-        run: cp app/build/outputs/apk/debug/app-debug.apk "PoloLauncher_v${{ steps.ver.outputs.v }}_debug.apk"
+        run: cp app/build/outputs/apk/release/app-release.apk "PoloLauncher_v${{ steps.ver.outputs.v }}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PoloLauncher_v${{ steps.ver.outputs.v }}_debug
-          path: PoloLauncher_v${{ steps.ver.outputs.v }}_debug.apk
+          name: PoloLauncher_v${{ steps.ver.outputs.v }}
+          path: PoloLauncher_v${{ steps.ver.outputs.v }}.apk
 
       - name: Release mit APK veröffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
           V: ${{ steps.ver.outputs.v }}
         run: |
-          FILE="PoloLauncher_v${V}_debug.apk"
+          FILE="PoloLauncher_v${V}.apk"
           if gh release view "v${V}" >/dev/null 2>&1; then
             gh release upload "v${V}" "$FILE" --clobber
           else
             gh release create "v${V}" "$FILE" --target "${GITHUB_SHA}" \
               --title "PoloLauncher v${V}" \
-              --notes "Debug-APK. Aktualisiert eine bestehende Installation nur, wenn Paketname und Signatur übereinstimmen (Secret DEBUG_KEYSTORE_BASE64). Änderungen siehe README und TESTBERICHT_v${V}.md."
+              --notes "APK (Release-Bauart, mit dem Debug-Schlüssel signiert). Aktualisiert eine bestehende Installation nur, wenn Paketname und Signatur übereinstimmen (Secret DEBUG_KEYSTORE_BASE64). Änderungen siehe README und TESTBERICHT_v${V}.md."
           fi
 
       # Nur zur Information: ein Fehlschlag hier verhindert die APK nicht.

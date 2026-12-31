@@ -1,6 +1,6 @@
-# PoloLauncher v2.10.4 – Launcher für das Polo-Autoradio (Android 13)
+# PoloLauncher v2.11.0 – Launcher für das Polo-Autoradio (Android 13)
 
-Version **2.10.4 / versionCode 378**. Ein Android-Launcher für das Android-Autoradio im VW Polo 6R: Offline-Karte mit Tempolimits und Blitzern, Fahrzeugdaten, DAB-Radio und CarPlay-Übergabe auf einem Bildschirm. Der vollständige Änderungsverlauf steht in [CHANGELOG.md](CHANGELOG.md), der aktuelle Prüfbericht in `TESTBERICHT_v2.10.4.md`.
+Version **2.11.0 / versionCode 379**. Ein Android-Launcher für das Android-Autoradio im VW Polo 6R: Offline-Karte mit Tempolimits und Blitzern, Fahrzeugdaten, DAB-Radio und CarPlay-Übergabe auf einem Bildschirm. Der vollständige Änderungsverlauf steht in [CHANGELOG.md](CHANGELOG.md), der aktuelle Prüfbericht in `TESTBERICHT_v2.11.0.md`.
 
 ## Was die App kann
 
@@ -45,8 +45,8 @@ Quellcode des Programms: `tools/windows-downloader/` (`MapDownloader.cs` Logik, 
 
 ## Bauen
 
-- **GitHub:** Jeder Push erzeugt über GitHub Actions eine Debug-APK (`PoloLauncher_v<Version>_debug.apk`).
-- **Windows lokal:** `BUILD_APK_WINDOWS.bat` (ruft `gradlew assembleDebug`).
+- **GitHub:** Jeder Push erzeugt über GitHub Actions die APK (`PoloLauncher_v<Version>.apk`, Release-Bauart, gleicher Paketname und Schlüssel wie bisher).
+- **Windows lokal:** `BUILD_APK_WINDOWS.bat` (Release). `BUILD_APK_DEBUG_WINDOWS.bat` baut die Debug-Version zur Fehlersuche.
 - **Technik:** Android 13 (compileSdk 35, targetSdk 33, minSdk 26), Java 17, AGP 8.7.3, Gradle 8.9, MapLibre Android 11.8.0.
 
 ## Tests

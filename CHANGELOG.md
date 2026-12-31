@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.11.0 / versionCode 379**. Basis v2.10.4.
+- Schnelle Release-Version: GitHub und `BUILD_APK_WINDOWS.bat` bauen jetzt die Release-Bauart (nicht debuggbar). Paketname (`…pololauncher.debug`) und Signatur bleiben gleich, die installierte App wird samt Einstellungen aktualisiert. Die Debug-Version gibt es weiter über `BUILD_APK_DEBUG_WINDOWS.bat`. Die eingebaute Diagnose (Seite „Diagnose“, Log) bleibt unverändert.
+
 - Version: **2.10.4 / versionCode 378**. Basis v2.10.3.
 - CarPlay-Rückkehr: die eingestellte Wartezeit gilt jetzt genau, auch wenn keine Verbindung erkannt wird (vorher griff dann immer das 20-s-Zeitlimit). Standard 20 s.
 
