@@ -73,6 +73,11 @@ final class PopupAnim {
         final float startTy = src[1] - baseY;
         content.setPivotX(0f);
         content.setPivotY(0f);
+        // The content is drawn once into a GPU texture; each frame then only moves/scales/fades that texture
+        // (without it the whole popup is re-rendered every frame, and alpha < 1 adds an offscreen pass).
+        final int oldLayer = content.getLayerType();
+        content.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        final float[] lastDim = {Float.NaN};
         ValueAnimator animator = ValueAnimator.ofFloat(opening ? 0f : 1f, opening ? 1f : 0f);
         animator.setDuration(opening ? OPEN_MS : CLOSE_MS);
         animator.setInterpolator(opening ? new DecelerateInterpolator(1.6f) : new android.view.animation.AccelerateDecelerateInterpolator());
@@ -83,11 +88,17 @@ final class PopupAnim {
             content.setTranslationX(lerp(startTx, 0f, p));
             content.setTranslationY(lerp(startTy, 0f, p));
             content.setAlpha(Math.min(1f, 0.2f + p * 1.4f));
-            dim.accept(p);
+            // Changing the window dim is a call into the system server: do it in 1/12 steps, not every frame.
+            float q = Math.round(p * 12f) / 12f;
+            if (q != lastDim[0]) {
+                lastDim[0] = q;
+                dim.accept(q);
+            }
         });
         animator.addListener(new AnimatorListenerAdapter() {
             @Override public void onAnimationEnd(Animator a) {
                 if (opening) resetTransform(content);
+                content.setLayerType(oldLayer, null);
                 if (end != null) end.run();
             }
         });

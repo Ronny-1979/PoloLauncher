@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.7.2 / versionCode 362**. Basis v2.7.1.
+- Popup-Animation flüssiger: Inhalt wird als GPU-Textur bewegt statt jedes Bild neu gezeichnet, Abdunkelung des Hintergrunds in Schritten statt bei jedem Bild.
+
 - Version: **2.7.1 / versionCode 361**. Basis v2.7.0.
 - Radio-Kachel: nur noch der Cover-Stil; die alte Kachel und der Schalter „Cover-Stil“ sind entfernt.
 
