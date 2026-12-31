@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.9.1 / versionCode 365**. Basis v2.9.0.
+- Medien-Kachel: Antippen zeigt wieder das Favoriten-Popup (auch wenn nichts läuft), solange es Favoriten gibt. Die neue Radio-Seite öffnet nur über das Radio-Hauptmenü.
+
 - Version: **2.9.0 / versionCode 364**. Basis v2.8.0.
 - Radio-Seite neu gestaltet: Reiter als Leiste links, Favoriten/Zuletzt/DAB+ zeigen den gewählten Sender groß mit Nachbarn (wischen oder Nachbarn antippen, Mitte antippen spielt). Suche bleibt als Kachelraster (3 Spalten). Nur am Code geprüft, nicht am Radio gesehen.
 
