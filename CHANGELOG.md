@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.10.4 / versionCode 378**. Basis v2.10.3.
+- CarPlay-Rückkehr: die eingestellte Wartezeit gilt jetzt genau, auch wenn keine Verbindung erkannt wird (vorher griff dann immer das 20-s-Zeitlimit). Standard 20 s.
+
 - Version: **2.10.3 / versionCode 377**. Basis v2.10.2.
 - Silvester-Überraschung erweitert (nur 31.12. und 1.1.).
 

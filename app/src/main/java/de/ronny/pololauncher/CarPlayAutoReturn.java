@@ -35,7 +35,7 @@ final class CarPlayAutoReturn {
 
     /** Seconds to wait after CarPlay came to the foreground before returning (5..30). */
     static int waitSeconds(Context context) {
-        int value = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_WAIT, 5);
+        int value = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_WAIT, 20);
         return Math.max(5, Math.min(30, value));
     }
 

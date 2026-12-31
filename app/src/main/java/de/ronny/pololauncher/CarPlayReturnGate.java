@@ -28,10 +28,10 @@ final class CarPlayReturnGate {
     private long connectedSince = -1L;
     private boolean lastReturnTimedOut;
 
-    /** Earliest return in seconds (the timeout stays at least 15 s behind it). */
+    /** Fixed wait in seconds: the launcher returns this long after CarPlay came to the front, connection signal or not. */
     void setMinWaitSeconds(int seconds) {
         minWaitMs = Math.max(MIN_WAIT_MS, seconds * 1000L);
-        maxWaitMs = Math.max(MAX_WAIT_MS, minWaitMs + 15_000L);
+        maxWaitMs = minWaitMs;
     }
 
     Action update(long nowMs, boolean carPlayForeground, boolean manualSuppressed) {
