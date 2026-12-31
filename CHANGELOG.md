@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.13.1 / versionCode 383**. Basis v2.13.0.
+- Nach dem Code-Durchgang: die Bereinigung unterbrochener Kartendateien beim App-Start läuft jetzt im Hintergrund, damit sie den Start nicht verzögert.
+
 - Version: **2.13.0 / versionCode 382**. Basis v2.12.1.
 - Neu in den Einstellungen unter „Karte & GPS“: Schalter „Karte im Hintergrund laden (Test)“, Standard AUS. An: der Kartenstil (Dateien lesen, Ebenen zusammensetzen) wird in einem Hintergrundthread gebaut statt im Hauptthread; das merkt man beim Start und beim Wechsel des Bundeslands. Aus: alles wie bisher. Im Diagnose-Log steht dann „(Hintergrund)“ bei der Zeit „zusammengebaut in … ms“.
 - Diagnose: alle 3 Minuten eine Zeile „UI-Takt: Ø … ms, max … ms“ mit den Anteilen der 500-ms-Aktualisierung (Fahrzeug, Warnungen, Radiotexte, Effekte, Cover).
