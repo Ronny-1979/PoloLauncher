@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.10.2 / versionCode 376**. Basis v2.10.1.
+- Kleine Überraschung am 31.12. und 1.1.
+
 - Version: **2.10.1 / versionCode 375**. Basis v2.10.0.
 - Radio-Seite: Reiter „Webradio“ startet keine Suche mehr von selbst (erst mit „Suchen“). Einen Sender antippen schließt die Seite nicht mehr, auch nicht in den Favoriten; raus nur mit „Zurück“.
 

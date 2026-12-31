@@ -484,6 +484,8 @@ public final class MainActivity extends Activity {
         eveningDimView.setClickable(false);
         host.addView(eveningDimView, new FrameLayout.LayoutParams(-1, -1));
         updateEveningDim();
+        newYearOverlay = new NewYearOverlay(this);
+        host.addView(newYearOverlay, new FrameLayout.LayoutParams(-1, -1));
         setContentView(host);
 
         displayedWeather = WeatherStore.load(this);
@@ -2964,8 +2966,11 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private NewYearOverlay newYearOverlay;
+
     @Override protected void onResume() {
         super.onResume();
+        if (newYearOverlay != null) newYearOverlay.start();
         DabUsb.requestIfNeeded(this);
         // Foreground fallback for head units that suppress automatic background service recreation.
         GermanyOfflineStore.autoResumePending(this);
@@ -2995,6 +3000,7 @@ public final class MainActivity extends Activity {
         handler.postDelayed(mapUpdateWatch, MapUpdateSchedule.SETTLE_MS);
     }
     @Override protected void onPause() {
+        if (newYearOverlay != null) newYearOverlay.stop();
         mapActivityResumed = false;
         applyFxState();
         if (lightProbe != null) lightProbe.stop();
