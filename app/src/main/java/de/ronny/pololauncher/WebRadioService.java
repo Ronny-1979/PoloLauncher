@@ -297,6 +297,8 @@ public final class WebRadioService extends Service {
         WebRadioState.setError(message);
         WebRadioState.set(station, true, false, false);
         releasePlayer();
+        abandonFocus();
+        releaseWakeLock();
         updateNotification();
     }
 
@@ -305,6 +307,9 @@ public final class WebRadioService extends Service {
         wantPlaying = false;
         generation++;
         releasePlayer();
+        // Pause: neither the CPU wake lock nor the audio focus is needed until playback is requested again.
+        abandonFocus();
+        releaseWakeLock();
         WebRadioState.set(station, true, false, false);
         updateNotification();
     }
@@ -415,7 +420,7 @@ public final class WebRadioService extends Service {
 
     // ---- Titel aus dem ICY-Datenstrom ----
 
-    /** Stays connected to the stream's metadata (reconnects on errors) and shows every new title. */
+    /** Shows every new title from the stream's metadata (permanent connection on Wi-Fi, short looks on mobile data). */
     private void startIcyPolling(WebStation s, int gen) {
         Thread t = new Thread(() -> {
             boolean loggedStart = false;
@@ -428,7 +433,7 @@ public final class WebRadioService extends Service {
                             WebRadioState.setTitle(title);
                             updateNotification();
                         });
-                    }, () -> gen != generation);
+                    }, () -> gen != generation, onMeteredNetwork());
                     if (!has) {
                         DiagLog.add("Webradio: Sender liefert keine Titeldaten");
                         return;
@@ -441,6 +446,16 @@ public final class WebRadioService extends Service {
         }, "WebRadio-Icy");
         t.setDaemon(true);
         t.start();
+    }
+
+    /** Mobile data: the title is read in short looks instead of a second permanent stream. */
+    private boolean onMeteredNetwork() {
+        try {
+            android.net.ConnectivityManager cm = getSystemService(android.net.ConnectivityManager.class);
+            return cm != null && cm.isActiveNetworkMetered();
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     // ---- Benachrichtigung / Wakelock ----

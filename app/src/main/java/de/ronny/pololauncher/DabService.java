@@ -61,6 +61,9 @@ public final class DabService extends Service {
     private volatile boolean wantPlaying;
     private volatile boolean audioOn;
     private volatile int generation;
+    /** The generation the tuner was last told to play; callbacks of an older station are ignored. */
+    private volatile int tunedGeneration;
+    private volatile boolean destroyed;
     private boolean pausedByFocus;
     private boolean reconnecting;
     private boolean receiversOn;
@@ -148,6 +151,7 @@ public final class DabService extends Service {
     }
 
     @Override public void onDestroy() {
+        destroyed = true;
         generation++;
         audioOn = false;
         handler.removeCallbacksAndMessages(null);
@@ -191,6 +195,7 @@ public final class DabService extends Service {
         if (entry == null) { postFail(gen, "Ungültiger DAB+-Sender"); return; }
         if (!ensureTuner(gen)) return;
         if (gen != generation) return;
+        tunedGeneration = gen;
         audioOn = true;
         DabReceiver t;
         synchronized (tunerLock) { t = tuner; }
@@ -218,8 +223,13 @@ public final class DabService extends Service {
             Runnable audioPriority = () -> Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO);
             t = DabC100Tuner.open(o, listener, DiagLog::add, audioPriority);
             DiagLog.add("DAB: " + t.description());
-            synchronized (tunerLock) { tuner = t; opened = o; }
-            return true;
+            synchronized (tunerLock) {
+                if (!destroyed) { tuner = t; opened = o; return true; }
+            }
+            // The service was shut down while the stick was being opened: give it back instead of keeping it busy.
+            t.close();
+            o.close();
+            return false;
         } catch (IOException | RuntimeException error) {
             if (t != null) t.close();
             if (o != null) o.close();
@@ -252,6 +262,7 @@ public final class DabService extends Service {
 
         @Override public void onStarted() {
             final int gen = generation;
+            if (tunedGeneration != gen) return;
             handler.post(() -> {
                 if (gen != generation || station == null) return;
                 WebRadioState.setError("");
@@ -262,10 +273,14 @@ public final class DabService extends Service {
             });
         }
 
-        @Override public void onServiceNotFound() { postFail(generation, "Sender nicht gefunden – Sendersuche starten"); }
+        @Override public void onServiceNotFound() {
+            final int gen = generation;
+            if (tunedGeneration == gen) postFail(gen, "Sender nicht gefunden – Sendersuche starten");
+        }
 
         @Override public void onText(String text) {
             final int gen = generation;
+            if (tunedGeneration != gen) return;
             handler.post(() -> {
                 if (gen != generation) return;
                 DiagLog.add("DAB: Text: " + text);

@@ -792,16 +792,7 @@ public final class GermanyOfflineService extends Service {
     }
 
     private static void atomicReplace(File part, File target) throws Exception {
-        File backup = new File(target.getAbsolutePath() + ".bak");
-        if (backup.exists()) backup.delete();
-        if (target.exists() && !target.renameTo(backup))
-            throw new IllegalStateException("Alte Datei nicht sicherbar");
-        boolean activated = part.renameTo(target);
-        if (!activated) {
-            if (backup.exists()) backup.renameTo(target);
-            throw new IllegalStateException("Neue Datei nicht aktivierbar");
-        }
-        if (backup.exists()) backup.delete();
+        AtomicFiles.replace(part, target);
     }
 
     /** Returns Remote.none() only when the server answered "no such file" (4xx); network problems throw. */

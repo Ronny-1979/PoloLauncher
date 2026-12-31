@@ -69,7 +69,8 @@ final class DabAudio {
             w.interrupt();
             AudioTrack t = track;
             if (t != null) { try { t.pause(); t.flush(); } catch (RuntimeException ignored) { /* already gone */ } }
-            try { w.join(1000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            // No join: the old thread frees its own decoder and track a moment later, a new one gets a track of its own.
+            // Waiting here blocked the UI thread on every station change and, inside this lock, the USB thread feeding the audio.
         }
         queue.clear();
     }

@@ -29,6 +29,13 @@ jobs:
         id: ver
         run: echo "v=$(grep -oP "versionName '\K[^']+" app/build.gradle)" >> "$GITHUB_OUTPUT"
 
+      # Zuerst prüfen: schlägt hier etwas fehl, wird keine APK gebaut und veröffentlicht.
+      - name: Tests (Java, ohne Android)
+        run: sh tests/run-tests.sh
+
+      - name: Kompilierprüfung gegen Android-API
+        run: ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar" sh tests/compile-check.sh
+
       # Android aktualisiert eine installierte App nur, wenn Paketname UND Signatur gleich sind.
       # Ohne dein eigenes Debug-Zertifikat würde GitHub einen Zufallsschlüssel erzeugen.
       - name: Eigenen Debug-Schlüssel einsetzen
@@ -86,12 +93,3 @@ jobs:
               --title "PoloLauncher v${V}" \
               --notes "APK (Release-Bauart, mit dem Debug-Schlüssel signiert). Aktualisiert eine bestehende Installation nur, wenn Paketname und Signatur übereinstimmen (Secret DEBUG_KEYSTORE_BASE64). Änderungen siehe README und TESTBERICHT_v${V}.md."
           fi
-
-      # Nur zur Information: ein Fehlschlag hier verhindert die APK nicht.
-      - name: Tests (Java, ohne Android)
-        continue-on-error: true
-        run: sh tests/run-tests.sh
-
-      - name: Kompilierprüfung gegen Android-API
-        continue-on-error: true
-        run: ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar" sh tests/compile-check.sh

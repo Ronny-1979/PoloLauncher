@@ -96,6 +96,15 @@ final class GermanyOfflineStore {
         return dir == null ? null : new File(dir, region + "-shortbread-1.0.mbtiles");
     }
 
+    /** Puts back / cleans up map and glyph files whose replacement was cut short (see {@link AtomicFiles#recover}). */
+    static int recoverInterruptedSwaps(Context c) {
+        try {
+            return AtomicFiles.recover(mapsDir(c), false) + AtomicFiles.recover(glyphRoot(c), true);
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
     static File mapPartFile(Context c, String region) {
         File f = mapFile(c, region);
         return f == null ? null : new File(f.getAbsolutePath() + ".part");

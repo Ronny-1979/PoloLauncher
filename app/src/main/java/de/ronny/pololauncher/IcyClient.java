@@ -45,7 +45,13 @@ final class IcyClient {
             try {
                 socket.connect(new InetSocketAddress(uri.getHost(), port), 6_000);
                 socket.setSoTimeout(readTimeoutMs);
-                if (tls) ((javax.net.ssl.SSLSocket) socket).startHandshake();
+                if (tls) {
+                    javax.net.ssl.SSLSocket ssl = (javax.net.ssl.SSLSocket) socket;
+                    ssl.startHandshake();
+                    // The system socket checks the certificate chain but not that it belongs to this host name.
+                    if (!javax.net.ssl.HttpsURLConnection.getDefaultHostnameVerifier().verify(uri.getHost(), ssl.getSession()))
+                        throw new IOException("Zertifikat passt nicht zum Servernamen");
+                }
                 OutputStream out = socket.getOutputStream();
                 String request = "GET " + path + " HTTP/1.0\r\nHost: " + uri.getHost()
                         + "\r\nIcy-MetaData: 1\r\nUser-Agent: PoloLauncher/" + BuildConfig.VERSION_NAME
@@ -78,20 +84,53 @@ final class IcyClient {
 
     interface TitleSink { void title(String title); }
 
+    /** Pause between two short looks into the stream while saving data. */
+    static final long SPARING_PAUSE_MS = 20_000L;
+    /** Metadata blocks looked at per connection while saving data (the first one normally carries the title). */
+    static final int SPARING_MAX_BLOCKS = 4;
+
     /**
-     * Stays connected and reports every new title until {@code stop} is true or the connection ends (IOException).
-     * Returns false if the stream carries no metadata at all.
+     * Reports every new title until {@code stop} is true or the connection ends (IOException). Returns false if the
+     * stream carries no metadata at all.
+     * <p>
+     * {@code sparing=false}: stays connected (titles appear at once, but the whole audio stream is received a second
+     * time). {@code sparing=true}: only looks into the stream for about a second every {@link #SPARING_PAUSE_MS},
+     * which saves almost all of that data on a mobile connection; a new title shows up a few seconds late.
      */
-    static boolean watch(String address, TitleSink sink, java.util.function.BooleanSupplier stop) throws IOException {
-        try (Stream stream = open(address, 15_000)) {
-            if (stream.metaInt <= 0) return false;
-            String last = null;
-            while (!stop.getAsBoolean()) {
-                String title = IcyMetadata.readTitle(stream.in, stream.metaInt);
-                if (title != null && !title.equals(last)) { last = title; sink.title(title); }
+    static boolean watch(String address, TitleSink sink, java.util.function.BooleanSupplier stop, boolean sparing) throws IOException {
+        if (!sparing) {
+            try (Stream stream = open(address, 15_000)) {
+                return readTitles(stream, sink, stop, false);
             }
-            return true;
         }
+        final String[] last = {null};
+        TitleSink once = title -> { if (!title.equals(last[0])) { last[0] = title; sink.title(title); } };
+        while (!stop.getAsBoolean()) {
+            try (Stream stream = open(address, 15_000)) {
+                if (!readTitles(stream, once, stop, true)) return false;
+            }
+            try {
+                for (long waited = 0; waited < SPARING_PAUSE_MS && !stop.getAsBoolean(); waited += 500L) Thread.sleep(500L);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return true;
+            }
+        }
+        return true;
+    }
+
+    /** Reads titles from an open stream. Returns false if it has no metadata. In sparing mode: stops after the first title. */
+    static boolean readTitles(Stream stream, TitleSink sink, java.util.function.BooleanSupplier stop, boolean sparing) throws IOException {
+        if (stream.metaInt <= 0) return false;
+        String last = null;
+        int blocks = 0;
+        while (!stop.getAsBoolean()) {
+            String title = IcyMetadata.readTitle(stream.in, stream.metaInt);
+            blocks++;
+            if (title != null && !title.equals(last)) { last = title; sink.title(title); }
+            if (sparing && (title != null || blocks >= SPARING_MAX_BLOCKS)) break;
+        }
+        return true;
     }
 
     private static String readLine(InputStream in) throws IOException {

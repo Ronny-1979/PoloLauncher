@@ -1,5 +1,14 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.12.0 / versionCode 380**. Basis v2.11.0.
+- Reine Optimierung, keine neuen Funktionen und keine Designänderung.
+- Webradio: Pause und Fehler geben jetzt CPU-Wachhaltung (WakeLock) und Audiofokus frei; vorher blieb der WakeLock bis zu 6 Stunden gehalten.
+- Webradio-Titel: im Mobilfunknetz wird der Titel nur noch kurz alle 20 s aus dem Stream gelesen statt über eine zweite Dauerverbindung (spart fast die Hälfte der Daten, ca. 55 MB pro Stunde). Im WLAN bleibt die Dauerverbindung. Neue Titel erscheinen mobil bis zu 20 s später.
+- Webradio-Titel über HTTPS: der Servername im Zertifikat wird jetzt geprüft.
+- Karten: nach Stromausfall mitten im Dateiwechsel wird die alte Karte beim Start automatisch zurückgeholt (`.bak`).
+- DAB+: späte Meldungen des vorigen Senders werden beim Senderwechsel verworfen; ein beim Beenden gerade geöffneter Stick wird wieder freigegeben; kein Warten (bis 1 s) mehr beim Stoppen des Audios.
+- GitHub: Tests und Kompilierprüfung laufen jetzt vor dem Bauen. Schlägt eine fehl, wird keine APK veröffentlicht.
+
 - Version: **2.11.0 / versionCode 379**. Basis v2.10.4.
 - Schnelle Release-Version: GitHub und `BUILD_APK_WINDOWS.bat` bauen jetzt die Release-Bauart (nicht debuggbar). Paketname (`…pololauncher.debug`) und Signatur bleiben gleich, die installierte App wird samt Einstellungen aktualisiert. Die Debug-Version gibt es weiter über `BUILD_APK_DEBUG_WINDOWS.bat`. Die eingebaute Diagnose (Seite „Diagnose“, Log) bleibt unverändert.
 
