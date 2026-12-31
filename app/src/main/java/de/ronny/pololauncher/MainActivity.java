@@ -403,7 +403,6 @@ public final class MainActivity extends Activity {
     private LightProbe lightProbe;
     private TextView mbuxTopLocation;
     private TextView mbuxObd;
-    private TextView dabLive;
     private FrameLayout mbuxSheet;
     private LinearLayout mbuxSheetCard;
     private View mbuxSheetSource;
@@ -637,7 +636,6 @@ public final class MainActivity extends Activity {
         return button;
     }
 
-    private boolean dabCoverBuilt;
     private FrameLayout dabCoverCard;
     private android.graphics.drawable.Drawable dabBgCurrent;
     private int dabTintColor = Integer.MIN_VALUE;
@@ -654,85 +652,11 @@ public final class MainActivity extends Activity {
     private final Runnable hideTripCard = () -> { if (tripCard != null) tripCard.setVisibility(View.GONE); };
     private android.animation.ValueAnimator dabPulse;
 
-    private android.view.ViewGroup buildMbuxDabCard() {
-        dabCoverBuilt = MbuxTheme.dabCoverStyle(this);
-        if (dabCoverBuilt) return buildMbuxDabCardCover();
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(14), dp(10), dp(14), dp(8));
-        card.setBackground(MbuxTheme.card(this, 28));
-        card.setElevation(dp(10));
-        card.setOnClickListener(v -> openRadioSource(v));
-
-        LinearLayout head = row();
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        dabStation = label("Radio", 12, MbuxTheme.MUTED, Typeface.BOLD);
-        dabStation.setMaxLines(1);
-        dabStation.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        head.addView(dabStation, lp(0, -2, 1f));
-        dabLive = label("LIVE", 9, MbuxTheme.ON_ACCENT, Typeface.BOLD);
-        dabLive.setGravity(Gravity.CENTER);
-        dabLive.setPadding(dp(8), dp(1), dp(8), dp(1));
-        android.graphics.drawable.GradientDrawable livePill = new android.graphics.drawable.GradientDrawable();
-        livePill.setColor(MbuxTheme.ACCENT);
-        livePill.setCornerRadius(dp(999));
-        dabLive.setBackground(livePill);
-        dabLive.setVisibility(View.INVISIBLE);
-        head.addView(dabLive, lp(-2, -2, 0));
-        card.addView(head, lp(-1, dp(20), 0));
-
-        LinearLayout mid = row();
-        mid.setGravity(Gravity.CENTER_VERTICAL);
-        FrameLayout coverFrame = new FrameLayout(this);
-        coverFrame.setBackground(MbuxTheme.coverBackground(this, 14));
-        dabArtwork = new RoundedArtworkView(this, dp(14));
-        dabArtwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        dabArtwork.setVisibility(View.INVISIBLE);
-        coverFrame.addView(dabArtwork, new FrameLayout.LayoutParams(-1, -1));
-        coverFrame.setOnLongClickListener(v -> saveShownArtworkAsLogo());
-        LinearLayout.LayoutParams coverLp = lp(dp(72), dp(72), 0);
-        coverLp.rightMargin = dp(12);
-        mid.addView(coverFrame, coverLp);
-        LinearLayout texts = new LinearLayout(this);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setGravity(Gravity.CENTER_VERTICAL);
-        dabTitle = label("Noch keine Titeldaten", 17, MbuxTheme.TEXT, Typeface.BOLD);
-        dabTitle.setMaxLines(3);
-        dabTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        dabTitle.setAutoSizeTextTypeUniformWithConfiguration(11, 17, 1, TypedValue.COMPLEX_UNIT_SP);
-        texts.addView(dabTitle, lp(-1, dp(66), 0));
-        dabArtist = label("Interpret nicht verfügbar", 13, MbuxTheme.MUTED, Typeface.NORMAL);
-        dabArtist.setMaxLines(1);
-        dabArtist.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        dabArtist.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, TypedValue.COMPLEX_UNIT_SP);
-        texts.addView(dabArtist, lp(-1, dp(20), 0));
-        mid.addView(texts, lp(0, -2, 1f));
-        card.addView(mid, lp(-1, 0, 1f));
-
-        LinearLayout controls = row();
-        controls.setGravity(Gravity.CENTER);
-        dabPrevious = dabButton("", "Vorheriger DAB-Sender", DabControls.PREVIOUS);
-        dabPlayPause = dabButton("▶", "DAB abspielen oder pausieren", DabControls.TOGGLE);
-        dabNext = dabButton("", "Nächster DAB-Sender", DabControls.NEXT);
-        if (dabPrevious instanceof DabSkipButtonView) ((DabSkipButtonView) dabPrevious).setIconScale(0.62f);
-        if (dabNext instanceof DabSkipButtonView) ((DabSkipButtonView) dabNext).setIconScale(0.62f);
-        dabPlayPause.setTextColor(MbuxTheme.ON_ACCENT);
-        dabPlayPause.setTextSize(16);
-        mbuxRoundButton(dabPrevious, 32, 0x1affffff, controls, 0);
-        mbuxRoundButton(dabPlayPause, 42, MbuxTheme.ACCENT, controls, 22);
-        mbuxRoundButton(dabNext, 32, 0x1affffff, controls, 22);
-        Fx.press(dabPrevious);
-        Fx.press(dabPlayPause);
-        Fx.press(dabNext);
-        card.addView(controls, lp(-1, dp(46), 0));
-        return card;
-    }
-
     /**
      * DAB-Kachel im Cover-Stil: Farbe vom Cover, oben links das Cover mit dem Sendernamen daneben,
      * dazwischen mittig Titel und Interpret, unten mittig die Tasten (Pause zwischen Zurück und Weiter).
      */
-    private FrameLayout buildMbuxDabCardCover() {
+    private FrameLayout buildMbuxDabCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(16), dp(12), dp(16), dp(12));
@@ -751,7 +675,6 @@ public final class MainActivity extends Activity {
         dabLevel = new DabLevelView(this);
         frame.addView(dabLevel, new FrameLayout.LayoutParams(-1, -1));
         frame.addView(card, new FrameLayout.LayoutParams(-1, -1));
-        dabLive = null;
 
         LinearLayout head = row();
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -1015,10 +938,10 @@ public final class MainActivity extends Activity {
         if (dabLight != null) dabLight.setRunning(on);
         if (dabLevel != null) dabLevel.setMode(MbuxTheme.levelMode(this));
         if (dabLevel != null) dabLevel.setGain(LevelMeter.gainForStep(MbuxTheme.levelStep(this)));
-        if (dabLevel != null) dabLevel.setRunning(on && dabCoverBuilt && MbuxTheme.levelMode(this) != LevelMeter.MODE_OFF && radioPlaying());
+        if (dabLevel != null) dabLevel.setRunning(on && MbuxTheme.levelMode(this) != LevelMeter.MODE_OFF && radioPlaying());
         if (weatherBackground != null) weatherBackground.setRunning(on);
         if (mapWeatherOverlay != null) mapWeatherOverlay.setRunning(on);
-        boolean pulse = on && dabCoverBuilt && dabPlayPause != null && radioPlaying();
+        boolean pulse = on && dabPlayPause != null && radioPlaying();
         if (pulse && dabPulse == null) {
             dabPulse = Fx.pulse(dabPlayPause, dp(2), dp(12));
             dabPulse.start();
@@ -2196,17 +2119,11 @@ public final class MainActivity extends Activity {
             dabControlsStatus = radioStatus();
             updateDabButtons();
             String[] texts = dabDisplayTexts();
-            if (dabCoverBuilt) {
-                setTextFx(dabStation, texts[0]);
-                setTextFx(dabTitle, texts[1]);
-                setTextFx(dabArtist, texts[2]);
-                fitDabStationName();
-                fitDabTexts();
-            } else {
-                setTextIfChanged(dabStation, texts[0]);
-                setTextIfChanged(dabTitle, texts[1]);
-                setTextIfChanged(dabArtist, texts[2]);
-            }
+            setTextFx(dabStation, texts[0]);
+            setTextFx(dabTitle, texts[1]);
+            setTextFx(dabArtist, texts[2]);
+            fitDabStationName();
+            fitDabTexts();
             applyFxState();
             updateEveningDimIfDue();
             showTripSummaryIfPending();
@@ -2222,7 +2139,7 @@ public final class MainActivity extends Activity {
                         && previousArtwork.sameAs(artwork);
                 lastDabArtwork = artwork;
                 dabArtwork.setImageBitmap(artwork);
-                if (dabCoverBuilt && !firstArtwork && !sameImage && artwork != null) {
+                if (!firstArtwork && !sameImage && artwork != null) {
                     Fx.fadeIn(dabArtwork, dp(4));
                 }
                 dabArtwork.setVisibility(artwork == null ? View.INVISIBLE : View.VISIBLE);
@@ -2444,7 +2361,6 @@ public final class MainActivity extends Activity {
         dabPlayPause.setAlpha(dabControlsStatus.toggle ? 1f : 0.45f);
         dabNext.setAlpha(dabControlsStatus.next ? 1f : 0.45f);
         setTextIfChanged(dabPlayPause, dabControlsStatus.playing ? "Ⅱ" : "▶");
-        if (dabLive != null) dabLive.setVisibility(dabControlsStatus.playing ? View.VISIBLE : View.INVISIBLE);
         dabPlayPause.setContentDescription(dabControlsStatus.playing ? "DAB pausieren" : "DAB abspielen");
     }
 
@@ -3053,11 +2969,6 @@ public final class MainActivity extends Activity {
         DabUsb.requestIfNeeded(this);
         // Foreground fallback for head units that suppress automatic background service recreation.
         GermanyOfflineStore.autoResumePending(this);
-        if (MbuxTheme.dabCoverStyle(this) != dabCoverBuilt && !isFinishing()) {
-            DiagLog.add("Hauptseite neu: DAB-Kachel-Stil geändert");
-            recreate();
-            return;
-        }
         hideSystemUi();
         if (wakeMapRebuildPending) {
             handler.removeCallbacks(rebuildMapAfterWake);

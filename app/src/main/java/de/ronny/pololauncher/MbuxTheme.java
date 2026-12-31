@@ -17,18 +17,8 @@ final class MbuxTheme {
     static final int MUTED = 0xff9fb0cf;
     static final int ON_ACCENT = 0xff04101f;
     private static final String PREFS = "launcher_theme";
-    private static final String KEY_DAB_COVER = "dab_cover_style";
 
     private MbuxTheme() {}
-
-    /** DAB-Kachel im Cover-Stil (Farbe vom Cover, grosser Titel). Standard aus = bisherige Kachel. */
-    static boolean dabCoverStyle(Context c) {
-        return prefs(c).getBoolean(KEY_DAB_COVER, false);
-    }
-
-    static void setDabCoverStyle(Context c, boolean value) {
-        prefs(c).edit().putBoolean(KEY_DAB_COVER, value).apply();
-    }
 
     /** Sanfte Abend-Dimmung der ganzen Oberfläche (Standard an). */
     static boolean eveningDim(Context c) { return prefs(c).getBoolean("evening_dim", true); }
@@ -169,14 +159,6 @@ final class MbuxTheme {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.OVAL);
         d.setColor(color);
-        return d;
-    }
-
-    /** Platzhalter hinter dem Cover. */
-    static Drawable coverBackground(Context c, int radiusDp) {
-        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xff223a66, 0xff0f1b33});
-        d.setCornerRadius(dp(c, radiusDp));
         return d;
     }
 

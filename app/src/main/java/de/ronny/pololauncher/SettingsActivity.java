@@ -78,8 +78,6 @@ public final class SettingsActivity extends Activity {
                     VehiclePreferences.doorFlFault(this), (button, enabled) -> VehiclePreferences.setDoorFlFault(this, enabled));
         } else if (page.equals("Effekte & Aussehen")) {
             section(root, "DAB-KACHEL");
-            addSwitch(root, "Cover-Stil", MbuxTheme.dabCoverStyle(this),
-                    (button, enabled) -> MbuxTheme.setDabCoverStyle(this, enabled));
             addButton(root, "Pegelanzeige: " + LevelMeter.MODE_LABELS[MbuxTheme.levelMode(this)], this::chooseLevelMode);
             addButton(root, "Pegel-Empfindlichkeit: " + LevelMeter.STEP_LABELS[MbuxTheme.levelStep(this)],
                     this::chooseLevelStep);

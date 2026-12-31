@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.7.1 / versionCode 361**. Basis v2.7.0.
+- Radio-Kachel: nur noch der Cover-Stil; die alte Kachel und der Schalter „Cover-Stil“ sind entfernt.
+
 - Version: **2.7.0 / versionCode 360**. Basis v2.6.5.
 - DABdream+ ausgebaut: kein Autostart, keine Rückkehr, keine Steuerung und keine Medien-Überwachung mehr; der Dock-Platz 2 ist ein freier App-Platz. DAB+ läuft nur noch über den Launcher.
 - Einstellungen „DAB+ mit eigenem Empfang“ und „DABdream beim Start öffnen“ entfallen; Medienzugriff (CarPlay-Erkennung) bleibt.
