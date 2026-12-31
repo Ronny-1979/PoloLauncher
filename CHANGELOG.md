@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.9.2 / versionCode 366**. Basis v2.9.1.
+- Neue Radio-Seite (Reiter links, Fokus-Ansicht) nur noch über den Radio-Knopf; von der Medien-Kachel geöffnet bleibt die alte Ansicht (Reiter oben, 4 Spalten). Medien-Kachel-Verhalten wieder wie vor v2.9.1.
+
 - Version: **2.9.1 / versionCode 365**. Basis v2.9.0.
 - Medien-Kachel: Antippen zeigt wieder das Favoriten-Popup (auch wenn nichts läuft), solange es Favoriten gibt. Die neue Radio-Seite öffnet nur über das Radio-Hauptmenü.
 

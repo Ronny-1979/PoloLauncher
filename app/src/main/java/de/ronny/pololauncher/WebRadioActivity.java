@@ -31,7 +31,8 @@ public final class WebRadioActivity extends Activity {
     private static final int TAB_RECENT = 2;
     private static final int TAB_DAB = 3;
     private static final int TAB_SOUND = 4;
-    private static final int COLUMNS = 3;
+    private int columns = 3;
+    private boolean classic;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -72,35 +73,53 @@ public final class WebRadioActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // Von der Medien-Kachel geöffnet (Extra "dab"): alte Ansicht mit Reitern oben und Kachelraster.
+        classic = getIntent().getBooleanExtra("dab", false);
+        columns = classic ? 4 : 3;
         LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.HORIZONTAL);
         root.setBackground(GlassSkin.background(this));
-        root.setPadding(dp(16), dp(14), dp(24), dp(12));
-
-        LinearLayout side = new LinearLayout(this);
-        side.setOrientation(LinearLayout.VERTICAL);
-        TextView title = label("RADIO", 20, GlassSkin.MUTED, true);
-        side.addView(title, new LinearLayout.LayoutParams(-1, dp(40)));
+        LinearLayout main;
         String[] names = {"Favoriten", "Suche", "Zuletzt", "DAB+", "Ton"};
-        for (int i = 0; i < names.length; i++) {
-            final int index = i;
-            tabs[i] = chip(names[i], v -> selectTab(index));
-            tabs[i].setPadding(dp(8), 0, dp(8), 0);
-            LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, dp(50));
-            tp.bottomMargin = dp(8);
-            side.addView(tabs[i], tp);
+        if (classic) {
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setPadding(dp(24), dp(14), dp(24), dp(12));
+            main = root;
+            LinearLayout top = new LinearLayout(this);
+            top.setOrientation(LinearLayout.HORIZONTAL);
+            top.setGravity(Gravity.CENTER_VERTICAL);
+            top.addView(label("RADIO", 22, GlassSkin.TEXT, true), new LinearLayout.LayoutParams(0, -2, 1f));
+            for (int i = 0; i < names.length; i++) {
+                final int index = i;
+                tabs[i] = chip(names[i], v -> selectTab(index));
+                top.addView(tabs[i], chipParams());
+            }
+            top.addView(chip("Zurück", v -> finish()), chipParams());
+            root.addView(top, new LinearLayout.LayoutParams(-1, dp(46)));
+        } else {
+            root.setOrientation(LinearLayout.HORIZONTAL);
+            root.setPadding(dp(16), dp(14), dp(24), dp(12));
+            LinearLayout side = new LinearLayout(this);
+            side.setOrientation(LinearLayout.VERTICAL);
+            side.addView(label("RADIO", 20, GlassSkin.MUTED, true), new LinearLayout.LayoutParams(-1, dp(40)));
+            for (int i = 0; i < names.length; i++) {
+                final int index = i;
+                tabs[i] = chip(names[i], v -> selectTab(index));
+                tabs[i].setPadding(dp(8), 0, dp(8), 0);
+                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, dp(50));
+                tp.bottomMargin = dp(8);
+                side.addView(tabs[i], tp);
+            }
+            side.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, 1f));
+            TextView back = chip("Zurück", v -> finish());
+            back.setPadding(dp(8), 0, dp(8), 0);
+            side.addView(back, new LinearLayout.LayoutParams(-1, dp(50)));
+            root.addView(side, new LinearLayout.LayoutParams(dp(130), -1));
+            main = new LinearLayout(this);
+            main.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams mainLp = new LinearLayout.LayoutParams(0, -1, 1f);
+            mainLp.leftMargin = dp(16);
+            root.addView(main, mainLp);
         }
-        side.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, 1f));
-        TextView back = chip("Zurück", v -> finish());
-        back.setPadding(dp(8), 0, dp(8), 0);
-        side.addView(back, new LinearLayout.LayoutParams(-1, dp(50)));
-        root.addView(side, new LinearLayout.LayoutParams(dp(130), -1));
-
-        LinearLayout main = new LinearLayout(this);
-        main.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams mainLp = new LinearLayout.LayoutParams(0, -1, 1f);
-        mainLp.leftMargin = dp(16);
-        root.addView(main, mainLp);
 
         searchBar = new LinearLayout(this);
         searchBar.setOrientation(LinearLayout.HORIZONTAL);
@@ -215,10 +234,10 @@ public final class WebRadioActivity extends Activity {
             content.addView(t, new LinearLayout.LayoutParams(-1, -2));
             return;
         }
-        if (tab != TAB_SEARCH) { showFocus(list); return; }
+        if (tab != TAB_SEARCH && !classic) { showFocus(list); return; }
         LinearLayout row = null;
         for (int i = 0; i < list.size(); i++) {
-            if (i % COLUMNS == 0) {
+            if (i % columns == 0) {
                 row = new LinearLayout(this);
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(118));
@@ -226,10 +245,10 @@ public final class WebRadioActivity extends Activity {
                 content.addView(row, rowLp);
             }
             LinearLayout.LayoutParams cellLp = new LinearLayout.LayoutParams(0, -1, 1f);
-            cellLp.leftMargin = i % COLUMNS == 0 ? 0 : dp(8);
+            cellLp.leftMargin = i % columns == 0 ? 0 : dp(8);
             row.addView(tile(list.get(i)), cellLp);
         }
-        for (int fill = list.size() % COLUMNS; fill != 0 && fill < COLUMNS; fill++) {
+        for (int fill = list.size() % columns; fill != 0 && fill < columns; fill++) {
             row.addView(new View(this), new LinearLayout.LayoutParams(0, -1, 1f));
         }
     }
