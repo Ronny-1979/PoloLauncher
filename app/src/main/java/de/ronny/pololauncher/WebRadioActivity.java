@@ -266,14 +266,37 @@ public final class WebRadioActivity extends Activity {
         row.addView(dabStatus, new LinearLayout.LayoutParams(0, -2, 1f));
         dabScanChip = chip("Sendersuche", v -> {
             if (DabState.scanning()) return;
-            DabService.scan(this);
-            Toast.makeText(this, "Sendersuche läuft, das dauert etwa eine Minute", Toast.LENGTH_SHORT).show();
+            askScan();
         });
         row.addView(dabScanChip, chipParams());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(46));
         lp.bottomMargin = dp(8);
         content.addView(row, lp);
         updateDabHeader();
+    }
+
+    /** Two questions before a scan: really search, and keep the DAB+ favourites or not. */
+    private void askScan() {
+        GlassSkin.dialog(this).setTitle("Sendersuche starten?")
+                .setMessage("Die Suche dauert etwa eine Minute, das Radio ist so lange still.")
+                .setPositiveButton("Suchen", (d, w) -> askKeepFavorites())
+                .setNegativeButton("Abbrechen", null)
+                .show();
+    }
+
+    private void askKeepFavorites() {
+        boolean any = false;
+        for (WebStation f : WebRadioStore.favorites(this)) if (f.isDab()) { any = true; break; }
+        if (!any) { startScan(); return; }
+        GlassSkin.dialog(this).setTitle("DAB+-Favoriten behalten?")
+                .setPositiveButton("Behalten", (d, w) -> startScan())
+                .setNegativeButton("Löschen", (d, w) -> { WebRadioStore.removeDabFavorites(this); startScan(); })
+                .show();
+    }
+
+    private void startScan() {
+        DabService.scan(this);
+        Toast.makeText(this, "Sendersuche läuft, das dauert etwa eine Minute", Toast.LENGTH_SHORT).show();
     }
 
     private void updateDabHeader() {

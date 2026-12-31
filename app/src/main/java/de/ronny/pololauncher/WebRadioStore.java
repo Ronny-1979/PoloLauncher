@@ -62,6 +62,14 @@ final class WebRadioStore {
         edit.apply();
     }
 
+    /** Removes the DAB+ stations from favourites (web radio favourites stay). */
+    static synchronized void removeDabFavorites(Context c) {
+        List<WebStation> list = favorites(c);
+        boolean changed = false;
+        for (int i = list.size() - 1; i >= 0; i--) if (list.get(i).isDab()) { list.remove(i); changed = true; }
+        if (changed) prefs(c).edit().putString("favorites", WebStationList.serialize(list)).apply();
+    }
+
     /** Next or previous favourite after the given station; null without favourites. */
     static WebStation neighbourFavorite(Context c, String currentId, int delta) {
         return WebStationList.neighbour(favorites(c), currentId, delta);

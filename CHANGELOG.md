@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.9.8 / versionCode 372**. Basis v2.9.7.
+- DAB+ Sendersuche: erst Rückfrage „Sendersuche starten?“, dann (wenn DAB+-Favoriten vorhanden) „DAB+-Favoriten behalten?“ – bei „Löschen“ werden nur DAB+-Favoriten entfernt, Webradio-Favoriten bleiben.
+
 - Version: **2.9.7 / versionCode 371**. Basis v2.9.6.
 - Radio-App: keine Sender-Reihe zum Wischen mehr; alle Sender wieder als Kachelraster (4 Spalten). Reiter bleiben links. Die Wisch-Reihe gibt es nur im Favoriten-Popup der Medien-Kachel.
 
