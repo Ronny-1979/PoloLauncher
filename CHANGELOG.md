@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.12.1 / versionCode 381**. Basis v2.12.0.
+- Webradio-Titel im Mobilfunknetz: Pause zwischen den kurzen Blicken in den Stream von 20 s auf 5 s. Neue Titel erscheinen nach spätestens etwa 5 s; es werden etwa 12 bis 20 MB pro Stunde zusätzlich verbraucht statt ca. 58 MB.
+
 - Version: **2.12.0 / versionCode 380**. Basis v2.11.0.
 - Reine Optimierung, keine neuen Funktionen und keine Designänderung.
 - Webradio: Pause und Fehler geben jetzt CPU-Wachhaltung (WakeLock) und Audiofokus frei; vorher blieb der WakeLock bis zu 6 Stunden gehalten.

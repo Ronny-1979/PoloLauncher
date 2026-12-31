@@ -85,7 +85,7 @@ final class IcyClient {
     interface TitleSink { void title(String title); }
 
     /** Pause between two short looks into the stream while saving data. */
-    static final long SPARING_PAUSE_MS = 20_000L;
+    static final long SPARING_PAUSE_MS = 5_000L;
     /** Metadata blocks looked at per connection while saving data (the first one normally carries the title). */
     static final int SPARING_MAX_BLOCKS = 4;
 
