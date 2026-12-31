@@ -111,6 +111,7 @@ final class DabAudio {
         private final MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
         private long pts;
         private byte[] pcm = new byte[0];
+        private final LoudnessLeveler leveler = new LoudnessLeveler();
 
         void silence(int ms) {
             if (own == null || rate == 0) return;
@@ -211,6 +212,7 @@ final class DabAudio {
             if (own != null) { try { own.release(); } catch (RuntimeException ignored) { /* ignore */ } }
             rate = r;
             channels = ch;
+            leveler.reset();
             int mask = ch == 1 ? AudioFormat.CHANNEL_OUT_MONO : AudioFormat.CHANNEL_OUT_STEREO;
             int bytesPerSec = r * ch * 2;
             int min = AudioTrack.getMinBufferSize(r, mask, AudioFormat.ENCODING_PCM_16BIT);
@@ -241,6 +243,7 @@ final class DabAudio {
                 buffered = 0;
                 DiagLog.add("DAB: Audio-Unterbrechung, puffere neu");
             }
+            leveler.process(shorts, n, channels, rate, LoudnessSetting.cached());
             own.write(shorts, 0, n);
             if (own.getPlayState() != AudioTrack.PLAYSTATE_PLAYING) {
                 buffered += n * 2;

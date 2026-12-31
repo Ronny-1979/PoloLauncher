@@ -30,11 +30,12 @@ public final class WebRadioActivity extends Activity {
     private static final int TAB_SEARCH = 1;
     private static final int TAB_RECENT = 2;
     private static final int TAB_DAB = 3;
+    private static final int TAB_SOUND = 4;
     private static final int COLUMNS = 4;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
-    private final TextView[] tabs = new TextView[4];
+    private final TextView[] tabs = new TextView[5];
     private TextView dabStatus;
     private TextView dabScanChip;
     private int shownScanVersion;
@@ -75,7 +76,7 @@ public final class WebRadioActivity extends Activity {
         top.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = label("RADIO", 22, GlassSkin.TEXT, true);
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
-        String[] names = {"Favoriten", "Suche", "Zuletzt", "DAB+"};
+        String[] names = {"Favoriten", "Suche", "Zuletzt", "DAB+", "Ton"};
         for (int i = 0; i < names.length; i++) {
             final int index = i;
             tabs[i] = chip(names[i], v -> selectTab(index));
@@ -155,6 +156,7 @@ public final class WebRadioActivity extends Activity {
         content.removeAllViews();
         dabStatus = null;
         dabScanChip = null;
+        if (tab == TAB_SOUND) { showSound(); return; }
         if (tab == TAB_DAB) addDabHeader();
         List<WebStation> list;
         String empty;
@@ -194,6 +196,34 @@ public final class WebRadioActivity extends Activity {
         for (int fill = list.size() % COLUMNS; fill != 0 && fill < COLUMNS; fill++) {
             row.addView(new View(this), new LinearLayout.LayoutParams(0, -1, 1f));
         }
+    }
+
+    // ---- Ton ----
+
+    private void showSound() {
+        TextView title = label("Lautstärke angleichen", 18, GlassSkin.TEXT, true);
+        content.addView(title, new LinearLayout.LayoutParams(-1, dp(34)));
+        TextView hint = label("Gleicht laute und leise Sender an.", 15, GlassSkin.MUTED, false);
+        LinearLayout.LayoutParams hintLp = new LinearLayout.LayoutParams(-1, -2);
+        hintLp.bottomMargin = dp(14);
+        content.addView(hint, hintLp);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        int current = LoudnessSetting.mode(this);
+        for (int i = 0; i < LoudnessSetting.LABELS.length; i++) {
+            final int mode = i;
+            FrameLayout cell = new FrameLayout(this);
+            cell.setBackground(GlassSkin.touch(this, i == current));
+            cell.setOnClickListener(v -> { LoudnessSetting.set(this, mode); showList(); });
+            Fx.press(cell);
+            TextView t = label(LoudnessSetting.LABELS[i], 20, GlassSkin.TEXT, true);
+            t.setGravity(Gravity.CENTER);
+            cell.addView(t, new FrameLayout.LayoutParams(-1, -1));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(96), 1f);
+            if (i > 0) lp.leftMargin = dp(8);
+            row.addView(cell, lp);
+        }
+        content.addView(row, new LinearLayout.LayoutParams(-1, -2));
     }
 
     // ---- DAB+ ----

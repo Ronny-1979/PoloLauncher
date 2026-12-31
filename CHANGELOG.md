@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.8.0 / versionCode 363**. Basis v2.7.2.
+- Lautstärke-Angleichung (Aus / Mittel / Stark) in der Radio-App unter „Ton“: DAB+ gleicht den mittleren Pegel an (mit Begrenzer), Webradio nutzt einen Kompressor mit Verstärkung. Standard: Aus. Nicht am Radio gehört.
+
 - Version: **2.7.2 / versionCode 362**. Basis v2.7.1.
 - Popup-Animation flüssiger: Inhalt wird als GPU-Textur bewegt statt jedes Bild neu gezeichnet, Abdunkelung des Hintergrunds in Schritten statt bei jedem Bild.
 

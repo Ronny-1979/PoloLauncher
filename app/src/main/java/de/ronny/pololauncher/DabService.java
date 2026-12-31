@@ -100,6 +100,7 @@ public final class DabService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         audioManager = getSystemService(AudioManager.class);
+        LoudnessSetting.mode(this);
         NotificationManager manager = getSystemService(NotificationManager.class);
         if (manager != null) {
             NotificationChannel channel = new NotificationChannel(CHANNEL, "Webradio", NotificationManager.IMPORTANCE_LOW);

@@ -119,6 +119,7 @@ public final class WebRadioService extends Service {
     @Override public void onCreate() {
         super.onCreate();
         audio = getSystemService(AudioManager.class);
+        LoudnessSetting.listen(levelingChanged);
         NotificationManager manager = getSystemService(NotificationManager.class);
         if (manager != null) {
             NotificationChannel channel = new NotificationChannel(CHANNEL, "Webradio", NotificationManager.IMPORTANCE_LOW);
@@ -207,6 +208,7 @@ public final class WebRadioService extends Service {
     }
 
     @Override public void onDestroy() {
+        LoudnessSetting.unlisten(levelingChanged);
         generation++;
         handler.removeCallbacksAndMessages(null);
         releasePlayer();
@@ -246,6 +248,7 @@ public final class WebRadioService extends Service {
             mp.setOnPreparedListener(p -> {
                 if (p != player || !wantPlaying) return;
                 retries = 0;
+                applyLeveling();
                 p.start();
                 WebRadioState.set(station, true, true, false);
                 updateNotification();
@@ -319,7 +322,44 @@ public final class WebRadioService extends Service {
         stopSelf();
     }
 
+    private android.media.audiofx.DynamicsProcessing leveling;
+    private final Runnable levelingChanged = () -> handler.post(this::applyLeveling);
+
+    /** Web radio goes through MediaPlayer, so the levelling is a compressor with make-up gain on its audio session. */
+    private void applyLeveling() {
+        releaseLeveling();
+        MediaPlayer mp = player;
+        int mode = LoudnessSetting.mode(this);
+        if (mp == null || mode == LoudnessLeveler.OFF || android.os.Build.VERSION.SDK_INT < 28) return;
+        try {
+            boolean strong = mode == LoudnessLeveler.STRONG;
+            android.media.audiofx.DynamicsProcessing.Config config = new android.media.audiofx.DynamicsProcessing.Config.Builder(
+                    android.media.audiofx.DynamicsProcessing.VARIANT_FAVOR_TIME_RESOLUTION, 2, false, 0, true, 1, false, 0, true).build();
+            android.media.audiofx.DynamicsProcessing.MbcBand band = new android.media.audiofx.DynamicsProcessing.MbcBand(
+                    true, 20000f, 30f, 600f, strong ? 4f : 3f, strong ? -42f : -36f, 6f, -80f, 1f, 0f, strong ? 11f : 7f);
+            android.media.audiofx.DynamicsProcessing.Limiter limiter = new android.media.audiofx.DynamicsProcessing.Limiter(
+                    true, true, 0, 5f, 150f, 10f, -2f, 0f);
+            for (int ch = 0; ch < 2; ch++) {
+                config.setMbcBandByChannelIndex(ch, 0, band);
+                config.setLimiterByChannelIndex(ch, limiter);
+            }
+            android.media.audiofx.DynamicsProcessing dp = new android.media.audiofx.DynamicsProcessing(0, mp.getAudioSessionId(), config);
+            dp.setEnabled(true);
+            leveling = dp;
+            DiagLog.add("Webradio: Lautstärkeangleichung " + LoudnessSetting.LABELS[mode]);
+        } catch (Throwable error) {
+            DiagLog.add("Webradio: Lautstärkeangleichung nicht verfügbar (" + error.getClass().getSimpleName() + ")");
+        }
+    }
+
+    private void releaseLeveling() {
+        android.media.audiofx.DynamicsProcessing dp = leveling;
+        leveling = null;
+        if (dp != null) try { dp.release(); } catch (Throwable ignored) { /* already gone */ }
+    }
+
     private void releasePlayer() {
+        releaseLeveling();
         MediaPlayer mp = player;
         player = null;
         if (mp == null) return;
