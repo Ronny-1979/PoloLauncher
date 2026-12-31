@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.9.0 / versionCode 364**. Basis v2.8.0.
+- Radio-Seite neu gestaltet: Reiter als Leiste links, Favoriten/Zuletzt/DAB+ zeigen den gewählten Sender groß mit Nachbarn (wischen oder Nachbarn antippen, Mitte antippen spielt). Suche bleibt als Kachelraster (3 Spalten). Nur am Code geprüft, nicht am Radio gesehen.
+
 - Version: **2.8.0 / versionCode 363**. Basis v2.7.2.
 - Lautstärke-Angleichung (Aus / Mittel / Stark) in der Radio-App unter „Ton“: DAB+ gleicht den mittleren Pegel an (mit Begrenzer), Webradio nutzt einen Kompressor mit Verstärkung. Standard: Aus. Nicht am Radio gehört.
 
