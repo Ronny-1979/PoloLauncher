@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.9.5 / versionCode 369**. Basis v2.9.4.
+- Favoriten-Popup: Wischen funktioniert auf der ganzen Kachel; ein Tipp in die Kachel schließt sie nicht mehr, nur das Wählen eines Senders (oder Tipp außerhalb / Zurück).
+
 - Version: **2.9.4 / versionCode 368**. Basis v2.9.3.
 - Sender-Reihe (Favoriten-Popup und Radio-Seite) läuft flüssiger: die fünf Logos werden nur neu belegt statt neu gebaut, kurze Schiebe-Animation. Die Reihe ist jetzt rund: neben dem letzten Sender folgt wieder der erste.
 - CarPlay-Rückkehr: Wartezeit einstellbar (5–30 s) unter Einstellungen › Medien & CarPlay. Standard 5 s wie bisher.

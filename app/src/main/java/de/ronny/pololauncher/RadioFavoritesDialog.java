@@ -45,9 +45,9 @@ final class RadioFavoritesDialog {
             }
         });
         LinearLayout shell = new LinearLayout(a) {
-            @Override public boolean onInterceptTouchEvent(android.view.MotionEvent ev) {
+            @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
                 swipe.onTouchEvent(ev);
-                return false;
+                return super.dispatchTouchEvent(ev);
             }
         };
         holder[0] = shell;
@@ -106,8 +106,7 @@ final class RadioFavoritesDialog {
             row.setStations(favorites, start);
         }
 
-        // Ein Tipp neben die Sender schließt das Popup; Sender antippen wählt, Wischen blättert.
-        shell.setOnClickListener(closer);
+        // Wischen blättert auf der ganzen Kachel; geschlossen wird beim Wählen eines Senders (oder mit Tipp außerhalb / Zurück).
         dialog.setCanceledOnTouchOutside(true);
         dialog.setCancelAnimation(() -> PopupAnim.closeDialog(dialog, shell, source));
         dialog.setView(shell);
