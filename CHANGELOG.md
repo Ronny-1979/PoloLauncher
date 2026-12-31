@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.9.7 / versionCode 371**. Basis v2.9.6.
+- Radio-App: keine Sender-Reihe zum Wischen mehr; alle Sender wieder als Kachelraster (4 Spalten). Reiter bleiben links. Die Wisch-Reihe gibt es nur im Favoriten-Popup der Medien-Kachel.
+
 - Version: **2.9.6 / versionCode 370**. Basis v2.9.5.
 - Sender-Reihe: Wischen auch auf Text und freien Flächen der Kachel (Kachel nimmt Berührungen an); die Reihe folgt jetzt dem Finger und rastet beim Loslassen ein, danach weiche Auslauf-Animation.
 

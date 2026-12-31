@@ -60,12 +60,6 @@ public final class WebRadioActivity extends Activity {
     private String barStationId = "";
     private boolean barPlaying;
     private String shownHighlightId = "";
-    private int focusIndex = -1;
-    private List<WebStation> focusList;
-    private TextView focusSub;
-    private WebStation focusStation;
-    private boolean focusActive;
-    private FocusRow.Swiper swiper;
 
     private final Runnable refresh = new Runnable() {
         @Override public void run() { refreshBar(); handler.postDelayed(this, 500L); }
@@ -75,7 +69,7 @@ public final class WebRadioActivity extends Activity {
         super.onCreate(state);
         // Von der Medien-Kachel geöffnet (Extra "dab"): alte Ansicht mit Reitern oben und Kachelraster.
         classic = getIntent().getBooleanExtra("dab", false);
-        columns = classic ? 4 : 3;
+        columns = 4;
         LinearLayout root = new LinearLayout(this);
         root.setBackground(GlassSkin.background(this));
         LinearLayout main;
@@ -154,15 +148,9 @@ public final class WebRadioActivity extends Activity {
         main.addView(scroll, scrollLp);
 
         main.addView(buildPlayerBar(), new LinearLayout.LayoutParams(-1, dp(76)));
-        swiper = new FocusRow.Swiper(this);
         setContentView(root);
         if (getIntent().getBooleanExtra("dab", false)) selectTab(TAB_DAB);
         else selectTab(WebRadioStore.favorites(this).isEmpty() ? TAB_SEARCH : TAB_FAVORITES);
-    }
-
-    @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
-        if (focusActive && swiper != null && swiper.handle(ev, e -> super.dispatchTouchEvent(e))) return true;
-        return super.dispatchTouchEvent(ev);
     }
 
     @Override protected void onResume() {
@@ -187,7 +175,6 @@ public final class WebRadioActivity extends Activity {
 
     private void selectTab(int index) {
         tab = index;
-        focusIndex = -1;
         for (int i = 0; i < tabs.length; i++) tabs[i].setBackground(GlassSkin.touch(this, i == index));
         searchBar.setVisibility(index == TAB_SEARCH ? View.VISIBLE : View.GONE);
         if (index == TAB_SEARCH && !searchLoaded) { runSearch(); return; }
@@ -198,9 +185,6 @@ public final class WebRadioActivity extends Activity {
         content.removeAllViews();
         dabStatus = null;
         dabScanChip = null;
-        focusActive = false;
-        focusSub = null;
-        focusRow = null;
         if (tab == TAB_SOUND) { showSound(); return; }
         if (tab == TAB_DAB) addDabHeader();
         List<WebStation> list;
@@ -225,7 +209,6 @@ public final class WebRadioActivity extends Activity {
             content.addView(t, new LinearLayout.LayoutParams(-1, -2));
             return;
         }
-        if (tab != TAB_SEARCH && !classic) { showFocus(list); return; }
         LinearLayout row = null;
         for (int i = 0; i < list.size(); i++) {
             if (i % columns == 0) {
@@ -304,71 +287,6 @@ public final class WebRadioActivity extends Activity {
         }
         if (!text.contentEquals(dabStatus.getText())) dabStatus.setText(text);
         if (dabScanChip != null) dabScanChip.setAlpha(DabState.scanning() ? 0.5f : 1f);
-    }
-
-    // ---- Fokus-Ansicht: ein Sender groß, Nachbarn daneben ----
-
-    private FocusRow focusRow;
-    private TextView focusName;
-    private TextView focusCount;
-
-    private void moveFocus(int step) {
-        if (focusActive && focusRow != null) focusRow.move(step);
-    }
-
-    private void showFocus(List<WebStation> list) {
-        focusList = list;
-        int start = 0;
-        if (focusIndex >= 0) start = focusIndex;
-        else for (int i = 0; i < list.size(); i++) if (list.get(i).id.equals(barStationId)) { start = i; break; }
-        focusActive = true;
-        focusName = label("", 26, GlassSkin.TEXT, true);
-        focusSub = label("", 17, GlassSkin.MUTED, false);
-        focusCount = label("", 14, GlassSkin.MUTED, false);
-        focusRow = new FocusRow(this, new int[]{64, 96, 150, 96, 64}, true, new FocusRow.Listener() {
-            @Override public void onPick(WebStation s, boolean center) {
-                WebRadioService.play(WebRadioActivity.this, s);
-                if (tab == TAB_FAVORITES) { finish(); return; }
-                barStationId = s.id;
-                refreshBar();
-            }
-            @Override public void onLong(WebStation s) { askLogo(s); }
-            @Override public void onFocus(int index) {
-                focusIndex = index;
-                focusStation = focusList.get(index);
-                focusName.setText(focusStation.name);
-                focusCount.setText((index + 1) + " / " + focusList.size());
-                updateFocusSub();
-            }
-        });
-        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, dp(170));
-        rowLp.topMargin = dp(6);
-        content.addView(focusRow, rowLp);
-        focusName.setGravity(Gravity.CENTER);
-        focusName.setSingleLine(true);
-        focusName.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(-1, -2);
-        nameLp.topMargin = dp(8);
-        content.addView(focusName, nameLp);
-        focusSub.setGravity(Gravity.CENTER);
-        focusSub.setSingleLine(true);
-        focusSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-1, -2);
-        subLp.topMargin = dp(6);
-        content.addView(focusSub, subLp);
-        focusCount.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams countLp = new LinearLayout.LayoutParams(-1, -2);
-        countLp.topMargin = dp(8);
-        content.addView(focusCount, countLp);
-        swiper.setRow(focusRow);
-        focusRow.setStations(list, start);
-    }
-
-    private void updateFocusSub() {
-        if (focusSub == null || focusStation == null) return;
-        String text = focusStation.id.equals(barStationId) && WebRadioState.active() && barTitle != null
-                ? String.valueOf(barTitle.getText()) : "Antippen zum Abspielen";
-        if (!text.contentEquals(focusSub.getText())) focusSub.setText(text);
     }
 
     private View tile(WebStation s) {
@@ -624,7 +542,7 @@ public final class WebRadioActivity extends Activity {
                     });
                 }
             }
-            if (!id.equals(shownHighlightId)) { shownHighlightId = id; focusIndex = -1; if (tab != TAB_SEARCH || !searchResults.isEmpty()) showList(); }
+            if (!id.equals(shownHighlightId)) { shownHighlightId = id; if (tab != TAB_SEARCH || !searchResults.isEmpty()) showList(); }
         }
         barName.setText(shown == null ? "Kein Sender gewählt" : shown.name);
         String line;
@@ -634,7 +552,6 @@ public final class WebRadioActivity extends Activity {
         else if (!WebRadioState.title().isEmpty()) line = WebRadioState.title();
         else line = playing ? "Läuft" : "Pausiert";
         barTitle.setText(line);
-        updateFocusSub();
         if (playing != barPlaying || barPlay != null) { barPlaying = playing; barPlay.setKind(playing ? RadioIconView.PAUSE : RadioIconView.PLAY); }
         barStar.setKind(shown != null && WebRadioStore.isFavorite(this, shown.id) ? RadioIconView.STAR_FILLED : RadioIconView.STAR);
     }
