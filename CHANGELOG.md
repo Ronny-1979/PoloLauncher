@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.6.5 / versionCode 359**. Basis v2.6.4.
+- Start: Spritpreis-Einstellungen werden im Hintergrund geladen, die Oberfläche wartet nicht mehr darauf (UI-Blockade 2,5 s laut Diagnose).
+
 - Version: **2.6.4 / versionCode 358**. Basis v2.6.3.
 - Logo-Abruf: fehlgeschlagene Abrufe werden 5 Minuten nicht wiederholt und pro Sender nur einmal gleichzeitig gestartet (vorher alle paar Sekunden neu, siehe Diagnose).
 

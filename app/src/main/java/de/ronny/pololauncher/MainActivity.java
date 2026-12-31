@@ -1391,7 +1391,12 @@ public final class MainActivity extends Activity {
             bar.addView(fuelCell, lp(0, -1, 1f));
             addMbuxDivider(bar);
         }
-        showFuelPrices();
+        // Erster Zugriff auf die Spritpreis-Einstellungen liest die Datei: nicht im Start der Oberfläche warten.
+        final android.content.Context appContext = getApplicationContext();
+        new Thread(() -> {
+            FuelPriceStore.apiKey(appContext);
+            handler.post(() -> { if (!isFinishing() && !isDestroyed()) showFuelPrices(); });
+        }, "fuel-prefs").start();
         bar.addView(mbuxTankCell(), lp(0, -1, 1f));
         addMbuxDivider(bar);
         bar.addView(mbuxCell("Ø letzte 100 km", avgConsumptionView, null, MBUX_BAR_VALUE_SP), lp(0, -1, 1f));
