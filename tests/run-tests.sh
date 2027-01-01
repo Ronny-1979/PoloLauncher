@@ -48,6 +48,19 @@ if ! grep -Fq 'getBoolean(BACKGROUND_STYLE, false)' app/src/main/java/de/ronny/p
 fi
 echo "BackgroundStyleConfigTest: background style is opt-in, old path kept"
 
+# Der Media3-Webradio-Player ist ein Testschalter: standardmäßig AUS, der System-MediaPlayer bleibt der Rückfall
+# (auch wenn der neue Player nicht startet).
+svc=app/src/main/java/de/ronny/pololauncher/WebRadioService.java
+if ! grep -Fq 'getBoolean(KEY, false)' app/src/main/java/de/ronny/pololauncher/WebRadioPlayerSetting.java || \
+   ! grep -Fq 'WebRadioPlayerSetting.media3(this) && startExo(s)' "$svc" || \
+   ! grep -Fq 'MediaPlayer mp = new MediaPlayer();' "$svc" || \
+   ! grep -Fq 'Standard-Player' "$svc" || \
+   ! grep -Fq 'sessionId <= 0' "$svc"; then
+  echo "Media3PlayerConfigTest: FEHLER - Media3-Player nicht standardmäßig aus, Rückfall oder Session-Schutz fehlt" >&2
+  exit 1
+fi
+echo "Media3PlayerConfigTest: Media3 player is opt-in, system player kept as fallback"
+
 traffic_store=app/src/main/java/de/ronny/pololauncher/TrafficDataStore.java
 traffic_service=app/src/main/java/de/ronny/pololauncher/GermanyOfflineService.java
 if grep -Fq 'execSQL("PRAGMA journal_mode=OFF")' "$traffic_store"; then

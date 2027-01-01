@@ -39,6 +39,8 @@ public final class WebRadioService extends Service {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private MediaPlayer player;
+    /** Set instead of {@link #player} while the optional Media3 player plays. */
+    private StreamPlayer exo;
     private WebStation station;
     private AudioManager audio;
     private AudioFocusRequest focusRequest;
@@ -238,6 +240,10 @@ public final class WebRadioService extends Service {
             return;
         }
         acquireWakeLock();
+        if (WebRadioPlayerSetting.media3(this) && startExo(s)) {
+            updateNotification();
+            return;
+        }
         try {
             MediaPlayer mp = new MediaPlayer();
             player = mp;
@@ -268,6 +274,43 @@ public final class WebRadioService extends Service {
             retryOrFail(error.getClass().getSimpleName());
         }
         updateNotification();
+    }
+
+    /** Media3 player: audio and title come over one connection. Returns false if it cannot be used (the system player then takes over). */
+    private boolean startExo(WebStation s) {
+        final int gen = generation;
+        try {
+            StreamPlayer.Events events = new StreamPlayer.Events() {
+                private boolean current() { return gen == generation && exo != null; }
+                @Override public void onPlaying() {
+                    if (!current() || !wantPlaying) return;
+                    retries = 0;
+                    applyLeveling();
+                    WebRadioState.set(station, true, true, false);
+                    updateNotification();
+                }
+                @Override public void onBuffering(boolean buffering) {
+                    if (!current()) return;
+                    if (buffering) WebRadioState.set(station, true, false, true);
+                    else WebRadioState.set(station, true, wantPlaying && !pausedByFocus, false);
+                }
+                @Override public void onError(String reason) { if (current()) retryOrFail("Media3 " + reason); }
+                @Override public void onEnded() { if (current() && wantPlaying) retryOrFail("Stream beendet"); }
+                @Override public void onTitle(String title) {
+                    if (!current()) return;
+                    DiagLog.add("Webradio: Titel: " + title);
+                    WebRadioState.setTitle(title);
+                    updateNotification();
+                }
+            };
+            exo = new ExoStreamPlayer(this, s.url, events);
+            DiagLog.add("Webradio: starte " + s.name + " (Media3-Player)");
+            return true;
+        } catch (Throwable error) {
+            exo = null;
+            DiagLog.add("Webradio: Media3-Player nicht nutzbar (" + error.getClass().getSimpleName() + ") – Standard-Player");
+            return false;
+        }
     }
 
     private void retryOrFail(String reason) {
@@ -334,8 +377,11 @@ public final class WebRadioService extends Service {
     private void applyLeveling() {
         releaseLeveling();
         MediaPlayer mp = player;
+        StreamPlayer x = exo;
         int mode = LoudnessSetting.mode(this);
-        if (mp == null || mode == LoudnessLeveler.OFF || android.os.Build.VERSION.SDK_INT < 28) return;
+        int sessionId = mp != null ? mp.getAudioSessionId() : x != null ? x.audioSessionId() : 0;
+        // Session 0 would be the global output mix: never attach the levelling there.
+        if (sessionId <= 0 || mode == LoudnessLeveler.OFF || android.os.Build.VERSION.SDK_INT < 28) return;
         try {
             boolean strong = mode == LoudnessLeveler.STRONG;
             android.media.audiofx.DynamicsProcessing.Config config = new android.media.audiofx.DynamicsProcessing.Config.Builder(
@@ -348,7 +394,7 @@ public final class WebRadioService extends Service {
                 config.setMbcBandByChannelIndex(ch, 0, band);
                 config.setLimiterByChannelIndex(ch, limiter);
             }
-            android.media.audiofx.DynamicsProcessing dp = new android.media.audiofx.DynamicsProcessing(0, mp.getAudioSessionId(), config);
+            android.media.audiofx.DynamicsProcessing dp = new android.media.audiofx.DynamicsProcessing(0, sessionId, config);
             dp.setEnabled(true);
             leveling = dp;
             DiagLog.add("Webradio: Lautstärkeangleichung " + LoudnessSetting.LABELS[mode]);
@@ -365,6 +411,9 @@ public final class WebRadioService extends Service {
 
     private void releasePlayer() {
         releaseLeveling();
+        StreamPlayer x = exo;
+        exo = null;
+        if (x != null) try { x.release(); } catch (Throwable ignored) { /* already gone */ }
         MediaPlayer mp = player;
         player = null;
         if (mp == null) return;
@@ -392,24 +441,35 @@ public final class WebRadioService extends Service {
 
     private void onFocusChange(int change) {
         MediaPlayer mp = player;
+        StreamPlayer x = exo;
+        boolean have = mp != null || x != null;
         switch (change) {
             case AudioManager.AUDIOFOCUS_LOSS:
                 DiagLog.add("Webradio: Audiofokus verloren – beendet");
                 shutDown();
                 break;
             case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
-                if (mp != null && wantPlaying) {
-                    try { mp.pause(); pausedByFocus = true; WebRadioState.set(station, true, false, false); } catch (Throwable ignored) { /* ignore */ }
+                if (have && wantPlaying) {
+                    try {
+                        if (mp != null) mp.pause(); else x.pause();
+                        pausedByFocus = true;
+                        WebRadioState.set(station, true, false, false);
+                    } catch (Throwable ignored) { /* ignore */ }
                 }
                 break;
             case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK:
-                if (mp != null) try { mp.setVolume(0.25f, 0.25f); } catch (Throwable ignored) { /* ignore */ }
+                try {
+                    if (mp != null) mp.setVolume(0.25f, 0.25f); else if (x != null) x.setVolume(0.25f);
+                } catch (Throwable ignored) { /* ignore */ }
                 break;
             case AudioManager.AUDIOFOCUS_GAIN:
-                if (mp != null) {
+                if (have) {
                     try {
-                        mp.setVolume(1f, 1f);
-                        if (pausedByFocus && wantPlaying) { mp.start(); WebRadioState.set(station, true, true, false); }
+                        if (mp != null) mp.setVolume(1f, 1f); else x.setVolume(1f);
+                        if (pausedByFocus && wantPlaying) {
+                            if (mp != null) mp.start(); else x.resume();
+                            WebRadioState.set(station, true, true, false);
+                        }
                     } catch (Throwable ignored) { /* ignore */ }
                 }
                 pausedByFocus = false;

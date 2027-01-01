@@ -89,6 +89,9 @@ public final class SettingsActivity extends Activity {
         } else if (page.equals("Medien & CarPlay")) {
             section(root, "MEDIEN");
             mediaStatus = addStatusButton(root, this::openNotificationAccessSettings);
+            section(root, "WEBRADIO");
+            addSwitch(root, "Neuer Webradio-Player (Test)", WebRadioPlayerSetting.media3(this),
+                    (button, enabled) -> WebRadioPlayerSetting.setMedia3(this, enabled));
             section(root, "CARPLAY");
             addSwitch(root, "CarPlay: nach Verbindung zurück zum Launcher",
                     CarPlayAutoReturn.enabled(this), (button, enabled) -> {
