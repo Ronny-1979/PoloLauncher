@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.18.5 / versionCode 395**. Basis v2.18.4.
+- Großes Medien-Popup: Das Spektrum sieht jetzt aus wie in der Kachel (dünne Balken, mehr davon, kräftigere Farben).
+
 - Version: **2.18.4 / versionCode 394**. Basis v2.18.3.
 - Großes Medien-Popup: Der Hintergrund passt sich beim Senderwechsel an die Farbe des neuen Senderlogos an.
 

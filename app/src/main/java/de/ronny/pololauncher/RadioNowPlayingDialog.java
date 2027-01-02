@@ -70,7 +70,7 @@ final class RadioNowPlayingDialog {
         // Level display behind everything, over the whole popup (same setting as the tile; off = nothing).
         final DabLevelView level = new DabLevelView(a);
         level.setFullHeight(true);
-        level.setAlpha(0.45f);
+        level.setAlpha(0.8f);
         shell.addView(level, new FrameLayout.LayoutParams(-1, -1));
 
         LinearLayout content = new LinearLayout(a);

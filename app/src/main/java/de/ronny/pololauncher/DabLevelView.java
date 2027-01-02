@@ -19,6 +19,8 @@ final class DabLevelView extends View {
     private static final int FAINT_ALPHA = 90;
     /** Big popup: the spectrum keeps this distance to the popup on all four sides. */
     private static final float FULL_MARGIN_DP = 14f;
+    /** Bar width on the tile (about), used to give the big popup the same look. */
+    private static final float TILE_BAR_DP = 8.5f;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint wavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint specPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -202,12 +204,26 @@ final class DabLevelView extends View {
         int n = bandShown.length;
         float side = density * (fullHeight ? FULL_MARGIN_DP : 22f);
         float gap = density * 3f;
-        float barW = (w - 2f * side - gap * (n - 1)) / n;
         float base = h - density * (fullHeight ? FULL_MARGIN_DP : 8f);
         float maxH = fullHeight ? h - 2f * density * FULL_MARGIN_DP : h * 0.2f;
+        // Big popup: same thin bars as on the tile, so there are more of them; the bands are interpolated between.
+        int bars = n;
+        if (fullHeight && n > 1) {
+            float slot = density * TILE_BAR_DP + gap;
+            bars = Math.max(n, (int) ((w - 2f * side + gap) / slot));
+        }
+        float barW = (w - 2f * side - gap * (bars - 1)) / bars;
         if (barW <= 0f) return;
-        for (int i = 0; i < n; i++) {
-            float bh = Math.max(density * 3f, bandShown[i] * maxH);
+        for (int i = 0; i < bars; i++) {
+            float value;
+            if (bars == n) value = bandShown[i];
+            else {
+                float pos = i * (n - 1f) / (bars - 1f);
+                int lo = (int) pos;
+                int hi = Math.min(n - 1, lo + 1);
+                value = bandShown[lo] + (bandShown[hi] - bandShown[lo]) * (pos - lo);
+            }
+            float bh = Math.max(density * 3f, value * maxH);
             float left = side + i * (barW + gap);
             rect.set(left, base - bh, left + barW, base);
             canvas.drawRoundRect(rect, density * 2f, density * 2f,
