@@ -103,6 +103,7 @@ final class LogoCache {
         if (cached != null) { callback.onLogo(cached); return; }
         File dir = new File(context.getCacheDir(), "radio_logos");
         File file = new File(dir, station.id.replaceAll("[^A-Za-z0-9_-]", "_") + ".png");
+        File kept = keptFile(context, station);
         synchronized (PENDING) {
             Long failed = FAILED_AT.get(station.id);
             if (failed != null && android.os.SystemClock.elapsedRealtime() - failed < FAIL_RETRY_MS && !hasCustom(context, station)) return;
@@ -118,6 +119,7 @@ final class LogoCache {
                 try {
                     File custom = customFile(context, station);
                     if (custom.isFile()) bitmap = BitmapFactory.decodeFile(custom.getAbsolutePath());
+                    if (bitmap == null && !station.isDab() && kept.isFile()) bitmap = BitmapFactory.decodeFile(kept.getAbsolutePath());
                     if (bitmap == null && file.isFile()) bitmap = BitmapFactory.decodeFile(file.getAbsolutePath());
                     if (bitmap == null) {
                         if (station.isDab()) {
@@ -128,10 +130,12 @@ final class LogoCache {
                                 DiagLog.add("Webradio: Logo " + station.name + " nicht geladen (" + error.getClass().getSimpleName() + ": " + error.getMessage() + ")");
                             }
                         }
+                        if (bitmap == null && !station.isDab()) bitmap = atlasLogo(station);
                         if (bitmap == null && !station.isDab()) bitmap = fallbackIcon(station);
                         if (bitmap != null) {
-                            dir.mkdirs();
-                            try (FileOutputStream out = new FileOutputStream(file)) { bitmap.compress(Bitmap.CompressFormat.PNG, 90, out); }
+                            File target = station.isDab() ? file : kept;
+                            target.getParentFile().mkdirs();
+                            try (FileOutputStream out = new FileOutputStream(target)) { bitmap.compress(Bitmap.CompressFormat.PNG, 90, out); }
                         }
                     }
                 } catch (Throwable error) {
@@ -153,6 +157,27 @@ final class LogoCache {
             synchronized (PENDING) { PENDING.remove(station.id); }
             DiagLog.add("Webradio: Logo nicht geladen (" + stopped.getClass().getSimpleName() + ")");
         }
+    }
+
+    /** Logos found online are kept permanently (not in the cache folder the system may clear). */
+    private static File keptFile(Context context, WebStation station) {
+        return new File(new File(context.getFilesDir(), "radio_logos_auto"), station.id.replaceAll("[^A-Za-z0-9_-]", "_") + ".png");
+    }
+
+    /** Free logo collection (Broadcast Atlas) by Radio Browser id; tried when the directory has no usable logo. */
+    private static Bitmap atlasLogo(WebStation station) {
+        for (String address : LogoSources.atlasUrls(station.id)) {
+            try {
+                Bitmap logo = download(address);
+                if (logo != null && Math.max(logo.getWidth(), logo.getHeight()) >= 24) {
+                    DiagLog.add("Webradio: Logo " + station.name + " nachgeladen (Logo-Sammlung)");
+                    return logo;
+                }
+            } catch (Throwable notThere) {
+                /* next extension / next source */
+            }
+        }
+        return null;
     }
 
     private static final long NO_LOGO_RETRY_MS = 3L * 24 * 60 * 60 * 1000;

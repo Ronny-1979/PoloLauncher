@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.19.0 / versionCode 398**. Basis v2.18.7.
+- Webradio: Hat ein Sender kein brauchbares Logo, holt die App es automatisch aus einer freien Logo-Sammlung nach (über die Radio-Browser-ID). Gefundene Logos werden dauerhaft gespeichert und brauchen danach kein Internet mehr.
+
 - Version: **2.18.7 / versionCode 397**. Basis v2.18.6.
 - Großes Medien-Popup: Die dunkle Fläche hinter dem Text entfällt. Name und Titel sind dafür dicker, weiß und haben einen kräftigeren Schatten. Das Popup ist insgesamt etwa 10 % kleiner, mit gleichem Abstand zum Rand auf allen Seiten.
 

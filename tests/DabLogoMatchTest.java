@@ -28,6 +28,11 @@ public class DabLogoMatchTest {
         two.add(s("MDR Jump Sachsen", "https://i/short.png"));
         check("https://i/short.png".equals(DabLogoMatch.best("MDR JUMP", two).favicon), "shortest prefix match");
         check(DabLogoMatch.best(null, two) == null && DabLogoMatch.best("MDR JUMP", null) == null, "null safe");
+        String id = "962C5F9E-0601-11e8-ae97-52543be04c81";
+        check(LogoSources.hasAtlasEntry(id) && !LogoSources.hasAtlasEntry("3f2a9c1b") && !LogoSources.hasAtlasEntry(null), "atlas id check");
+        List<String> urls = LogoSources.atlasUrls(id);
+        check(urls.size() == 4 && "https://radio-logos.broadcastatlas.com/stations/962c5f9e-0601-11e8-ae97-52543be04c81.png".equals(urls.get(0)), "atlas urls");
+        check(LogoSources.atlasUrls("3f2a9c1b").isEmpty(), "no atlas url for own ids");
         System.out.println(fails == 0 ? "DabLogoMatchTest OK" : "DabLogoMatchTest FAILED");
         if (fails != 0) System.exit(1);
     }
