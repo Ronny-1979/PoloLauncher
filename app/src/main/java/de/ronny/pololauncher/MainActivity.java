@@ -679,6 +679,11 @@ public final class MainActivity extends Activity {
         frame.setClipToOutline(true);
         frame.setElevation(dp(10));
         frame.setOnClickListener(v -> openRadioSource(v));
+        frame.setOnLongClickListener(v -> {
+            if (WebRadioState.station() == null && WebRadioStore.favorites(this).isEmpty()) return false;
+            RadioNowPlayingDialog.show(this, v);
+            return true;
+        });
         dabCoverCard = frame;
         dabLight = new FxLightView(this);
         dabLight.setVisibility(View.INVISIBLE);

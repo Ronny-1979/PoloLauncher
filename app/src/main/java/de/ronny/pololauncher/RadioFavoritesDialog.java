@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
@@ -31,6 +33,9 @@ final class RadioFavoritesDialog {
             for (int i = 0; i < favorites.size(); i++) if (favorites.get(i).id.equals(currentId)) { found = i; break; }
             start = found;
         }
+        final Handler handler = new Handler(Looper.getMainLooper());
+        final boolean[] ready = {false};
+        final Runnable[] autoStart = {null};
         final LinearLayout[] holder = new LinearLayout[1];
         final FocusRow[] rowRef = new FocusRow[1];
 
@@ -75,8 +80,16 @@ final class RadioFavoritesDialog {
                     WebStation shown = favorites.get(index);
                     name.setText(shown.name);
                     boolean playingNow = shown.id.equals(currentId) && WebRadioState.active();
-                    sub.setText(playingNow && !WebRadioState.title().isEmpty() ? WebRadioState.title() : "Antippen zum Abspielen");
+                    sub.setText(playingNow ? WebRadioState.title() : "");
                     count.setText((index + 1) + " / " + favorites.size());
+                    // Resting on another station for 3 s starts it and closes the popup.
+                    if (autoStart[0] != null) handler.removeCallbacks(autoStart[0]);
+                    if (!ready[0] || playingNow) return;
+                    autoStart[0] = () -> {
+                        WebRadioService.play(a, shown);
+                        closer.onClick(shell);
+                    };
+                    handler.postDelayed(autoStart[0], 3_000L);
                 }
             });
             rowRef[0] = row;
@@ -97,9 +110,11 @@ final class RadioFavoritesDialog {
             countLp.topMargin = px(d, 8);
             shell.addView(count, countLp);
             row.setStations(favorites, start);
+            ready[0] = true;
         }
 
         // Wischen blättert auf der ganzen Kachel; geschlossen wird beim Wählen eines Senders (oder mit Tipp außerhalb / Zurück).
+        dialog.setOnDismissListener(di -> { if (autoStart[0] != null) handler.removeCallbacks(autoStart[0]); });
         dialog.setCanceledOnTouchOutside(true);
         dialog.setCancelAnimation(() -> PopupAnim.closeDialog(dialog, shell, source));
         dialog.setView(shell);

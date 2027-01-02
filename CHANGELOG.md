@@ -1,5 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.18.0 / versionCode 390**. Basis v2.17.1.
+- Medien-Kachel, langer Druck: neues großes Popup mit dem laufenden Sender (Logo, Name, Titel), den Favoriten links und rechts daneben und der Pegelanzeige über dem ganzen Popup. Bleibt offen, bis man außerhalb tippt.
+- Beim Scrollen durch die Favoriten (großes Popup und Tipp-Popup): Bleibt man 3 Sekunden auf einem anderen Sender stehen, startet er. Im Tipp-Popup schließt sich das Popup dabei. Der Text „Antippen zum Abspielen“ entfällt.
+
 - Version: **2.17.1 / versionCode 389**. Basis v2.17.0.
 - Daten-Pfeile: zählen jetzt nur noch die Internetverbindung (WLAN- oder Mobilfunk-Schnittstelle), nicht mehr den Gesamtverkehr des Geräts. Vorher leuchteten sie dauerhaft. Im Log steht einmal pro Minute „Datenverkehr …“ mit Bytes pro Sekunde.
 

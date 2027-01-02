@@ -29,6 +29,7 @@ final class DabLevelView extends View {
     private final float density;
     private int mode = LevelMeter.MODE_BARS;
     private boolean running;
+    private boolean fullHeight;
     private long lastDraw;
     private float waveLevel;
     private View[] cutouts = new View[0];
@@ -57,9 +58,23 @@ final class DabLevelView extends View {
         postInvalidateOnAnimation();
     }
 
+    /** Spectrum over the whole height (big now-playing popup) instead of the strip at the bottom. */
+    void setFullHeight(boolean value) {
+        if (fullHeight == value) return;
+        fullHeight = value;
+        buildShaders();
+        postInvalidateOnAnimation();
+    }
+
     @Override protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        float top = h - density * 8f - h * 0.2f;
+        buildShaders();
+    }
+
+    private void buildShaders() {
+        int h = getHeight();
+        if (h <= 0) return;
+        float top = h - density * 8f - h * (fullHeight ? 0.85f : 0.2f);
         specPaint.setShader(new LinearGradient(0f, h - density * 8f, 0f, top,
                 0x40ffffff, 0xe0ffffff, Shader.TileMode.CLAMP));
         colorSpecPaint.setShader(new LinearGradient(0f, h - density * 8f, 0f, top,
@@ -182,11 +197,11 @@ final class DabLevelView extends View {
         float w = getWidth();
         float h = getHeight();
         int n = bandShown.length;
-        float side = density * 22f;
+        float side = density * (fullHeight ? 8f : 22f);
         float gap = density * 3f;
         float barW = (w - 2f * side - gap * (n - 1)) / n;
         float base = h - density * 8f;
-        float maxH = h * 0.2f;
+        float maxH = h * (fullHeight ? 0.85f : 0.2f);
         if (barW <= 0f) return;
         for (int i = 0; i < n; i++) {
             float bh = Math.max(density * 3f, bandShown[i] * maxH);
