@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.18.3 / versionCode 393**. Basis v2.18.2.
+- Großes Medien-Popup: gleicher Abstand zum Bildschirmrand auf allen vier Seiten (oben, unten, links, rechts), Inhalt mittig, Logos etwas größer.
+
 - Version: **2.18.2 / versionCode 392**. Basis v2.18.1.
 - Pegelanzeige: Kachel und großes Popup teilen sich jetzt einen Abgriff, und nach jedem Sender-Wechsel wird er neu gestartet. Vorher blieb das Spektrum nach einem Wechsel im Popup stehen und in der Kachel nach dem Schließen des Popups.
 

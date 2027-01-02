@@ -23,6 +23,8 @@ import java.util.List;
 final class RadioNowPlayingDialog {
     private static final long AUTO_START_MS = 3_000L;
     private static final long TITLE_REFRESH_MS = 1_000L;
+    /** Distance of the popup to the screen edge, the same on all four sides. */
+    private static final int SCREEN_MARGIN_DP = 40;
 
     private RadioNowPlayingDialog() {}
 
@@ -68,7 +70,7 @@ final class RadioNowPlayingDialog {
         LinearLayout content = new LinearLayout(a);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(px(d, 18), px(d, 22), px(d, 18), px(d, 18));
-        shell.addView(content, new FrameLayout.LayoutParams(-1, -2));
+        shell.addView(content, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_VERTICAL));
 
         final TextView name = text(a, "", 26, GlassSkin.TEXT, Typeface.BOLD);
         final TextView sub = text(a, "", 18, GlassSkin.MUTED, Typeface.NORMAL);
@@ -89,7 +91,7 @@ final class RadioNowPlayingDialog {
             empty.setSingleLine(false);
             content.addView(empty);
         } else {
-            FocusRow row = new FocusRow(a, new int[]{70, 100, 144, 100, 70}, false, new FocusRow.Listener() {
+            FocusRow row = new FocusRow(a, new int[]{80, 116, 164, 116, 80}, false, new FocusRow.Listener() {
                 @Override public void onPick(WebStation station, boolean center) {
                     // Tap on the big logo starts it at once.
                     if (autoStart[0] != null) handler.removeCallbacks(autoStart[0]);
@@ -116,7 +118,7 @@ final class RadioNowPlayingDialog {
                 }
             });
             swiper.setRow(row);
-            content.addView(row, new LinearLayout.LayoutParams(-1, px(d, 160)));
+            content.addView(row, new LinearLayout.LayoutParams(-1, px(d, 184)));
             name.setGravity(Gravity.CENTER);
             name.setEllipsize(android.text.TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(-1, -2);
@@ -157,8 +159,14 @@ final class RadioNowPlayingDialog {
         PopupAnim.showDialog(dialog, shell, source);
         Window window = dialog.getWindow();
         if (window != null) {
+            android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
+            int margin = px(d, SCREEN_MARGIN_DP);
+            int width = Math.max(px(d, 320), dm.widthPixels - 2 * margin);
+            int height = Math.max(px(d, 240), dm.heightPixels - 2 * margin);
+            shell.setMinimumHeight(height);
             window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-            window.setLayout(px(d, 640), -2);
+            window.setLayout(width, height);
+            window.setGravity(Gravity.CENTER);
         }
         int mode = MbuxTheme.levelMode(a);
         level.setMode(mode);

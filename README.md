@@ -1,6 +1,6 @@
-# PoloLauncher v2.18.2 – Launcher für das Polo-Autoradio (Android 13)
+# PoloLauncher v2.18.3 – Launcher für das Polo-Autoradio (Android 13)
 
-Version **2.18.2 / versionCode 392**. Ein Android-Launcher für das Android-Autoradio im VW Polo 6R: Offline-Karte mit Tempolimits und Blitzern, Fahrzeugdaten, DAB-Radio und CarPlay-Übergabe auf einem Bildschirm. Der vollständige Änderungsverlauf steht in [CHANGELOG.md](CHANGELOG.md), der aktuelle Prüfbericht in `TESTBERICHT_v2.18.2.md`.
+Version **2.18.3 / versionCode 393**. Ein Android-Launcher für das Android-Autoradio im VW Polo 6R: Offline-Karte mit Tempolimits und Blitzern, Fahrzeugdaten, DAB-Radio und CarPlay-Übergabe auf einem Bildschirm. Der vollständige Änderungsverlauf steht in [CHANGELOG.md](CHANGELOG.md), der aktuelle Prüfbericht in `TESTBERICHT_v2.18.3.md`.
 
 ## Was die App kann
 
