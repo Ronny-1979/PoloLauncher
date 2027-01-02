@@ -116,6 +116,7 @@ final class LogoCache {
         try {
             POOL.execute(() -> {
                 Bitmap bitmap = null;
+                final String[] from = {""};
                 try {
                     File custom = customFile(context, station);
                     if (custom.isFile()) bitmap = BitmapFactory.decodeFile(custom.getAbsolutePath());
@@ -125,13 +126,18 @@ final class LogoCache {
                         if (station.isDab()) {
                             bitmap = dabLogo(dir, station);
                         } else if (!station.favicon.isEmpty()) {
-                            try { bitmap = download(station.favicon); }
+                            try { bitmap = download(station.favicon); if (bitmap != null) from[0] = "Radio Browser"; }
                             catch (Throwable error) {
                                 DiagLog.add("Webradio: Logo " + station.name + " nicht geladen (" + error.getClass().getSimpleName() + ": " + error.getMessage() + ")");
                             }
                         }
-                        if (bitmap == null && !station.isDab()) bitmap = atlasLogo(station);
-                        if (bitmap == null && !station.isDab()) bitmap = fallbackIcon(station);
+                        if (bitmap == null && !station.isDab()) { bitmap = atlasLogo(station); if (bitmap != null) from[0] = "Logo-Sammlung"; }
+                        if (bitmap == null && !station.isDab()) { bitmap = fallbackIcon(station); if (bitmap != null) from[0] = "Webseiten-Icon"; }
+                        if (!station.isDab()) {
+                            DiagLog.add("Webradio: Logo " + station.name + ": " + (bitmap != null ? "Quelle " + from[0]
+                                    : "keins gefunden (Radio Browser: " + (station.favicon.isEmpty() ? "kein Eintrag" : "nicht ladbar")
+                                    + ", Sammlung: " + (LogoSources.hasAtlasEntry(station.id) ? "nicht vorhanden" : "keine ID") + ")"));
+                        }
                         if (bitmap != null) {
                             File target = station.isDab() ? file : kept;
                             target.getParentFile().mkdirs();
@@ -169,10 +175,7 @@ final class LogoCache {
         for (String address : LogoSources.atlasUrls(station.id)) {
             try {
                 Bitmap logo = download(address);
-                if (logo != null && Math.max(logo.getWidth(), logo.getHeight()) >= 24) {
-                    DiagLog.add("Webradio: Logo " + station.name + " nachgeladen (Logo-Sammlung)");
-                    return logo;
-                }
+                if (logo != null && Math.max(logo.getWidth(), logo.getHeight()) >= 24) return logo;
             } catch (Throwable notThere) {
                 /* next extension / next source */
             }

@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.19.1 / versionCode 399**. Basis v2.19.0.
+- Webradio: Im Diagnose-Log steht pro Sender, woher das Logo kam (Radio Browser, Logo-Sammlung, Webseiten-Icon) oder warum keins gefunden wurde.
+
 - Version: **2.19.0 / versionCode 398**. Basis v2.18.7.
 - Webradio: Hat ein Sender kein brauchbares Logo, holt die App es automatisch aus einer freien Logo-Sammlung nach (über die Radio-Browser-ID). Gefundene Logos werden dauerhaft gespeichert und brauchen danach kein Internet mehr.
 
