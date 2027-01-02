@@ -216,8 +216,10 @@ public final class WebRadioActivity extends Activity {
     private void showSound() {
         optionRow("Lautstärke angleichen", "Gleicht laute und leise Sender an.", LoudnessSetting.LABELS,
                 LoudnessSetting.mode(this), mode -> LoudnessSetting.set(this, mode));
-        optionRow("Puffer", "Mehr Puffer hilft bei schlechtem Netz. Gilt ab dem nächsten Sender.", BufferModes.LABELS,
+        optionRow("Puffer Webradio", "Mehr Puffer hilft bei schlechtem Netz. Gilt ab dem nächsten Sender.", BufferModes.LABELS,
                 PlayerSettings.buffer(this), mode -> PlayerSettings.setBuffer(this, mode));
+        optionRow("Puffer DAB+", "Mehr Puffer gegen kurze Aussetzer, der Ton startet dafür später. Gilt ab dem nächsten Sender.", BufferModes.LABELS,
+                PlayerSettings.dabBuffer(this), mode -> PlayerSettings.setDabBuffer(this, mode));
         optionRow("Nach dem Start weiterspielen", "Setzt den letzten Sender nach einem Neustart fort.", new String[] {"Aus", "An"},
                 PlayerSettings.autoResume(this) ? 1 : 0, mode -> PlayerSettings.setAutoResume(this, mode == 1));
     }

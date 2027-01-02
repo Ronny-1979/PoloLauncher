@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.16.1 / versionCode 387**. Basis v2.16.0.
+- Radio › Einstellungen: neue Reihe „Puffer DAB+“ (Klein/Normal/Groß, Normal = bisheriges Verhalten, gilt ab dem nächsten Sender). Die Webradio-Reihe heißt jetzt „Puffer Webradio“.
+
 - Version: **2.16.0 / versionCode 386**. Basis v2.15.0.
 - Radio-Menü: Der Punkt „Ton“ heißt jetzt „Einstellungen“. Dort: Lautstärke angleichen (wie bisher), Puffer (Klein/Normal/Groß, gilt ab dem nächsten Sender) und „Nach dem Start weiterspielen“ (An/Aus, Standard An).
 

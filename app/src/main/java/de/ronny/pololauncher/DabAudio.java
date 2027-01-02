@@ -18,8 +18,6 @@ import java.util.concurrent.ArrayBlockingQueue;
  * keeps up with the stick; playback starts after a short pre-roll and, after an underrun, pre-rolls again.
  */
 final class DabAudio {
-    private static final int PREROLL_MS = 400;
-    private static final int BUFFER_MS = 1000;
     private static final int QUEUE_CHUNKS = 128;
     private static final int MAX_SILENCE_MS = 500;
     private static final float LEVEL_STEP = 0.2f;
@@ -217,18 +215,19 @@ final class DabAudio {
             int mask = ch == 1 ? AudioFormat.CHANNEL_OUT_MONO : AudioFormat.CHANNEL_OUT_STEREO;
             int bytesPerSec = r * ch * 2;
             int min = AudioTrack.getMinBufferSize(r, mask, AudioFormat.ENCODING_PCM_16BIT);
-            prerollBytes = bytesPerSec * PREROLL_MS / 1000;
+            int bufferMode = PlayerSettings.dabBufferCached();
+            prerollBytes = bytesPerSec * BufferModes.dabPrerollMs(bufferMode) / 1000;
             buffered = 0;
             own = new AudioTrack.Builder()
                     .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                     .setAudioFormat(new AudioFormat.Builder().setSampleRate(r).setChannelMask(mask)
                             .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
-                    .setBufferSizeInBytes(Math.max(min * 4, bytesPerSec * BUFFER_MS / 1000))
+                    .setBufferSizeInBytes(Math.max(min * 4, bytesPerSec * BufferModes.dabBufferMs(bufferMode) / 1000))
                     .setTransferMode(AudioTrack.MODE_STREAM).build();
             own.setVolume(level);
             track = own;
-            DiagLog.add("DAB: AudioTrack " + r + " Hz, " + ch + " Kanäle");
+            DiagLog.add("DAB: AudioTrack " + r + " Hz, " + ch + " Kanäle, Puffer " + BufferModes.LABELS[bufferMode]);
         }
 
         private void writeShorts(int n) {
