@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.16.0 / versionCode 386**. Basis v2.15.0.
+- Radio-Menü: Der Punkt „Ton“ heißt jetzt „Einstellungen“. Dort: Lautstärke angleichen (wie bisher), Puffer (Klein/Normal/Groß, gilt ab dem nächsten Sender) und „Nach dem Start weiterspielen“ (An/Aus, Standard An).
+
 - Version: **2.15.0 / versionCode 385**. Basis v2.14.0.
 - Webradio läuft jetzt immer über den neuen Media3-Player. Der alte System-Player und der Schalter in den Einstellungen sind entfernt, ebenso die zweite Titel-Verbindung.
 - Der Start ist schneller: Die App-Liste wird mit vorberechneten Sortierschlüsseln sortiert (vorher bis 2,5 s Blockade beim Start).

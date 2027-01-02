@@ -11,6 +11,7 @@ import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.datasource.DefaultDataSource;
 import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.extractor.metadata.icy.IcyInfo;
@@ -32,7 +33,9 @@ final class ExoStreamPlayer implements StreamPlayer {
                 .setAllowCrossProtocolRedirects(true)   // many stations redirect http -> https
                 .setConnectTimeoutMs(10_000)
                 .setReadTimeoutMs(15_000);
+        int[] ms = BufferModes.ms(PlayerSettings.buffer(app));
         player = new ExoPlayer.Builder(app)
+                .setLoadControl(new DefaultLoadControl.Builder().setBufferDurationsMs(ms[0], ms[1], ms[2], ms[3]).build())
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(app)
                         .setDataSourceFactory(new DefaultDataSource.Factory(app, http)))
                 .build();

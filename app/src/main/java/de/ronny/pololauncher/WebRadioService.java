@@ -62,7 +62,7 @@ public final class WebRadioService extends Service {
     /** After a restart/boot: continues the last station if it was playing and nothing else is playing now. */
     static void resumeIfWanted(Context context) {
         try {
-            if (!WebRadioStore.resumeWanted(context) || WebRadioState.active()) return;
+            if (!PlayerSettings.autoResume(context) || !WebRadioStore.resumeWanted(context) || WebRadioState.active()) return;
             WebStation s = WebRadioStore.last(context);
             if (s == null) return;
             DiagLog.add("Webradio: setze " + s.name + " nach Neustart fort");

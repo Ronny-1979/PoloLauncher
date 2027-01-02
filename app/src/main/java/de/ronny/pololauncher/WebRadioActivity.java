@@ -75,13 +75,14 @@ public final class WebRadioActivity extends Activity {
             LinearLayout side = new LinearLayout(this);
             side.setOrientation(LinearLayout.VERTICAL);
             side.addView(label("RADIO", 20, GlassSkin.MUTED, true), new LinearLayout.LayoutParams(-1, dp(40)));
-            String[] sideNames = {"Favoriten", "Webradio", "Zuletzt", "DAB+", "Ton"};
+            String[] sideNames = {"Favoriten", "Webradio", "Zuletzt", "DAB+", "Einstellungen"};
             int[] order = {TAB_FAVORITES, TAB_RECENT, TAB_SEARCH, TAB_DAB, TAB_SOUND};
             for (int n = 0; n < order.length; n++) {
                 final int index = order[n];
                 int i = index;
                 tabs[i] = chip(sideNames[i], v -> selectTab(index));
                 tabs[i].setPadding(dp(8), 0, dp(8), 0);
+                if (index == TAB_SOUND) tabs[i].setTextSize(14);
                 LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, dp(50));
                 tp.bottomMargin = dp(8);
                 side.addView(tabs[i], tp);
@@ -210,32 +211,43 @@ public final class WebRadioActivity extends Activity {
         }
     }
 
-    // ---- Ton ----
+    // ---- Einstellungen ----
 
     private void showSound() {
-        TextView title = label("Lautstärke angleichen", 18, GlassSkin.TEXT, true);
-        content.addView(title, new LinearLayout.LayoutParams(-1, dp(34)));
-        TextView hint = label("Gleicht laute und leise Sender an.", 15, GlassSkin.MUTED, false);
+        optionRow("Lautstärke angleichen", "Gleicht laute und leise Sender an.", LoudnessSetting.LABELS,
+                LoudnessSetting.mode(this), mode -> LoudnessSetting.set(this, mode));
+        optionRow("Puffer", "Mehr Puffer hilft bei schlechtem Netz. Gilt ab dem nächsten Sender.", BufferModes.LABELS,
+                PlayerSettings.buffer(this), mode -> PlayerSettings.setBuffer(this, mode));
+        optionRow("Nach dem Start weiterspielen", "Setzt den letzten Sender nach einem Neustart fort.", new String[] {"Aus", "An"},
+                PlayerSettings.autoResume(this) ? 1 : 0, mode -> PlayerSettings.setAutoResume(this, mode == 1));
+    }
+
+    private interface OptionPicked { void pick(int index); }
+
+    private void optionRow(String titleText, String hintText, String[] labels, int current, OptionPicked picked) {
+        content.addView(label(titleText, 18, GlassSkin.TEXT, true), new LinearLayout.LayoutParams(-1, dp(34)));
+        TextView hint = label(hintText, 15, GlassSkin.MUTED, false);
         LinearLayout.LayoutParams hintLp = new LinearLayout.LayoutParams(-1, -2);
-        hintLp.bottomMargin = dp(14);
+        hintLp.bottomMargin = dp(10);
         content.addView(hint, hintLp);
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        int current = LoudnessSetting.mode(this);
-        for (int i = 0; i < LoudnessSetting.LABELS.length; i++) {
-            final int mode = i;
+        for (int i = 0; i < labels.length; i++) {
+            final int index = i;
             FrameLayout cell = new FrameLayout(this);
             cell.setBackground(GlassSkin.touch(this, i == current));
-            cell.setOnClickListener(v -> { LoudnessSetting.set(this, mode); showList(); });
+            cell.setOnClickListener(v -> { picked.pick(index); showList(); });
             Fx.press(cell);
-            TextView t = label(LoudnessSetting.LABELS[i], 20, GlassSkin.TEXT, true);
+            TextView t = label(labels[i], 20, GlassSkin.TEXT, true);
             t.setGravity(Gravity.CENTER);
             cell.addView(t, new FrameLayout.LayoutParams(-1, -1));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(96), 1f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(72), 1f);
             if (i > 0) lp.leftMargin = dp(8);
             row.addView(cell, lp);
         }
-        content.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, -2);
+        rowLp.bottomMargin = dp(18);
+        content.addView(row, rowLp);
     }
 
     // ---- DAB+ ----

@@ -7,6 +7,7 @@ public interface ExoPlayer extends Player {
   void setAudioSessionId(int audioSessionId);
   final class Builder {
     public Builder(android.content.Context context) {}
+    public Builder setLoadControl(LoadControl loadControl) { return this; }
     public Builder setMediaSourceFactory(MediaSource.Factory factory) { return this; }
     public ExoPlayer build() { throw new UnsupportedOperationException("compile stub"); }
   }
