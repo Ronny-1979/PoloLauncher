@@ -208,6 +208,8 @@ public final class MainActivity extends Activity {
     private DataArrowsView dataArrows;
     private final DataActivity dataActivity = new DataActivity();
     private boolean dataCounterLogged;
+    private String dataArrowsIface;
+    private long dataRateStartMs, dataRateRx, dataRateTx, dataRateTotalRx, dataRateTotalTx;
     private TextView sidebarGps;
     private TextView fuel;
     private TextView estimatedRange;
@@ -2190,10 +2192,40 @@ public final class MainActivity extends Activity {
     /** Red/green arrows next to the mobile-network text: data sent / received over any connection (Wi-Fi and mobile). */
     private void updateDataArrows() {
         if (dataArrows == null) return;
-        dataActivity.update(android.net.TrafficStats.getTotalRxBytes(), android.net.TrafficStats.getTotalTxBytes());
+        // Only the internet connection counts (its own interface), not local links such as the phone projection network.
+        String iface = null;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            android.net.LinkProperties lp = cm == null ? null : cm.getLinkProperties(cm.getActiveNetwork());
+            iface = lp == null ? null : lp.getInterfaceName();
+        } catch (RuntimeException ignored) { /* fall back to the total */ }
+        long rx = iface == null ? -1L : android.net.TrafficStats.getRxBytes(iface);
+        long tx = iface == null ? -1L : android.net.TrafficStats.getTxBytes(iface);
+        boolean ifaceCounters = rx >= 0 && tx >= 0;
+        if (!ifaceCounters) { iface = null; rx = android.net.TrafficStats.getTotalRxBytes(); tx = android.net.TrafficStats.getTotalTxBytes(); }
+        if (!java.util.Objects.equals(iface, dataArrowsIface)) {
+            dataArrowsIface = iface;
+            dataActivity.reset();
+            dataRateStartMs = 0L;
+            DiagLog.add("Datenzähler: " + (iface != null ? "Schnittstelle " + iface : "Gesamtzähler (keine Schnittstellenzähler)")
+                    + (dataActivity.supported() ? "" : " – nicht verfügbar"));
+        }
+        dataActivity.update(rx, tx);
         if (!dataCounterLogged) {
             dataCounterLogged = true;
             DiagLog.add("Datenzähler: " + (dataActivity.supported() ? "verfügbar" : "nicht verfügbar (Pfeile bleiben grau)"));
+        }
+        // Once a minute: average traffic of the counted interface and of the whole device, to see what keeps the arrows lit.
+        long now = android.os.SystemClock.elapsedRealtime();
+        long totalRx = android.net.TrafficStats.getTotalRxBytes(), totalTx = android.net.TrafficStats.getTotalTxBytes();
+        if (dataRateStartMs == 0L) {
+            dataRateStartMs = now; dataRateRx = rx; dataRateTx = tx; dataRateTotalRx = totalRx; dataRateTotalTx = totalTx;
+        } else if (now - dataRateStartMs >= 60_000L) {
+            long sec = Math.max(1L, (now - dataRateStartMs) / 1000L);
+            DiagLog.add("Datenverkehr " + (iface == null ? "gesamt" : iface) + ": ↓ " + Math.max(0L, rx - dataRateRx) / sec + " B/s ↑ "
+                    + Math.max(0L, tx - dataRateTx) / sec + " B/s | Gerät gesamt ↓ " + Math.max(0L, totalRx - dataRateTotalRx) / sec
+                    + " B/s ↑ " + Math.max(0L, totalTx - dataRateTotalTx) / sec + " B/s");
+            dataRateStartMs = now; dataRateRx = rx; dataRateTx = tx; dataRateTotalRx = totalRx; dataRateTotalTx = totalTx;
         }
         dataArrows.setState(dataActivity.sending(), dataActivity.receiving());
     }

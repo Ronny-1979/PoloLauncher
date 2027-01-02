@@ -27,6 +27,9 @@ final class DataActivity {
         txHold = sentData ? 2 : Math.max(0, txHold - 1);
     }
 
+    /** Forget the last reading (other network interface): the next update only sets the start value. */
+    void reset() { lastRx = -1L; lastTx = -1L; rxHold = 0; txHold = 0; }
+
     boolean receiving() { return rxHold > 0; }
 
     boolean sending() { return txHold > 0; }

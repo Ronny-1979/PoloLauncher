@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.17.1 / versionCode 389**. Basis v2.17.0.
+- Daten-Pfeile: zählen jetzt nur noch die Internetverbindung (WLAN- oder Mobilfunk-Schnittstelle), nicht mehr den Gesamtverkehr des Geräts. Vorher leuchteten sie dauerhaft. Im Log steht einmal pro Minute „Datenverkehr …“ mit Bytes pro Sekunde.
+
 - Version: **2.17.0 / versionCode 388**. Basis v2.16.1.
 - Statusleiste oben: zwei kleine Pfeile neben der Mobilfunk-Anzeige. Rot (nach oben) leuchtet, wenn Daten gesendet werden, grün (nach unten), wenn Daten ankommen. Gilt für WLAN und Mobilfunk, zählt alle Apps zusammen. Liefert das Radio keine Zähler, bleiben die Pfeile grau (Diagnose: „Datenzähler: …“).
 

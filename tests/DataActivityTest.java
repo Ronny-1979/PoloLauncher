@@ -25,6 +25,12 @@ public class DataActivityTest {
         a.update(5_000, 5_000);
         a.update(9_000, 9_000);
         check(a.supported() && a.receiving() && a.sending(), "works again when counters come back");
+        a.update(0, 0);
+        a.update(50_000, 50_000);
+        a.reset();
+        check(!a.receiving() && !a.sending(), "reset clears the arrows");
+        a.update(900_000, 900_000);
+        check(!a.receiving() && !a.sending(), "after reset the first reading is only the start value");
         System.out.println(fails == 0 ? "DataActivityTest OK" : "DataActivityTest FAILED");
         if (fails != 0) System.exit(1);
     }
