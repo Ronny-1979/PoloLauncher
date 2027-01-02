@@ -25,7 +25,7 @@ final class DabLevelView extends View {
     private final Paint colorSpecPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
     private final Path path = new Path();
-    private final AudioLevelTap tap = new AudioLevelTap();
+    private final AudioLevelTap tap = AudioLevelTap.shared();
     private final float[] shown = new float[2];
     private final float[] bandShown = new float[LevelMeter.SPECTRUM_BANDS];
     private final float density;
@@ -88,12 +88,12 @@ final class DabLevelView extends View {
         if (running == value) return;
         running = value;
         if (value) {
-            tap.start(getContext());
+            tap.acquire(getContext());
             lastDraw = SystemClock.uptimeMillis();
             setVisibility(VISIBLE);
             postInvalidateOnAnimation();
         } else {
-            tap.stop();
+            tap.release();
             shown[0] = 0f;
             shown[1] = 0f;
             waveLevel = 0f;

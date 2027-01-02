@@ -11,6 +11,33 @@ import android.media.audiofx.Visualizer;
  * zeigt sich erst im Betrieb: kommt nur Stille an, bleiben die Anzeigen leer.
  */
 final class AudioLevelTap {
+    private static final AudioLevelTap SHARED = new AudioLevelTap();
+    private int users;
+    private Context appContext;
+
+    /** One tap for the tile and the big popup: two Visualizers on the output mix disturbed each other. */
+    static AudioLevelTap shared() { return SHARED; }
+
+    /** A display starts using the tap; the first one starts the Visualizer. */
+    synchronized void acquire(Context context) {
+        appContext = context.getApplicationContext();
+        users++;
+        if (visualizer == null) start(appContext);
+    }
+
+    /** A display is done with the tap; the last one stops the Visualizer. */
+    synchronized void release() {
+        users = Math.max(0, users - 1);
+        if (users == 0) stop();
+    }
+
+    /** A new player started: the Visualizer may have lost the output, so it is created again while displays use it. */
+    synchronized void restart() {
+        if (users <= 0 || appContext == null) return;
+        stop();
+        start(appContext);
+    }
+
     private Visualizer visualizer;
     private volatile float level;
     private volatile float[] bands = new float[LevelMeter.SPECTRUM_BANDS];

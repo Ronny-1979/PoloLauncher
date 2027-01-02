@@ -255,6 +255,9 @@ public final class WebRadioService extends Service {
                     if (!current() || !wantPlaying) return;
                     retries = 0;
                     applyLeveling();
+                    // The level displays (tile, big popup) re-attach to the new output.
+                    AudioLevelTap.shared().restart();
+                    handler.postDelayed(() -> AudioLevelTap.shared().restart(), 1_500L);
                     WebRadioState.set(station, true, true, false);
                     updateNotification();
                 }
