@@ -80,7 +80,6 @@ final class RadioNowPlayingDialog {
 
         final TextView name = text(a, "", 26, GlassSkin.TEXT, Typeface.BOLD);
         final TextView sub = text(a, "", 18, GlassSkin.MUTED, Typeface.NORMAL);
-        final TextView count = text(a, "", 13, GlassSkin.MUTED, Typeface.NORMAL);
         final boolean[] ready = {false};
         final WebStation[] focused = {null};
         final Runnable[] autoStart = {null};
@@ -112,7 +111,6 @@ final class RadioNowPlayingDialog {
                     final WebStation shown = stations.get(index);
                     focused[0] = shown;
                     name.setText(shown.name);
-                    count.setText((index + 1) + " / " + stations.size());
                     refreshSub.run();
                     if (autoStart[0] != null) handler.removeCallbacks(autoStart[0]);
                     if (!ready[0]) return;
@@ -127,20 +125,30 @@ final class RadioNowPlayingDialog {
             });
             swiper.setRow(row);
             content.addView(row, new LinearLayout.LayoutParams(-1, px(d, 184)));
-            name.setGravity(Gravity.CENTER);
-            name.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(-1, -2);
-            nameLp.topMargin = px(d, 16);
-            content.addView(name, nameLp);
-            sub.setGravity(Gravity.CENTER);
-            sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-1, -2);
-            subLp.topMargin = px(d, 8);
-            content.addView(sub, subLp);
-            count.setGravity(Gravity.CENTER);
-            LinearLayout.LayoutParams countLp = new LinearLayout.LayoutParams(-1, -2);
-            countLp.topMargin = px(d, 10);
-            content.addView(count, countLp);
+            // Dark plate behind the texts so they stay readable over the level display.
+            LinearLayout plate = new LinearLayout(a);
+            plate.setOrientation(LinearLayout.VERTICAL);
+            plate.setGravity(Gravity.CENTER_HORIZONTAL);
+            plate.setPadding(px(d, 22), px(d, 10), px(d, 22), px(d, 12));
+            android.graphics.drawable.GradientDrawable plateBg = new android.graphics.drawable.GradientDrawable();
+            plateBg.setColor(0xA6000000);
+            plateBg.setCornerRadius(px(d, 18));
+            plate.setBackground(plateBg);
+            name.setTextColor(Color.WHITE);
+            sub.setTextColor(Color.WHITE);
+            for (TextView t : new TextView[] {name, sub}) {
+                t.setShadowLayer(px(d, 4), 0f, px(d, 1), 0xFF000000);
+                t.setGravity(Gravity.CENTER);
+                t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            }
+            plate.addView(name, new LinearLayout.LayoutParams(-2, -2));
+            LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-2, -2);
+            subLp.topMargin = px(d, 4);
+            plate.addView(sub, subLp);
+            LinearLayout.LayoutParams plateLp = new LinearLayout.LayoutParams(-2, -2);
+            plateLp.topMargin = px(d, 18);
+            plateLp.gravity = Gravity.CENTER_HORIZONTAL;
+            content.addView(plate, plateLp);
             row.setStations(stations, start);
             ready[0] = true;
         }

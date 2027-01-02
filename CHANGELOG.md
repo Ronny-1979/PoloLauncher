@@ -1,5 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.18.6 / versionCode 396**. Basis v2.18.5.
+- Großes Medien-Popup: Sendername und Titel stehen auf einer dunklen Fläche in weißer Schrift mit Schatten, damit sie über dem Spektrum lesbar bleiben.
+- Die Zählung „2 / 13“ entfällt im großen und im kleinen Favoriten-Popup.
+
 - Version: **2.18.5 / versionCode 395**. Basis v2.18.4.
 - Großes Medien-Popup: Das Spektrum sieht jetzt aus wie in der Kachel (dünne Balken, mehr davon, kräftigere Farben).
 

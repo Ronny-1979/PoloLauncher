@@ -69,7 +69,6 @@ final class RadioFavoritesDialog {
         } else {
             final TextView name = text(a, "", 24, GlassSkin.TEXT, Typeface.BOLD);
             final TextView sub = text(a, "", 16, GlassSkin.MUTED, Typeface.NORMAL);
-            final TextView count = text(a, "", 13, GlassSkin.MUTED, Typeface.NORMAL);
             FocusRow row = new FocusRow(a, new int[]{56, 84, 130, 84, 56}, false, new FocusRow.Listener() {
                 @Override public void onPick(WebStation station, boolean center) {
                     WebRadioService.play(a, station);
@@ -81,7 +80,6 @@ final class RadioFavoritesDialog {
                     name.setText(shown.name);
                     boolean playingNow = shown.id.equals(currentId) && WebRadioState.active();
                     sub.setText(playingNow ? WebRadioState.title() : "");
-                    count.setText((index + 1) + " / " + favorites.size());
                     // Resting on another station for 3 s starts it and closes the popup.
                     if (autoStart[0] != null) handler.removeCallbacks(autoStart[0]);
                     if (!ready[0] || playingNow) return;
@@ -105,10 +103,6 @@ final class RadioFavoritesDialog {
             LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-1, -2);
             subLp.topMargin = px(d, 6);
             shell.addView(sub, subLp);
-            count.setGravity(Gravity.CENTER);
-            LinearLayout.LayoutParams countLp = new LinearLayout.LayoutParams(-1, -2);
-            countLp.topMargin = px(d, 8);
-            shell.addView(count, countLp);
             row.setStations(favorites, start);
             ready[0] = true;
         }
