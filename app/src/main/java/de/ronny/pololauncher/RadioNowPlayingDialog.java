@@ -51,13 +51,19 @@ final class RadioNowPlayingDialog {
         };
         shell.setClickable(true);
         shell.setBackground(GlassSkin.panel(a, false));
-        Bitmap playingLogo = current == null ? null : LogoCache.peek(current);
-        if (playingLogo != null && !playingLogo.isRecycled()) {
-            try {
-                int tint = MbuxTheme.dominantColor(playingLogo);
-                if (tint != 0) shell.setBackground(MbuxTheme.coverTint(a, tint, 28));
-            } catch (RuntimeException ignored) { /* keep the normal panel */ }
-        }
+        // Background in the colour of the playing station's logo; follows a station change.
+        final java.util.function.Consumer<WebStation> retint = station -> {
+            if (station == null) return;
+            Bitmap logo = LogoCache.peek(station);
+            if (logo != null && !logo.isRecycled()) {
+                applyTint(a, shell, logo);
+            } else {
+                LogoCache.load(a, station, bitmap -> {
+                    if (bitmap != null && !bitmap.isRecycled() && station.id.equals(playingId[0])) applyTint(a, shell, bitmap);
+                });
+            }
+        };
+        retint.accept(current);
         shell.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
         shell.setClipToOutline(true);
 
@@ -98,6 +104,7 @@ final class RadioNowPlayingDialog {
                     if (!(station.id.equals(playingId[0]) && WebRadioState.active())) {
                         playingId[0] = station.id;
                         WebRadioService.play(a, station);
+                        retint.accept(station);
                     }
                 }
                 @Override public void onLong(WebStation station) { }
@@ -113,6 +120,7 @@ final class RadioNowPlayingDialog {
                     autoStart[0] = () -> {
                         playingId[0] = shown.id;
                         WebRadioService.play(a, shown);
+                        retint.accept(shown);
                     };
                     handler.postDelayed(autoStart[0], AUTO_START_MS);
                 }
@@ -172,6 +180,13 @@ final class RadioNowPlayingDialog {
         level.setMode(mode);
         level.setGain(LevelMeter.gainForStep(MbuxTheme.levelStep(a)));
         level.setRunning(mode != LevelMeter.MODE_OFF);
+    }
+
+    private static void applyTint(Activity a, View shell, Bitmap logo) {
+        try {
+            int tint = MbuxTheme.dominantColor(logo);
+            if (tint != 0) shell.setBackground(MbuxTheme.coverTint(a, tint, 28));
+        } catch (RuntimeException ignored) { /* keep the current background */ }
     }
 
     private static TextView text(Activity a, String value, float sp, int color, int style) {

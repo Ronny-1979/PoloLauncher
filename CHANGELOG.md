@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.18.4 / versionCode 394**. Basis v2.18.3.
+- Großes Medien-Popup: Der Hintergrund passt sich beim Senderwechsel an die Farbe des neuen Senderlogos an.
+
 - Version: **2.18.3 / versionCode 393**. Basis v2.18.2.
 - Großes Medien-Popup: gleicher Abstand zum Bildschirmrand auf allen vier Seiten (oben, unten, links, rechts), Inhalt mittig, Logos etwas größer.
 
