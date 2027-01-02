@@ -17,7 +17,7 @@ import androidx.media3.extractor.metadata.icy.IcyInfo;
 
 /**
  * Web radio through Media3/ExoPlayer: one connection carries audio AND the station's title (ICY metadata), so no second
- * stream is needed. Created, used and released on the main thread only. Optional; the system MediaPlayer stays the default.
+ * stream is needed. Created, used and released on the main thread only.
  */
 final class ExoStreamPlayer implements StreamPlayer {
     private final ExoPlayer player;

@@ -1,5 +1,9 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.15.0 / versionCode 385**. Basis v2.14.0.
+- Webradio läuft jetzt immer über den neuen Media3-Player. Der alte System-Player und der Schalter in den Einstellungen sind entfernt, ebenso die zweite Titel-Verbindung.
+- Der Start ist schneller: Die App-Liste wird mit vorberechneten Sortierschlüsseln sortiert (vorher bis 2,5 s Blockade beim Start).
+
 - Version: **2.14.0 / versionCode 384**. Basis v2.13.1.
 - Neu in den Einstellungen unter „Medien & CarPlay“: Schalter „Neuer Webradio-Player (Test)“, Standard AUS. An: das Webradio läuft über Media3/ExoPlayer. Ton und Titel kommen dann über eine einzige Verbindung, die zweite Titel-Verbindung entfällt, Titel erscheinen sofort, kein Mehrverbrauch an Daten. Aus: alles wie bisher (System-Player). Startet der neue Player nicht, springt die App selbst auf den System-Player zurück.
 - Lautstärkeangleichung, Audiofokus, Pause und Lenkradtasten funktionieren mit beiden Playern.

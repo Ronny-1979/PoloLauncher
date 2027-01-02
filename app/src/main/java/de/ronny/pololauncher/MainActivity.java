@@ -1897,8 +1897,11 @@ public final class MainActivity extends Activity {
             String component = pkg + "/" + info.activityInfo.name;
             if (seen.add(component)) result.add(new AppEntry(info, safeAppLabel(info, pm)));
         }
+        // One collation key per app instead of a full collator comparison on every compare (was 2.5 s on the radio at start).
         Collator collator = Collator.getInstance(Locale.GERMANY);
-        result.sort((a, b) -> collator.compare(a.label, b.label));
+        final java.util.Map<AppEntry, java.text.CollationKey> sortKeys = new java.util.IdentityHashMap<>();
+        for (AppEntry entry : result) sortKeys.put(entry, collator.getCollationKey(entry.label == null ? "" : entry.label));
+        result.sort((a, b) -> sortKeys.get(a).compareTo(sortKeys.get(b)));
         result.add(0, AppEntry.webRadioEntry());
         return result;
     }

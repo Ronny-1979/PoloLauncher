@@ -68,31 +68,6 @@ public class WebRadioTest {
         check("/x".equals(IcyMetadata.header(h, "location")) && IcyMetadata.header(h, "nope") == null, "header lookup");
         check(IcyMetadata.statusCode("ICY 200 OK") == 200 && IcyMetadata.statusCode("HTTP/1.1 302 Found") == 302 && IcyMetadata.statusCode("x") == 0, "status codes");
 
-        // Zwei Metadatenblöcke mit verschiedenen Titeln, dahinter Ende des Datenstroms.
-        ByteArrayOutputStream two = new ByteArrayOutputStream();
-        for (String title : new String[] {"A - Eins", "B - Zwei"}) {
-            byte[] m = ("StreamTitle='" + title + "';").getBytes(StandardCharsets.UTF_8);
-            int nb = (m.length + 15) / 16;
-            two.write(new byte[100]);
-            two.write(nb);
-            two.write(java.util.Arrays.copyOf(m, nb * 16));
-        }
-        List<String> seen = new ArrayList<>();
-        boolean ended = false;
-        try {
-            IcyClient.readTitles(new IcyClient.Stream(new java.net.Socket(), new ByteArrayInputStream(two.toByteArray()), 100), seen::add, () -> false, false);
-        } catch (java.io.IOException e) { ended = true; }
-        check(ended && seen.size() == 2 && "A - Eins".equals(seen.get(0)) && "B - Zwei".equals(seen.get(1)), "icy persistent reads all titles until the stream ends");
-        seen.clear();
-        boolean ok = IcyClient.readTitles(new IcyClient.Stream(new java.net.Socket(), new ByteArrayInputStream(two.toByteArray()), 100), seen::add, () -> false, true);
-        check(ok && seen.size() == 1 && "A - Eins".equals(seen.get(0)), "icy sparing stops after the first title");
-        ByteArrayOutputStream empty = new ByteArrayOutputStream();
-        for (int i = 0; i < 6; i++) { empty.write(new byte[100]); empty.write(0); }
-        seen.clear();
-        ok = IcyClient.readTitles(new IcyClient.Stream(new java.net.Socket(), new ByteArrayInputStream(empty.toByteArray()), 100), seen::add, () -> false, true);
-        check(ok && seen.isEmpty(), "icy sparing gives up after a few blocks without title");
-        check(!IcyClient.readTitles(new IcyClient.Stream(new java.net.Socket(), new ByteArrayInputStream(new byte[0]), 0), seen::add, () -> false, true), "icy without metaint reports no metadata");
-
         System.out.println(fails == 0 ? "WebRadioTest OK" : "WebRadioTest FAILED");
         if (fails != 0) System.exit(1);
     }

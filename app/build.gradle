@@ -16,8 +16,8 @@ android {
         ndk {
             abiFilters 'arm64-v8a', 'armeabi-v7a'
         }
-        versionCode 384
-        versionName '2.14.0'
+        versionCode 385
+        versionName '2.15.0'
     }
 
     lint {

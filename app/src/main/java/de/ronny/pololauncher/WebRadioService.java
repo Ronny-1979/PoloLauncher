@@ -13,7 +13,6 @@ import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaMetadata;
-import android.media.MediaPlayer;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.os.Build;
@@ -38,8 +37,7 @@ public final class WebRadioService extends Service {
     private static final int MAX_RETRIES = 8;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private MediaPlayer player;
-    /** Set instead of {@link #player} while the optional Media3 player plays. */
+    /** The Media3 player of the current station. */
     private StreamPlayer exo;
     private WebStation station;
     private AudioManager audio;
@@ -240,43 +238,14 @@ public final class WebRadioService extends Service {
             return;
         }
         acquireWakeLock();
-        if (WebRadioPlayerSetting.media3(this) && startExo(s)) {
-            updateNotification();
+        if (!startExo(s)) {
+            retryOrFail("Player nicht startbar");
             return;
-        }
-        try {
-            MediaPlayer mp = new MediaPlayer();
-            player = mp;
-            mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-            mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
-            mp.setDataSource(s.url);
-            mp.setOnPreparedListener(p -> {
-                if (p != player || !wantPlaying) return;
-                retries = 0;
-                applyLeveling();
-                p.start();
-                WebRadioState.set(station, true, true, false);
-                updateNotification();
-                startIcyPolling(station, generation);
-            });
-            mp.setOnInfoListener((p, what, extra) -> {
-                if (p != player) return false;
-                if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) WebRadioState.set(station, true, false, true);
-                else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) WebRadioState.set(station, true, wantPlaying, false);
-                return false;
-            });
-            mp.setOnErrorListener((p, what, extra) -> { if (p == player) retryOrFail("MediaPlayer " + what + "/" + extra); return true; });
-            mp.setOnCompletionListener(p -> { if (p == player && wantPlaying) retryOrFail("Stream beendet"); });
-            mp.prepareAsync();
-            DiagLog.add("Webradio: starte " + s.name);
-        } catch (Throwable error) {
-            retryOrFail(error.getClass().getSimpleName());
         }
         updateNotification();
     }
 
-    /** Media3 player: audio and title come over one connection. Returns false if it cannot be used (the system player then takes over). */
+    /** Media3 player: audio and title come over one connection. Returns false if it cannot be created. */
     private boolean startExo(WebStation s) {
         final int gen = generation;
         try {
@@ -308,7 +277,7 @@ public final class WebRadioService extends Service {
             return true;
         } catch (Throwable error) {
             exo = null;
-            DiagLog.add("Webradio: Media3-Player nicht nutzbar (" + error.getClass().getSimpleName() + ") – Standard-Player");
+            DiagLog.add("Webradio: Player nicht nutzbar (" + error.getClass().getSimpleName() + ": " + error.getMessage() + ")");
             return false;
         }
     }
@@ -373,13 +342,12 @@ public final class WebRadioService extends Service {
     private android.media.audiofx.DynamicsProcessing leveling;
     private final Runnable levelingChanged = () -> handler.post(this::applyLeveling);
 
-    /** Web radio goes through MediaPlayer, so the levelling is a compressor with make-up gain on its audio session. */
+    /** The levelling is a compressor with make-up gain on its audio session. */
     private void applyLeveling() {
         releaseLeveling();
-        MediaPlayer mp = player;
         StreamPlayer x = exo;
         int mode = LoudnessSetting.mode(this);
-        int sessionId = mp != null ? mp.getAudioSessionId() : x != null ? x.audioSessionId() : 0;
+        int sessionId = x != null ? x.audioSessionId() : 0;
         // Session 0 would be the global output mix: never attach the levelling there.
         if (sessionId <= 0 || mode == LoudnessLeveler.OFF || android.os.Build.VERSION.SDK_INT < 28) return;
         try {
@@ -414,11 +382,6 @@ public final class WebRadioService extends Service {
         StreamPlayer x = exo;
         exo = null;
         if (x != null) try { x.release(); } catch (Throwable ignored) { /* already gone */ }
-        MediaPlayer mp = player;
-        player = null;
-        if (mp == null) return;
-        try { mp.setOnPreparedListener(null); mp.setOnErrorListener(null); mp.setOnCompletionListener(null); mp.setOnInfoListener(null); mp.reset(); } catch (Throwable ignored) { /* already gone */ }
-        try { mp.release(); } catch (Throwable ignored) { /* already gone */ }
     }
 
     // ---- Audiofokus: wenn DAB+ (oder eine andere App) übernimmt, endet das Webradio ----
@@ -440,9 +403,8 @@ public final class WebRadioService extends Service {
     }
 
     private void onFocusChange(int change) {
-        MediaPlayer mp = player;
         StreamPlayer x = exo;
-        boolean have = mp != null || x != null;
+        boolean have = x != null;
         switch (change) {
             case AudioManager.AUDIOFOCUS_LOSS:
                 DiagLog.add("Webradio: Audiofokus verloren – beendet");
@@ -451,7 +413,7 @@ public final class WebRadioService extends Service {
             case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
                 if (have && wantPlaying) {
                     try {
-                        if (mp != null) mp.pause(); else x.pause();
+                        x.pause();
                         pausedByFocus = true;
                         WebRadioState.set(station, true, false, false);
                     } catch (Throwable ignored) { /* ignore */ }
@@ -459,15 +421,15 @@ public final class WebRadioService extends Service {
                 break;
             case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK:
                 try {
-                    if (mp != null) mp.setVolume(0.25f, 0.25f); else if (x != null) x.setVolume(0.25f);
+                    if (x != null) x.setVolume(0.25f);
                 } catch (Throwable ignored) { /* ignore */ }
                 break;
             case AudioManager.AUDIOFOCUS_GAIN:
                 if (have) {
                     try {
-                        if (mp != null) mp.setVolume(1f, 1f); else x.setVolume(1f);
+                        x.setVolume(1f);
                         if (pausedByFocus && wantPlaying) {
-                            if (mp != null) mp.start(); else x.resume();
+                            x.resume();
                             WebRadioState.set(station, true, true, false);
                         }
                     } catch (Throwable ignored) { /* ignore */ }
@@ -475,46 +437,6 @@ public final class WebRadioService extends Service {
                 pausedByFocus = false;
                 break;
             default:
-        }
-    }
-
-    // ---- Titel aus dem ICY-Datenstrom ----
-
-    /** Shows every new title from the stream's metadata (permanent connection on Wi-Fi, short looks on mobile data). */
-    private void startIcyPolling(WebStation s, int gen) {
-        Thread t = new Thread(() -> {
-            boolean loggedStart = false;
-            while (gen == generation) {
-                try {
-                    boolean has = IcyClient.watch(s.url, title -> {
-                        DiagLog.add("Webradio: Titel: " + title);
-                        handler.post(() -> {
-                            if (gen != generation) return;
-                            WebRadioState.setTitle(title);
-                            updateNotification();
-                        });
-                    }, () -> gen != generation, onMeteredNetwork());
-                    if (!has) {
-                        DiagLog.add("Webradio: Sender liefert keine Titeldaten");
-                        return;
-                    }
-                } catch (Throwable error) {
-                    if (!loggedStart) { loggedStart = true; DiagLog.add("Webradio: Titelabruf unterbrochen (" + error.getClass().getSimpleName() + ": " + error.getMessage() + ")"); }
-                }
-                try { Thread.sleep(5_000L); } catch (InterruptedException e) { return; }
-            }
-        }, "WebRadio-Icy");
-        t.setDaemon(true);
-        t.start();
-    }
-
-    /** Mobile data: the title is read in short looks instead of a second permanent stream. */
-    private boolean onMeteredNetwork() {
-        try {
-            android.net.ConnectivityManager cm = getSystemService(android.net.ConnectivityManager.class);
-            return cm != null && cm.isActiveNetworkMetered();
-        } catch (RuntimeException e) {
-            return false;
         }
     }
 

@@ -48,18 +48,14 @@ if ! grep -Fq 'getBoolean(BACKGROUND_STYLE, false)' app/src/main/java/de/ronny/p
 fi
 echo "BackgroundStyleConfigTest: background style is opt-in, old path kept"
 
-# Der Media3-Webradio-Player ist ein Testschalter: standardmäßig AUS, der System-MediaPlayer bleibt der Rückfall
-# (auch wenn der neue Player nicht startet).
+# Webradio läuft nur noch über Media3 (kein Schalter, kein System-MediaPlayer mehr).
 svc=app/src/main/java/de/ronny/pololauncher/WebRadioService.java
-if ! grep -Fq 'getBoolean(KEY, false)' app/src/main/java/de/ronny/pololauncher/WebRadioPlayerSetting.java || \
-   ! grep -Fq 'WebRadioPlayerSetting.media3(this) && startExo(s)' "$svc" || \
-   ! grep -Fq 'MediaPlayer mp = new MediaPlayer();' "$svc" || \
-   ! grep -Fq 'Standard-Player' "$svc" || \
-   ! grep -Fq 'sessionId <= 0' "$svc"; then
-  echo "Media3PlayerConfigTest: FEHLER - Media3-Player nicht standardmäßig aus, Rückfall oder Session-Schutz fehlt" >&2
+if grep -Fq 'MediaPlayer' "$svc" || ! grep -Fq 'new ExoStreamPlayer(' "$svc" || ! grep -Fq 'sessionId <= 0' "$svc" || \
+   [ -e app/src/main/java/de/ronny/pololauncher/WebRadioPlayerSetting.java ]; then
+  echo "Media3PlayerConfigTest: FEHLER - Webradio nicht ausschließlich über Media3 oder Session-Schutz fehlt" >&2
   exit 1
 fi
-echo "Media3PlayerConfigTest: Media3 player is opt-in, system player kept as fallback"
+echo "Media3PlayerConfigTest: web radio plays through Media3 only"
 
 traffic_store=app/src/main/java/de/ronny/pololauncher/TrafficDataStore.java
 traffic_service=app/src/main/java/de/ronny/pololauncher/GermanyOfflineService.java
@@ -326,7 +322,7 @@ java -m jdk.compiler/com.sun.tools.javac.Main ${JAVAC_RELEASE:---release 17} -d 
   "$source_dir/SystemCanReceiver.java" \
   "$source_dir/RangeStore.java" "$source_dir/RangeTrackingSession.java" "$source_dir/RangeDisplayStore.java" \
   "$source_dir/Obd2PidDecoder.java" "$source_dir/Obd2ConsumptionAverager.java" \
-  "$source_dir/Obd2Client.java" "$source_dir/Obd2Runtime.java" "$source_dir/StandbyWakeDetector.java" "$source_dir/CarPlayReturnGate.java" "$source_dir/ConsumptionDisplay.java" "$source_dir/SeatbeltAlert.java" "$source_dir/MapUpdateSchedule.java" "$source_dir/UsbImportLayout.java" "$source_dir/MarkerStyle.java" "$source_dir/ObdHistory.java" "$source_dir/MapResumePolicy.java" "$source_dir/FuelPriceLogic.java" "$source_dir/WebStation.java" "$source_dir/WebStationList.java" "$source_dir/IcyMetadata.java" "$source_dir/IcyClient.java" "$source_dir/AtomicFiles.java" "$source_dir/TickProfiler.java" "$source_dir/DabText.java" "$source_dir/DabEntry.java" "$source_dir/DabBand3.java" "$source_dir/LoudnessLeveler.java" "$source_dir/DabLogoMatch.java" "$source_dir/DabReceiver.java" "$source_dir/DabRs.java" "$source_dir/DabSuperframe.java" "$source_dir/DabFic.java" "$source_dir/DabPad.java" "$source_dir/DabC100Tables.java" "$source_dir/DabC100Chip.java" "$source_dir/DabC100Tuner.java" \
+  "$source_dir/Obd2Client.java" "$source_dir/Obd2Runtime.java" "$source_dir/StandbyWakeDetector.java" "$source_dir/CarPlayReturnGate.java" "$source_dir/ConsumptionDisplay.java" "$source_dir/SeatbeltAlert.java" "$source_dir/MapUpdateSchedule.java" "$source_dir/UsbImportLayout.java" "$source_dir/MarkerStyle.java" "$source_dir/ObdHistory.java" "$source_dir/MapResumePolicy.java" "$source_dir/FuelPriceLogic.java" "$source_dir/WebStation.java" "$source_dir/WebStationList.java" "$source_dir/IcyMetadata.java" "$source_dir/AtomicFiles.java" "$source_dir/TickProfiler.java" "$source_dir/DabText.java" "$source_dir/DabEntry.java" "$source_dir/DabBand3.java" "$source_dir/LoudnessLeveler.java" "$source_dir/DabLogoMatch.java" "$source_dir/DabReceiver.java" "$source_dir/DabRs.java" "$source_dir/DabSuperframe.java" "$source_dir/DabFic.java" "$source_dir/DabPad.java" "$source_dir/DabC100Tables.java" "$source_dir/DabC100Chip.java" "$source_dir/DabC100Tuner.java" \
   "$source_dir/MiniJson.java" "$source_dir/RoadClosures.java" "$source_dir/ClosureAhead.java" "$source_dir/RoadClosureStyle.java" "$source_dir/WeatherForecast.java" "$source_dir/Locality.java" "$source_dir/SolarDaylight.java" "$source_dir/TripSummary.java" "$source_dir/EveningDim.java" "$source_dir/AppCategory.java" "$source_dir/LevelMeter.java" tests/*Test.java tests/DiagLogReset.java
 for test_class in AverageDisplayFilterTest RangeDisplayFilterTest RangeEstimatorTest GpsFollowFilterTest DiagLogTest \
   OfflineGlyphValidatorTest CanFrameTest CanBindingTest CanReconnectTest PositionResultGateTest CameraMotionTest CameraAimTest BearingSmootherTest RpmFrozenTest SeatbeltAlertTest RoadSnapSelectorTest MvtRoadDecoderTest OfflineStyleTest LocalTileServerTest SettlementZoomGateTest SpeedLimitValueTest SpeedLimitGateTest SpeedLimitDiagnosticsTest SpeedCameraDecisionTest SpeedCameraGateTest GermanyOfflineUpdatePolicyTest TrafficPbfScannerTest GermanyRoadMatcherListenerTest GermanyRoadSnapParityTest MapFollowDiagnosticsTest TrafficDataBoundsTest PagerGestureTest SystemCanReceiverTest RangeTrackingSessionTest Obd2PidDecoderTest Obd2ConsumptionAveragerTest CombinedRangeModelTest Obd2ClientTest StandbyWakeDetectorTest CarPlayReturnGateTest MapUpdateScheduleTest UsbImportLayoutTest MarkerStyleTest ObdHistoryTest MapResumePolicyTest FuelPriceLogicTest WebRadioTest AtomicFilesTest TickProfilerTest DabLogoMatchTest DabC100Test LoudnessLevelerTest ConsumptionDisplayTest WeatherForecastTest LocalityTest SolarDaylightTest RangeEstimatorRecoveryTest Obd2ResilienceTest DeepInvariantTest RoadClosuresTest ClosureAheadTest TripSummaryTest EveningDimTest AppCategoryTest LevelMeterTest SourceAuditTest
