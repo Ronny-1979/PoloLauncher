@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.18.1 / versionCode 391**. Basis v2.18.0.
+- Großes Medien-Popup: Das Spektrum hat jetzt oben, unten, links und rechts denselben Abstand zum Popup.
+
 - Version: **2.18.0 / versionCode 390**. Basis v2.17.1.
 - Medien-Kachel, langer Druck: neues großes Popup mit dem laufenden Sender (Logo, Name, Titel), den Favoriten links und rechts daneben und der Pegelanzeige über dem ganzen Popup. Bleibt offen, bis man außerhalb tippt.
 - Beim Scrollen durch die Favoriten (großes Popup und Tipp-Popup): Bleibt man 3 Sekunden auf einem anderen Sender stehen, startet er. Im Tipp-Popup schließt sich das Popup dabei. Der Text „Antippen zum Abspielen“ entfällt.

@@ -17,6 +17,8 @@ import android.view.View;
 final class DabLevelView extends View {
     private static final int SEGMENTS = 14;
     private static final int FAINT_ALPHA = 90;
+    /** Big popup: the spectrum keeps this distance to the popup on all four sides. */
+    private static final float FULL_MARGIN_DP = 14f;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint wavePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint specPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -74,10 +76,11 @@ final class DabLevelView extends View {
     private void buildShaders() {
         int h = getHeight();
         if (h <= 0) return;
-        float top = h - density * 8f - h * (fullHeight ? 0.85f : 0.2f);
-        specPaint.setShader(new LinearGradient(0f, h - density * 8f, 0f, top,
+        float bottom = fullHeight ? h - density * FULL_MARGIN_DP : h - density * 8f;
+        float top = fullHeight ? density * FULL_MARGIN_DP : bottom - h * 0.2f;
+        specPaint.setShader(new LinearGradient(0f, bottom, 0f, top,
                 0x40ffffff, 0xe0ffffff, Shader.TileMode.CLAMP));
-        colorSpecPaint.setShader(new LinearGradient(0f, h - density * 8f, 0f, top,
+        colorSpecPaint.setShader(new LinearGradient(0f, bottom, 0f, top,
                 new int[]{0xff6bd36b, 0xffffd24a, 0xffff4a4a}, new float[]{0f, 0.6f, 1f}, Shader.TileMode.CLAMP));
     }
 
@@ -197,11 +200,11 @@ final class DabLevelView extends View {
         float w = getWidth();
         float h = getHeight();
         int n = bandShown.length;
-        float side = density * (fullHeight ? 8f : 22f);
+        float side = density * (fullHeight ? FULL_MARGIN_DP : 22f);
         float gap = density * 3f;
         float barW = (w - 2f * side - gap * (n - 1)) / n;
-        float base = h - density * 8f;
-        float maxH = h * (fullHeight ? 0.85f : 0.2f);
+        float base = h - density * (fullHeight ? FULL_MARGIN_DP : 8f);
+        float maxH = fullHeight ? h - 2f * density * FULL_MARGIN_DP : h * 0.2f;
         if (barW <= 0f) return;
         for (int i = 0; i < n; i++) {
             float bh = Math.max(density * 3f, bandShown[i] * maxH);
