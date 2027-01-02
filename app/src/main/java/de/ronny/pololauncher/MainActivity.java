@@ -205,6 +205,9 @@ public final class MainActivity extends Activity {
     private TextView sidebarWeekday;
     private TextView sidebarNetwork;
     private TextView sidebarSignal;
+    private DataArrowsView dataArrows;
+    private final DataActivity dataActivity = new DataActivity();
+    private boolean dataCounterLogged;
     private TextView sidebarGps;
     private TextView fuel;
     private TextView estimatedRange;
@@ -582,6 +585,10 @@ public final class MainActivity extends Activity {
         bar.addView(mbuxPill(mbuxObd), chipLp);
         LinearLayout net = mbuxPill(sidebarNetwork, sidebarSignal);
         sidebarSignal.setPadding(dp(6), 0, 0, 0);
+        dataArrows = new DataArrowsView(this);
+        LinearLayout.LayoutParams arrowsLp = lp(dp(24), dp(14), 0);
+        arrowsLp.leftMargin = dp(6);
+        net.addView(dataArrows, arrowsLp);
         bar.addView(net, chipLp);
 
         // Einstellungen: rechts oben neben der Mobilfunk-Anzeige.
@@ -2180,7 +2187,19 @@ public final class MainActivity extends Activity {
         boolean offline() { return "OFFLINE".equals(carrier); }
     }
 
+    /** Red/green arrows next to the mobile-network text: data sent / received over any connection (Wi-Fi and mobile). */
+    private void updateDataArrows() {
+        if (dataArrows == null) return;
+        dataActivity.update(android.net.TrafficStats.getTotalRxBytes(), android.net.TrafficStats.getTotalTxBytes());
+        if (!dataCounterLogged) {
+            dataCounterLogged = true;
+            DiagLog.add("Datenzähler: " + (dataActivity.supported() ? "verfügbar" : "nicht verfügbar (Pfeile bleiben grau)"));
+        }
+        dataArrows.setState(dataActivity.sending(), dataActivity.receiving());
+    }
+
     private void updateSidebarStatus() {
+        try { updateDataArrows(); } catch (RuntimeException ignored) { /* arrows are optional */ }
         if (sidebarNetwork != null) {
             long now = android.os.SystemClock.elapsedRealtime();
             if (lastSidebarNetworkUpdateElapsed == 0L || now - lastSidebarNetworkUpdateElapsed >= 2_000L) {

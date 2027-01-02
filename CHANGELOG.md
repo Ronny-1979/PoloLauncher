@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.17.0 / versionCode 388**. Basis v2.16.1.
+- Statusleiste oben: zwei kleine Pfeile neben der Mobilfunk-Anzeige. Rot (nach oben) leuchtet, wenn Daten gesendet werden, grün (nach unten), wenn Daten ankommen. Gilt für WLAN und Mobilfunk, zählt alle Apps zusammen. Liefert das Radio keine Zähler, bleiben die Pfeile grau (Diagnose: „Datenzähler: …“).
+
 - Version: **2.16.1 / versionCode 387**. Basis v2.16.0.
 - Radio › Einstellungen: neue Reihe „Puffer DAB+“ (Klein/Normal/Groß, Normal = bisheriges Verhalten, gilt ab dem nächsten Sender). Die Webradio-Reihe heißt jetzt „Puffer Webradio“.
 
