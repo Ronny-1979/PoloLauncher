@@ -1,5 +1,8 @@
 # PoloLauncher – Änderungsverlauf (neueste Version oben)
 
+- Version: **2.18.7 / versionCode 397**. Basis v2.18.6.
+- Großes Medien-Popup: Die dunkle Fläche hinter dem Text entfällt. Name und Titel sind dafür dicker, weiß und haben einen kräftigeren Schatten. Das Popup ist insgesamt etwa 10 % kleiner, mit gleichem Abstand zum Rand auf allen Seiten.
+
 - Version: **2.18.6 / versionCode 396**. Basis v2.18.5.
 - Großes Medien-Popup: Sendername und Titel stehen auf einer dunklen Fläche in weißer Schrift mit Schatten, damit sie über dem Spektrum lesbar bleiben.
 - Die Zählung „2 / 13“ entfällt im großen und im kleinen Favoriten-Popup.

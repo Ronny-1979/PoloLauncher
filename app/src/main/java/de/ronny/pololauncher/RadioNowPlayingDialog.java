@@ -25,6 +25,8 @@ final class RadioNowPlayingDialog {
     private static final long TITLE_REFRESH_MS = 1_000L;
     /** Distance of the popup to the screen edge, the same on all four sides. */
     private static final int SCREEN_MARGIN_DP = 40;
+    /** The popup is this much of the space inside the basic margin. */
+    private static final float SIZE_FACTOR = 0.9f;
 
     private RadioNowPlayingDialog() {}
 
@@ -125,30 +127,21 @@ final class RadioNowPlayingDialog {
             });
             swiper.setRow(row);
             content.addView(row, new LinearLayout.LayoutParams(-1, px(d, 184)));
-            // Dark plate behind the texts so they stay readable over the level display.
-            LinearLayout plate = new LinearLayout(a);
-            plate.setOrientation(LinearLayout.VERTICAL);
-            plate.setGravity(Gravity.CENTER_HORIZONTAL);
-            plate.setPadding(px(d, 22), px(d, 10), px(d, 22), px(d, 12));
-            android.graphics.drawable.GradientDrawable plateBg = new android.graphics.drawable.GradientDrawable();
-            plateBg.setColor(0xA6000000);
-            plateBg.setCornerRadius(px(d, 18));
-            plate.setBackground(plateBg);
+            // Bold white texts with a strong shadow so they stay readable over the level display.
             name.setTextColor(Color.WHITE);
             sub.setTextColor(Color.WHITE);
+            sub.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
             for (TextView t : new TextView[] {name, sub}) {
-                t.setShadowLayer(px(d, 4), 0f, px(d, 1), 0xFF000000);
+                t.setShadowLayer(px(d, 7), 0f, px(d, 2), 0xFF000000);
                 t.setGravity(Gravity.CENTER);
                 t.setEllipsize(android.text.TextUtils.TruncateAt.END);
             }
-            plate.addView(name, new LinearLayout.LayoutParams(-2, -2));
-            LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-2, -2);
-            subLp.topMargin = px(d, 4);
-            plate.addView(sub, subLp);
-            LinearLayout.LayoutParams plateLp = new LinearLayout.LayoutParams(-2, -2);
-            plateLp.topMargin = px(d, 18);
-            plateLp.gravity = Gravity.CENTER_HORIZONTAL;
-            content.addView(plate, plateLp);
+            LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(-1, -2);
+            nameLp.topMargin = px(d, 18);
+            content.addView(name, nameLp);
+            LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(-1, -2);
+            subLp.topMargin = px(d, 6);
+            content.addView(sub, subLp);
             row.setStations(stations, start);
             ready[0] = true;
         }
@@ -176,8 +169,10 @@ final class RadioNowPlayingDialog {
         Window window = dialog.getWindow();
         if (window != null) {
             android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
-            int margin = px(d, SCREEN_MARGIN_DP);
-            int width = Math.max(px(d, 320), dm.widthPixels - 2 * margin);
+            // 10 % smaller than the screen minus the basic margin, with the same distance to the edge on all four sides.
+            int baseWidth = dm.widthPixels - 2 * px(d, SCREEN_MARGIN_DP);
+            int width = Math.max(px(d, 320), Math.round(baseWidth * SIZE_FACTOR));
+            int margin = Math.max(0, (dm.widthPixels - width) / 2);
             int height = Math.max(px(d, 240), dm.heightPixels - 2 * margin);
             shell.setMinimumHeight(height);
             window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
